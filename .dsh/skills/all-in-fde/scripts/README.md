@@ -6,9 +6,11 @@
 | `prd-impact.mjs` | 可用 | PRD 变更影响分析：grep spec/tickets 中的章节或编号，输出受影响文件清单 |
 | `check-review-stamp.mjs` | 可用 | 核验戳检查：校验采集表 xlsx 指定 sheet 的「客户核验」列是否全部已核验 |
 | `spec-coverage.mjs` | 可用 | spec 覆盖率核验：AC/BR/REQ/页面 双向差集报告，差集非空不许封版 |
-| `verify-evidence.mjs` | 可用 | 校验证据 shape、ID 全集、门级一致性；`--strict` 把重复证据、E6-9 越权判 PASS、E5-2 日志超 20 分钟、E5-9 复核记录缺失变错误 |
+| `verify-evidence.mjs` | 可用 | 校验证据 shape、ID 全集、门级一致性；`--strict` 把重复证据、E6-9 越权判 PASS、E5-2 日志超 20 分钟、E5-9 复核记录缺失、E2.5/E3 无签名、E6-10 无浏览器 artifact 变错误 |
 | `card-evidence.mjs` | 可用 | 验收卡 → E6 证据：人点选后带签名落盘；未点选拒绝封卡，有问题写 FAIL |
-| `e0-selfcheck.mjs` | 可用 | 环境自检，三态退出码 0/1/2 |
+| `e0-selfcheck.mjs` | 可用 | 环境自检 + 能力探测：七项三态退出码 0/1/2；产出 `.fde/env.json`（spawn/符号链接/headless 浏览器/防火墙+局域网 IP/中文编码），后续脚本按它选策略 |
+| `dev-health.mjs` | 可用 | 运行态一致性：监听进程启动时间 ≥ 最近提交时间；0=FRESH / 1=STALE（重启并记录）/ 2=未运行或无法判定 |
+| `gen-manual.mjs` | 可用 | 验收手册由场景 humanSteps 渲染生成，与 headed 截图同源；手写手册视为缺陷 |
 | `check-tickets.mjs` | 可用 | 票依赖图 + 票面纪律：无环、三阶段禁第三态、勾①必须有回执、批次票告警 |
 | `e7-fresh-copy.mjs` | 可用 | 干净目录复跑：复制项目（不带依赖/数据/.git），可选 `--run` 装与跑门禁 |
 | `starter-info.mjs` | 可用 | 解析脚手架坐标（工作区 → 本机 → 环境变量），`--check-reach` 探测可达 |

@@ -5,14 +5,14 @@
 ## 1 许可证
 
 - [ ] `ai-flavor-guard` 补 `LICENSE`，或在公开前删除该目录。
-- [x] `dashi-ppt` 未授权，已于 2026-11-19 用 `git filter-repo` 从历史删除；本机留档在 `archive/skills/`。
-- [ ] `guizang-ppt` 保留 AGPL-3.0 全文与版权声明，`NOTICE.md` 已写明约束。
+- [x] `dashi-ppt` 未授权，已于 2026-11-19 用 `git filter-repo` 从历史删除；本机留档于 2026-12-05 删除。
+- [x] `guizang-ppt`（AGPL-3.0）已于 2026-12-05 删除本机留档，不再随任何形式分发。
 - [ ] `ppt-master`、`html-ppt` 保留各自 `LICENSE` 与版权头。
 - [ ] 仓库根 `LICENSE` 与 `NOTICE.md` 的口径一致。
 
 ## 2 体积
 
-GitHub 单文件上限 100 MB，仓库建议 1 GB 以内。当前快照约 115 MB，主要来自 `ppt-master` 的模板和 `dashi-ppt` 的 `src/`。
+GitHub 单文件上限 100 MB，仓库建议 1 GB 以内。当前快照约 115 MB，主要来自 `ppt-master` 的模板（该技能现已移出本仓库，转为本机现役技能）。
 
 - [ ] `git count-objects -vH` 看实际体积。
 - [ ] 单个文件超过 50 MB 的，改用 release 附件或 Git LFS。

@@ -16,16 +16,16 @@
 
 ## 已移出分发的技能
 
-`dashi-ppt`、`guizang-ppt`、`html-ppt`、`ppt-master` 因为体积过大（合计约 170 MB）已从 `.dsh/skills/` 移出，本机留档在 `archive/skills/`，不进版本库。
+`dashi-ppt`、`guizang-ppt`、`html-ppt`、`ppt-master` 因为体积过大（合计约 170 MB）已从 `.dsh/skills/` 移出。
 
 | 技能 | 许可证 | 处理 |
 | --- | --- | --- |
-| `ppt-master` 6.9.0 | MIT | 需要时按上游重新安装；仍在 git 历史中 |
-| `html-ppt` 0.1.0 | MIT | 需要时按上游重新安装；仍在 git 历史中 |
-| `guizang-ppt` 0.1.0 | AGPL-3.0 | 需要时按上游重新安装，**保持 AGPL 独立授权**；仍在 git 历史中 |
-| `dashi-ppt` 0.4.14 | 未声明 | **无授权**；已于 2026-11-19 用 `git filter-repo` 从全部历史中删除 |
+| `ppt-master` 6.9.0 | MIT | 已转正为本机现役技能（`~/.dsh/skills/ppt-master`，不进本仓库） |
+| `html-ppt` 0.1.0 | MIT | 本机留档 `archive/skills/html-ppt/`，不进版本库；需要时按上游重装 |
+| `guizang-ppt` 0.1.0 | AGPL-3.0 | **已于 2026-12-05 删除**；需要时按上游重装，并**保持 AGPL 独立授权** |
+| `dashi-ppt` 0.4.14 | 未声明 | **无授权**；已于 2026-11-19 用 `git filter-repo` 从全部历史中删除，2026-12-05 删除本机留档 |
 
-`guizang-ppt` 这部分的约束：若重新引入，要保留许可证全文与版权声明；对它的修改按 AGPL 提供源码；不能当作 MIT 内容再分发。
+`guizang-ppt` 若将来重新引入的约束：保留许可证全文与版权声明；对它的修改按 AGPL 提供源码；不能当作 MIT 内容再分发。
 
 ## 历史重写说明
 
@@ -41,4 +41,4 @@ GitHub 侧的限制：重写后旧提交不再被任何分支或标签引用，�
 | `dashi-ppt` | `SKILL.md` 正文与 `project/distribution-source.json` 的 `0.4.14` |
 | `guizang-ppt`、`html-ppt` | 上游未声明版本，按导入顺序记为 `0.1.0` |
 
-移出分发的三个技能，元数据保留在 `docs/skills/`，完整来源说明仍可用 `git show v0.4.0:.dsh/skills/<name>/PROVENANCE.md` 取出。
+留档技能的元数据保留在 `docs/skills/`，完整来源说明仍可用 `git show v0.4.0:.dsh/skills/<name>/PROVENANCE.md` 取出。

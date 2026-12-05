@@ -1,8 +1,8 @@
 ---
 name: all-in-fde
-description: 把一段需求推进到可验收的小型 IT 系统时使用。触发：用户说「我要做个 XX 系统 / 功能 / 页面」「帮我把这个需求变成能用的东西」「我不会写代码但想要个能管 XX 的工具」「继续上次那个项目」。流程：填需求采集表让人审定 → 出 PRD → 出模块 spec → 封版 → 切片分工 → 逐票实现自测 → 冷启动验收 → 交付。不用于：纯咨询与写文档/PPT、给已有项目加单个字段（走脚手架领域技能）、多模块要流水线并行的大项目。
+description: 把一段需求推进到可验收的小型 IT 系统时使用。触发：用户说「我要做个 XX 系统 / 功能 / 页面」「帮我把这个需求变成能用的东西」「我不会写代码但想要个能管 XX 的工具」「继续上次那个项目」。流程：填需求采集表让人审定 → 出 PRD → 全局契约封版 → 切片分工 → 波次模块 spec → 逐票实现自测（spec-sync 回写）→ 冷启动验收 → 交付。不用于：纯咨询与文档写作、给已有项目加单个字段（走脚手架领域技能）、多模块要流水线并行的大项目。
 metadata:
-  version: "0.7.2"
+  version: "0.10.0"
 ---
 
 # all-in-fde
@@ -41,10 +41,10 @@ metadata:
 有 PRD 未审定                            → 校准·等人审PRD（references/spec.md §阶段B）
 PRD 已审定、无原型                       → 校准·出原型（references/spec.md §阶段B）
 有原型未审定                             → 校准·等人审原型（references/spec.md §阶段B）
-原型已审定、无 spec/                     → 校准·出spec（references/spec.md §阶段C）
-有 spec 未审定                           → 校准·等人审spec（references/spec.md §阶段C）
-spec 已审定、未封版                      → 校准·封版（references/spec.md §阶段D）
-已封版、无票                             → 切片（references/slice.md）
+原型已审定、无 spec/                     → 校准·出全局契约（references/spec.md §阶段C）
+全局契约未审定/未封版                    → 校准·等人审/全局封版（references/spec.md §阶段C）
+全局已封版、无票                         → 切片分工（references/slice.md）
+有票、本波次 spec 未封版                 → 波次spec·编写/人审/波次封版（references/spec.md §阶段D）
 有票、项目未起                           → 起架（references/scaffold.md）
 项目已起、有 todo 票                     → 逐单（references/implement.md）
 全部票 done、未验收                      → 验收（references/verify.md）
@@ -60,16 +60,17 @@ spec 已审定、未封版                      → 校准·封版（references/
 | 收活·理解 | AI 解析需求 → 理解卡(HTML/选择题) → 人回复确认 | 理解已确认 | understand.md §A |
 | 收活·提案 | AI 出粗提案卡(HTML) → 人审定 | 提案已审定 | understand.md §B |
 | 收活·出采集表 | 提案 + 理解 → 采集表 | 采集表生成 | intake.md |
-| 校准 | 采集表(人审定) → PRD(人审定) → 原型(人审定) → spec(人审定) → 封版 | E2 四查过 + **E2.5 封版 PASS** | spec.md |
-| 切片 | PRD + spec → 一组票（分工依据是技术方案） | 每票可演示、依赖无环 | slice.md |
+| 校准 | 采集表(人审定) → PRD(人审定) → 原型(人审定) → 全局契约4专题(人审定) → 全局封版 | E2 四查过 + **E2.5-global PASS** | spec.md §A–C |
+| 切片 | PRD + 全局契约 → 波次规划 + 票（分工先行，不过度设计） | 每票可演示、依赖无环 | slice.md |
+| 波次spec | 本波次模块 spec（瘦身）→ 人审定 → 波次封版；实现期间滚动写下一波 | **E2.5-wave-N PASS** 才派发该波次票 | spec.md §D |
 | 起架 | 读坐标并用脚手架生成项目 | 空项目 `check` 绿 + E3 记 starter/skipped | scaffold.md |
-| 逐单 | 实现 + 自测 + 证据 | 验收谓词逐条有证据、数据断言不为零 | implement.md |
+| 逐单 | 实现 + 自测 + 证据 + spec-sync 回写 | 验收谓词逐条有证据、数据断言不为零、E5-10 对齐 | implement.md |
 | 验收 | 复核 + 冷启动 + E2E | 四步全过、卡无「有问题」 | verify.md |
 | 交付 | 三件套 + 回流 | 干净目录可起、可回滚 | delivery.md |
 
 ## 什么算做完
 
-五道阻断门：**E0 环境、E2.5 封版、E5 实现、E6 人用、E7 交付**。E1–E4 只记录、不阻断。门的条目、36 个 ID、证据字段与聚合规则见 `references/checklist.md`。
+六道阻断门：**E0 环境、E2.5 封版（全局+波次两级）、E3 起架决策、E5 实现、E6 人用、E7 交付**。E1/E2/E4 只记录、不阻断。门的条目、40 个 ID、证据字段与聚合规则见 `references/checklist.md`。
 
 证据规则：
 
@@ -84,7 +85,7 @@ spec 已审定、未封版                      → 校准·封版（references/
 
 最小字段见 `references/slice.md`。三条铁律：
 
-1. 切法三条判据：竖切（一条用户能演示的完整路径）、一次上下文装得下、阻塞边真实。**切片依据是 PRD + spec 的整体技术方案**，不是采集表的行号。
+1. 切法三条判据：竖切（一条用户能演示的完整路径）、一次上下文装得下、阻塞边真实。**切片依据是 PRD + 全局契约**，不是采集表的行号；模块 spec 按波次滚动编写，派发前该波次必须封版。
 2. 三阶段勾选：`① AI 首轮实现` `② 人走查` `③ QA 封卡`。**AI 只能勾①**。
 3. 票挂 `REQ-`、验收引 `AC-`，Spec 引 `spec/<module>.md#章节`，不许现编编号。
 
@@ -117,7 +118,7 @@ node <技能目录>/scripts/ensure-tmp.mjs
 四条硬规矩：
 
 1. 没跑 `ensure-tmp.mjs` 就开始写中间文件，算流程错误。
-2. 不往工作区根目录扔文件；`.fde/` 只放 brief、票、证据、handoff、retro。
+2. 不往工作区根目录扔文件；`.fde/` 只放正式产物：brief、采集表、PRD、spec、票、验收卡、证据、handoff、retro、reports（演示写操作登记等）、destructive.md（破坏性操作台账）。
 3. 任务收尾说一句「`.fde-tmp/` 可删」；按时间清用 `<技能目录>/scripts/clean-tmp.mjs --older-than 7`。
 4. **绝不修改对方的 `.gitignore` 或任何被跟踪文件**——排除只走 `.git/info/exclude`。
 
@@ -177,7 +178,7 @@ node <技能目录>/scripts/ensure-tmp.mjs
 三条约束：
 
 1. **一次只加载一份 reference**，不预加载下一个动作；动作切换时才换。
-2. 除 `token-budget`、`ponytail` 外不主动加载其他技能（文档、PPT、表格类技能与本流程无关）。
+2. 除 `token-budget`、`ponytail` 外不主动加载其他技能（文档、表格、演示类技能与本流程无关）。
 3. 编号与字段名以 `references/checklist.md` 为准，不另起名字。
 
 ## 交付后

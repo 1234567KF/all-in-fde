@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "totalSkills": 5,
-  "totalFiles": 110,
-  "totalBytes": 673777,
+  "totalFiles": 112,
+  "totalBytes": 721224,
   "skills": [
     {
       "name": "ai-flavor-guard",
@@ -18,15 +18,15 @@
     },
     {
       "name": "all-in-fde",
-      "version": "0.7.2",
+      "version": "0.10.0",
       "license": "MIT",
       "redistributable": true,
-      "description": "把一段需求推进到可验收的小型 IT 系统：理解卡 → 提案卡 → 采集表(核验戳) → PRD(分卷) → 原型 → spec(含固定专题) → 覆盖率核验 → 封版 → 切片 → 逐票实现 → 验收 → 交付。12 步流水线，6 个人审触点。",
+      "description": "把一段需求推进到可验收的小型 IT 系统：理解卡 → 提案卡 → 采集表(核验戳) → PRD(分卷) → 原型 → 全局契约封版 → 切片分工 → 波次模块spec(瘦身+滚动) → 逐票实现(spec-sync回写) → 验收 → 交付。契约先封、分工先行、spec 与代码实时对应。",
       "entry": "SKILL.md",
       "upstream": null,
-      "files": 35,
-      "bytes": 251057,
-      "sha256": "421bf6ce5eae1a19c92b96a01f05a21ad2010b5b766831e5bf1b9ebf52cd3391"
+      "files": 37,
+      "bytes": 298504,
+      "sha256": "dc0a75104490789e71b2ddfce976325dbd7da98a2200477915732b4b1a25deb6"
     },
     {
       "name": "ponytail",

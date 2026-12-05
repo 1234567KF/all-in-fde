@@ -65,7 +65,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 | `ponytail` | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
 | `rea-video` | 0.1.0 | Apache-2.0 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) |
 
-`dashi-ppt`、`guizang-ppt`、`html-ppt`、`ppt-master` 不随下载分发，原因与找回方式见 [SKILLS.md](SKILLS.md)。
+`dashi-ppt`、`guizang-ppt`、`html-ppt`、`ppt-master` 不随下载分发。其中 `ppt-master` 已转为本机现役技能，`html-ppt` 留档、`guizang-ppt` 与 `dashi-ppt` 已删除，原因见 [SKILLS.md](SKILLS.md)。
 
 ## 目录结构
 

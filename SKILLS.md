@@ -12,18 +12,18 @@
 | [ponytail](.dsh/skills/ponytail/) | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | 写代码时的最小完整改动，先复用再新写 |
 | [rea-video](.dsh/skills/rea-video/) | 0.1.0 | Apache-2.0 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | 逆向拆解视频：逐镜判断实拍 / AI / 代码渲染，拆声音与包装，给复刻方案 |
 
-## 已移出分发（4 个）
+## 已移出分发
 
-体积大（合计约 170 MB，其中 `dashi-ppt` 的 `node_modules` 约 62 MB），会让 `giget` 下载不稳定，已从 `.dsh/skills/` 移出。三个有许可的留档在本机 `archive/skills/`，元数据见 `docs/skills/*.json`；`dashi-ppt` 没有许可证，除本机留档外已从 git 历史中删除。
+体积大（合计约 170 MB，其中 `dashi-ppt` 的 `node_modules` 约 62 MB），会让 `giget` 下载不稳定，已从 `.dsh/skills/` 移出。
 
-| 技能 | 版本 | 许可证 | 上游 |
-| --- | --- | --- | --- |
-| `dashi-ppt` | 0.4.14 | 未声明 | 本地安装包（已从历史删除） |
-| `guizang-ppt` | 0.1.0 | AGPL-3.0 | [op7418/guizang-ppt-skill](https://github.com/op7418/guizang-ppt-skill) |
-| `html-ppt` | 0.1.0 | MIT | [lewislulu/html-ppt-skill](https://github.com/lewislulu/html-ppt-skill) |
-| `ppt-master` | 6.9.0 | MIT | [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master) |
+| 技能 | 版本 | 许可证 | 上游 | 本机状态 |
+| --- | --- | --- | --- | --- |
+| `html-ppt` | 0.1.0 | MIT | [lewislulu/html-ppt-skill](https://github.com/lewislulu/html-ppt-skill) | 留档在 `archive/skills/html-ppt/` |
+| `ppt-master` | 6.9.0 | MIT | [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master) | 已转正为现役（`~/.dsh/skills/ppt-master`） |
+| `guizang-ppt` | 0.1.0 | AGPL-3.0 | [op7418/guizang-ppt-skill](https://github.com/op7418/guizang-ppt-skill) | 已删除（2026-12-05） |
+| `dashi-ppt` | 0.4.14 | 未声明 | 无上游 | 已删除（2026-12-05） |
 
-需要时从上游装回前三个即可；`dashi-ppt` 没有上游地址，也不再随仓库或历史分发。
+需要时从上游装回 `html-ppt` / `guizang-ppt` 即可；`dashi-ppt` 没有上游地址，也不再随仓库或历史分发。
 
 ## 每个目录里的文件
 

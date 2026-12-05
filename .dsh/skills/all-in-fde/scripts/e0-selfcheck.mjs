@@ -1,17 +1,26 @@
 #!/usr/bin/env node
 /**
- * E0 环境自检：运行时、git、端口、磁盘、模板。三态退出码：0=PASS，1=FAIL，2=SKIP（环境不具备）。
+ * E0 环境自检 + 能力探测（v0.8.0，来自真实项目复盘 R1）。
  *
- * 用法：node scripts/e0-selfcheck.mjs
- * 每项输出一行 PASS/FAIL/SKIP + 一句话；汇总退出码取最差（FAIL 优先于 SKIP 优先于 PASS）。
+ * 用法：node scripts/e0-selfcheck.mjs [--env-out <path>]
+ * 默认 env.json 落 <工作区>/.fde/env.json。
+ *
+ * 七项：node / bun / git / 磁盘 / 脚手架可达 / 端口与写权限 / 能力探测(env.json)。
+ * 能力探测记录：spawn 子进程、符号链接、headless 浏览器、防火墙入站+局域网 IP、中文路径编码。
+ * 后续脚本按 env.json 选策略，不再「先跑挂再猜」。env.json 缺项 = E0-7 FAIL。
+ *
+ * 三态退出码：0=PASS，1=FAIL，2=SKIP（环境不具备）。
  */
-import { execFileSync } from 'node:child_process';
-import { existsSync, statfsSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, statfsSync, mkdirSync, writeFileSync, symlinkSync, unlinkSync, rmSync, readFileSync } from 'node:fs';
+import { homedir, networkInterfaces, tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const skillRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const argv = process.argv.slice(2);
+const envOutIdx = argv.indexOf('--env-out');
+const envOut = envOutIdx >= 0 && argv[envOutIdx + 1] ? resolve(argv[envOutIdx + 1]) : join(process.cwd(), '.fde', 'env.json');
 
 const checks = [];
 const run = (name, fn) => {
@@ -45,7 +54,7 @@ if (typeof statfsSync === 'function') {
 } else {
   skip('磁盘', '本平台不支持 statfs，需人工确认剩余空间');
 }
-// 脚手架可达：坐标缺失(3)或不可达(2)都记 SKIP，并提示 E3 要记 skipped
+// 脚手架可达：坐标缺失(3)或不可达(2)都记 SKIP，并提示 E3 要记 skipped（须人签）
 try {
   execFileSync(process.execPath, [join(skillRoot, 'scripts', 'starter-info.mjs'), '--check-reach'], {
     stdio: 'ignore',
@@ -53,10 +62,114 @@ try {
   });
   checks.push(['脚手架可达', 'PASS', 'starter-info --check-reach 通过']);
 } catch (e) {
-  if (e.status === 3) skip('脚手架可达', '未配置坐标：起架前必须先问人，E3 记 skipped');
-  else if (e.status === 2) skip('脚手架可达', '仓库不可达：起架将退化手写，E3 记 skipped');
+  if (e.status === 3) skip('脚手架可达', '未配置坐标：起架前必须先问人，E3 记 skipped（须具名签名）');
+  else if (e.status === 2) skip('脚手架可达', '仓库不可达：起架将退化手写，E3 记 skipped（须具名签名）');
   else throw e;
 }
+
+// ── 能力探测（R1）──────────────────────────────────────────────────────────
+function probeSpawn(cmd, args) {
+  const r = spawnSync(cmd, args, { timeout: 15000, encoding: 'utf8' });
+  if (r.error) return { value: false, detail: `${r.error.code || r.error.message}` };
+  return { value: r.status === 0, detail: r.status === 0 ? 'ok' : `exit ${r.status}` };
+}
+
+function probeSymlink() {
+  const dir = join(tmpdir(), `fde-symlink-probe-${process.pid}`);
+  try {
+    mkdirSync(dir, { recursive: true });
+    const target = join(dir, 'target.txt');
+    const link = join(dir, 'link.txt');
+    writeFileSync(target, 'x');
+    symlinkSync(target, link);
+    const ok = readFileSync(link, 'utf8') === 'x';
+    return { value: ok, detail: ok ? 'ok' : 'readback mismatch' };
+  } catch (e) {
+    return { value: false, detail: e.code || e.message };
+  } finally {
+    try { rmSync(dir, { recursive: true, force: true }); } catch {}
+  }
+}
+
+function probeHeadlessBrowser() {
+  const candidates = process.platform === 'win32'
+    ? [
+        join(process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+        join(process.env.PROGRAMFILES || 'C:\\Program Files', 'Google', 'Chrome', 'Application', 'chrome.exe'),
+        join(process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)', 'Google', 'Chrome', 'Application', 'chrome.exe'),
+      ]
+    : ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
+  for (const bin of candidates) {
+    if (!existsSync(bin)) continue;
+    const r = spawnSync(bin, ['--headless', '--disable-gpu', '--no-first-run', '--dump-dom', 'about:blank'], { timeout: 20000, encoding: 'utf8' });
+    if (r.error) return { value: false, detail: `${bin}: ${r.error.code || r.error.message}`, browser: bin };
+    if (r.status === 0) return { value: true, detail: 'ok', browser: bin };
+    return { value: false, detail: `${bin}: exit ${r.status}（沙箱可能拒绝 crashpad）`, browser: bin };
+  }
+  return { value: false, detail: '未找到 chrome/edge/chromium；E6 浏览器层需先装浏览器或 Playwright' };
+}
+
+function probeNetwork() {
+  let lanIp = null;
+  for (const ifaces of Object.values(networkInterfaces())) {
+    for (const i of ifaces || []) {
+      if (i.family === 'IPv4' && !i.internal) { lanIp = i.address; break; }
+    }
+    if (lanIp) break;
+  }
+  let firewall = null;
+  if (process.platform === 'win32') {
+    try {
+      const out = execFileSync('netsh', ['advfirewall', 'show', 'allprofiles', 'state'], { encoding: 'utf8', timeout: 10000 });
+      firewall = /ON|启用/i.test(out) ? 'on' : 'off';
+    } catch (e) {
+      firewall = null;
+    }
+  }
+  return {
+    lanIp: { value: lanIp, detail: lanIp ? 'ok' : '无外部 IPv4（仅 loopback，无法给同事演示）' },
+    firewallInbound: { value: firewall, detail: firewall === null ? (process.platform === 'win32' ? 'netsh 不可用，需人工确认' : '非 Windows，未探测') : `profiles ${firewall}` },
+  };
+}
+
+function probeUnicodePath() {
+  const dir = join(tmpdir(), `fde-中文路径探测-${process.pid}`);
+  try {
+    mkdirSync(dir, { recursive: true });
+    const f = join(dir, '中文文件.txt');
+    const content = '中文编码往返测试：菜单配置与日志不得被管道改写';
+    writeFileSync(f, content, 'utf8');
+    const ok = readFileSync(f, 'utf8') === content;
+    return { value: ok, detail: ok ? 'ok' : 'readback mismatch' };
+  } catch (e) {
+    return { value: false, detail: e.code || e.message };
+  } finally {
+    try { rmSync(dir, { recursive: true, force: true }); } catch {}
+  }
+}
+
+run('能力探测', () => {
+  const net = probeNetwork();
+  const env = {
+    schema: 'fde.env/v1',
+    probedAt: new Date().toISOString(),
+    platform: process.platform,
+    spawnNode: probeSpawn(process.execPath, ['-e', '0']),
+    spawnBun: probeSpawn('bun', ['--version']),
+    symlink: probeSymlink(),
+    headlessBrowser: probeHeadlessBrowser(),
+    firewallInbound: net.firewallInbound,
+    lanIp: net.lanIp,
+    unicodePath: probeUnicodePath(),
+  };
+  const required = ['spawnNode', 'spawnBun', 'symlink', 'headlessBrowser', 'firewallInbound', 'lanIp', 'unicodePath'];
+  const missing = required.filter((k) => env[k] === undefined);
+  mkdirSync(dirname(envOut), { recursive: true });
+  writeFileSync(envOut, JSON.stringify(env, null, 2), 'utf8');
+  if (missing.length) throw new Error(`env.json 缺项：${missing.join(', ')}`);
+  const caps = required.map((k) => `${k}=${env[k].value}`).join(' ');
+  return `env.json 已写 ${envOut}（${caps}）`;
+});
 
 const rank = { PASS: 0, SKIP: 1, FAIL: 2 };
 let worst = 0;

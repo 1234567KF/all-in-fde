@@ -16,6 +16,12 @@
  *
  * v0.7.1 起把 E2.5 封版门纳入执法：识别 E2.5-*.json 与 5 个 item ID，
  *  gate=PASS 必须带封版人签名（signature.by），堵住「未封版也过 --strict」。
+ *
+ * v0.8.0（真实项目复盘）：E0 增 E0-7 能力探测（env.json）；E3 升为决策门
+ *  （skipped 须具名签名，挡静默自建）；E6-10 判 PASS 必须带浏览器层 artifact。
+ *
+ * v0.10.0（模式 C + spec-code 同步）：E5 增 E5-10 spec 对齐（PASS 须带 spec-sync
+ *  条目或「无逻辑变更」声明）；E2.5 两级封版（target: global / wave-N）。
  */
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, isAbsolute } from 'node:path';
@@ -30,9 +36,10 @@ const FRESH_MS = 20 * 60 * 1000;
 const evPath = (p) => (isAbsolute(p) ? p : resolve(process.cwd(), p));
 
 const GATE_IDS = {
-  E0: ['E0-1', 'E0-2', 'E0-3', 'E0-4', 'E0-5', 'E0-6'],
+  E0: ['E0-1', 'E0-2', 'E0-3', 'E0-4', 'E0-5', 'E0-6', 'E0-7'],
   'E2.5': ['E2.5-1', 'E2.5-2', 'E2.5-3', 'E2.5-4', 'E2.5-5'],
-  E5: ['E5-1', 'E5-2', 'E5-3', 'E5-4', 'E5-5', 'E5-6', 'E5-7', 'E5-8', 'E5-9'],
+  E3: ['E3-1', 'E3-2'],
+  E5: ['E5-1', 'E5-2', 'E5-3', 'E5-4', 'E5-5', 'E5-6', 'E5-7', 'E5-8', 'E5-9', 'E5-10'],
   E6: ['E6-1', 'E6-2', 'E6-3', 'E6-4', 'E6-5', 'E6-6', 'E6-7', 'E6-8', 'E6-9', 'E6-10'],
   E7: ['E7-1', 'E7-2', 'E7-3', 'E7-4', 'E7-5', 'E7-6'],
 };
@@ -48,7 +55,7 @@ if (!existsSync(target)) {
   process.exit(0);
 }
 
-const files = readdirSync(target).filter((f) => /^E(?:[0567]|2\.5)-.+\.json$/.test(f)).sort();
+const files = readdirSync(target).filter((f) => /^E(?:[03567]|2\.5)-.+\.json$/.test(f)).sort();
 if (files.length === 0) {
   console.log(`证据目录为空：${target}`);
   process.exit(0);
@@ -69,7 +76,7 @@ for (const f of files) {
   }
   const gate = e.gate;
   if (!GATE_IDS[gate]) {
-    err(`${f}: gate 不是 E0/E2.5/E5/E6/E7`);
+    err(`${f}: gate 不是 E0/E2.5/E3/E5/E6/E7`);
     continue;
   }
   for (const k of REQUIRED_ENVELOPE) {
@@ -105,12 +112,34 @@ for (const f of files) {
 
   // E2.5 封版门：需求对齐权归人，封版必须有具名封版人（v0.7.1 起脚本执法）
   if (gate === 'E2.5') {
+    if (!e.target) {
+      warn(`${f}: E2.5 证据缺 target；两级封版应写 target: "global" 或 "wave-<N>"，否则不同波次证据会按重复证据告警`);
+    }
     if (e.mode === 'PASS' && !e.signature?.by) {
       err(`${f}: E2.5 判 PASS 但没有封版人签名（signature.by）；封版是人的决策，不许脚本自封`);
     }
     const coverage = (e.items || []).find((i) => i.id === 'E2.5-5');
     if (coverage && coverage.mode === 'PASS' && !coverage.observed) {
       warn(`${f}: E2.5-5 判 PASS 但无 observed；应附 spec-coverage 差集报告摘要或 S15 豁免理由`);
+    }
+  }
+
+  // E3 起架决策门（v0.8.0，复盘 R2）：自建/换栈是需人签的决策，不是记录
+  if (gate === 'E3') {
+    if (!e.starter && !e.skipped) {
+      err(`${f}: E3 必须含 starter（name@ref）或 skipped 加原因——两者都没有判红，挡住静默自建`);
+    }
+    const anySkip = e.mode === 'SKIP' || (e.items || []).some((i) => i.mode === 'SKIP');
+    if ((e.skipped || anySkip) && !e.signature?.by) {
+      err(`${f}: E3 skipped（自建/换栈）但没有具名人签名（signature.by）；换栈决定须含成本与理由、人签后才允许`);
+    }
+  }
+
+  // E6-10 浏览器层证据（v0.8.0，复盘 R3）：HTTP 级 E2E 只能补 E5，不能替代 UI
+  if (gate === 'E6') {
+    const e610 = (e.items || []).find((i) => i.id === 'E6-10');
+    if (e610 && e610.mode === 'PASS' && (!Array.isArray(e610.evidence) || e610.evidence.length === 0)) {
+      err(`${f}: E6-10 判 PASS 但没有浏览器层 artifact（截图/trace）；至少一条链路须由真实浏览器从登录页输入完成，禁止读库/调接口替代 UI`);
     }
   }
 
@@ -172,6 +201,15 @@ for (const f of files) {
             }
           }
         } catch {}
+      }
+    }
+
+    // E5-10 spec 对齐（v0.10.0）：PASS 必须带 spec-sync 条目或「无逻辑变更」声明
+    const e510 = byId('E5-10');
+    if (e510 && e510.mode === 'PASS') {
+      const obs = String(e510.observed || '');
+      if (!/spec-sync|无逻辑变更/i.test(obs)) {
+        msg(`${f}: E5-10 判 PASS 但 observed 既无 spec-sync 条目也无「无逻辑变更」声明；改逻辑必须同票回写 spec`);
       }
     }
   }
