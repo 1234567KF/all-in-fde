@@ -22,6 +22,10 @@
  *
  * v0.10.0（模式 C + spec-code 同步）：E5 增 E5-10 spec 对齐（PASS 须带 spec-sync
  *  条目或「无逻辑变更」声明）；E2.5 两级封版（target: global / wave-N）。
+ *
+ * v0.11.0（模式 B：壳/体分离）：模块 spec 分契约壳（派发前封）与实现体（领票时写）。
+ *  E2.5-wave-N 封的是壳（status: shell-sealed），验收谓词须追溯到已封 PRD AC；
+ *  实现体由 Worker 领票详设、票收口时 E5-10 核对 spec 与代码一致。校验结构不变。
  */
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, isAbsolute } from 'node:path';

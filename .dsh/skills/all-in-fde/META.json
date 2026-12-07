@@ -1,8 +1,8 @@
 {
   "name": "all-in-fde",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "entry": "SKILL.md",
-  "description": "把一段需求推进到可验收的小型 IT 系统：理解卡 → 提案卡 → 采集表(核验戳) → PRD(分卷) → 原型 → 全局契约封版 → 切片分工 → 波次模块spec(瘦身+滚动) → 逐票实现(spec-sync回写) → 验收 → 交付。契约先封、分工先行、spec 与代码实时对应。",
+  "description": "把一段需求推进到可验收的小型 IT 系统：理解卡 → 提案卡 → 采集表(核验戳) → PRD(分卷) → 原型 → 全局契约封版 → 切片分工 → 模块spec壳封版 → 领票详设实现体+实现自测(spec-sync回写) → 验收 → 交付。契约壳先封、分工先行、实现体贴着实现写、spec 与代码收口对齐。",
   "license": "MIT",
   "redistributable": true,
   "upstream": null,

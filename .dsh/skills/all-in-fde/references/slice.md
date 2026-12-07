@@ -1,6 +1,6 @@
 # 切片与派发（slice）
 
-把 PRD + 全局契约切成一组票，标依赖、分波次、派执行者。**切片的依据是 PRD 与全局契约（4 专题）**，不是采集表的行号；模块 spec 按波次滚动编写（spec.md 阶段 D），切片时还不存在——**分工先行，不过度设计**。这是 Router 的核心活。
+把 PRD + 全局契约切成一组票，标依赖、分波次、派执行者。**切片的依据是 PRD 与全局契约（4 专题）**，不是采集表的行号；模块 spec 分壳/体两层（spec.md 阶段 D）：切片时只定边界与验收谓词，壳派发前写薄封版，实现体留到 Worker 领票时详设——**分工先行，不过度设计**。这是 Router 的核心活。
 
 ## 什么时候用
 
@@ -36,7 +36,7 @@ PRD + 全局契约已封版（E2.5-global PASS），`tickets/` 为空。
 授权：业务方张三批准；可改 apps/web 与 packages/shared；不动契约字段；diff 超 200 行停下问
 挂 REQ：REQ-C01
 验收：AC-C01 / AC-C02
-Spec：spec/contract.md#审批   （切片时是计划锚点；派发前该波次已封版、锚点真实存在）
+Spec：spec/contract.md#审批   （指向模块 spec 壳；派发前壳已封版、锚点真实存在；实现体领票时填）
 命令：bun run gen:module --name contract   （命令名以 .fde/starter.json 的 moduleCmd 为准）
 三阶段：① AI 首轮 ☐   ② 人走查 ☐   ③ QA 封卡 ☐
 标签：#task=W1-T03       （Worker prompt 里带上，供 token-budget verify 关联）
@@ -45,11 +45,11 @@ Spec：spec/contract.md#审批   （切片时是计划锚点；派发前该波�
 
    **同步生成 brief**：写完票后立刻调 `node <token-budget>/scripts/brief.mjs --goal "<标题>" --inputs "spec/<module>.md,tickets/<票号>-<slug>.md" --out .fde-tmp/brief-<票号>.md`。brief 是 Worker 的第一输入，比裸 prompt 省 token（减少来回澄清）。
 
-   **派发前检查（波次封版门）**：派发某票前，该票所属波次的 `E2.5-wave-<N>` 证据必须 PASS，且票面 Spec 锚点真实存在（波次封版后回填确认计划锚点）。未封版的波次不许派发——这是模式 C 里「分工先行」与「票不作废」的平衡点。
+   **派发前检查（波次封壳门）**：派发某票前，该票所属波次的 E2.5-wave-<N> 证据必须 PASS（封的是壳），票面 Spec 锚点真实存在，且票的验收谓词能追溯到已封 PRD 的 AC。未封壳的波次不许派发——这是模式 B 里「分工先行」与「票不作废」的平衡点。实现体不在此检查，由 Worker 领票时详设、票收口时 E5-10 核对。
 
 7. **排期问答**：人问「先做哪些 / 开几个 Agent」时，只回「立即可并行的票池」+「必须顺序推进的串联链」，不替人决定人数。
 
-票面「Spec」与「交付回执」引用 spec 时，优先引章节锚点而非文件路径；spec 里的状态机、schema、类型定义这类决策性内容可以内联进票，实现细节和代码片段不要抄进票——会随实现过期。
+票面「Spec」与「交付回执」引用 spec 时，优先引章节锚点而非文件路径；壳里的状态机骨架、schema、类型定义这类决策性内容可以内联进票，实现细节和代码片段不要抄进票——会随实现过期。实现体由 Worker 领票时写进 spec，不预先抄进票。
 
 ## 什么算完
 
