@@ -18,6 +18,8 @@
 
 其余步骤（PRD、spec、封版、实现、验收、看板）AI 按技能流程自动推进。说"统计"或"看板"即出计费面板。
 
+上表只是最短版。完整流程从需求、设计评审、分工、执行、测试，到人工核验与反馈修改，每个环节你该出现在哪、说什么、看哪份文件，见 [docs/all-in-fde-使用流程.md](docs/all-in-fde-使用流程.md)。第一次用建议先读它第 0 节和第 10 节的全程表。
+
 ## 给 AI 看：首次进入怎么做
 
 读 [AGENTS.md](AGENTS.md)。它会告诉你：
@@ -61,13 +63,12 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 | 技能 | 版本 | 许可证 | 上游 |
 | --- | --- | --- | --- |
-| `all-in-fde` | 0.7.2 | MIT | 自研（入口技能） |
+| `all-in-fde` | 0.10.0 | MIT | 自研（入口技能） |
 | `ai-flavor-guard` | 0.1.1 | MIT | 本地自研 |
 | `token-budget` | 0.4.3 | MIT | 自研（预算层） |
 | `ponytail` | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
-| `rea-video` | 0.1.0 | Apache-2.0 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) |
 
-`dashi-ppt`、`guizang-ppt`、`html-ppt`、`ppt-master` 不随下载分发。其中 `ppt-master` 已转为本机现役技能，`html-ppt` 留档、`guizang-ppt` 与 `dashi-ppt` 已删除，原因见 [SKILLS.md](SKILLS.md)。
+`dashi-ppt`、`guizang-ppt`、`html-ppt`、`ppt-master`、`rea-video` 不随下载分发。其中 `ppt-master` 已转为本机现役技能，`html-ppt` 留档，`guizang-ppt`、`dashi-ppt`、`rea-video` 已移出，原因见 [SKILLS.md](SKILLS.md)。
 
 ## 目录结构
 
@@ -93,8 +94,7 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 │   │   │   └── assets/                  # 模板件（采集表/spec骨架/PRD清单）
 │   │   ├── token-budget/                # 预算层 + vendor/dsh-cost
 │   │   ├── ponytail/                    # 最小改动纪律
-│   │   ├── ai-flavor-guard/             # 中文去 AI 味
-│   │   └── rea-video/                   # 视频逆向拆解
+│   │   └── ai-flavor-guard/             # 中文去 AI 味
 │   ├── bundles/fde-presets/             # fde-lead / fde-worker / fde-qa / fde-budget
 │   └── starter/liquid-glass-starter/    # 本地脚手架底座
 ├── AGENTS.md                            # AI 工作区说明（必读）
@@ -131,6 +131,22 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 - 改技能就是改运行时，不存在"改了一边忘了另一边"
 - 下载即部署，不需要同步脚本或安装器
 - 依赖跟着技能走：`token-budget` 自带 `vendor/dsh-cost`，下载完直接能跑
+
+## 文档定稿与去味（ai-flavor-guard）
+
+`ai-flavor-guard` 不在开工时加载，在**文档成形、准备定稿的那一刻**触发：这一轮要交给人读的正式文档写完了，或者你要求「去 AI 味 / 太官方 / 别用黑话 / 太模板」。
+
+落在本仓库的触发点有三个：`docs/` 下新增或改动说明类文档（方案、流程、SOP、安装教程）、README / AGENTS.md / CHANGELOG 正文改写、SKILL.md 与 `references/` 里给人读的说明段。写代码、改脚本、改配置、巡检、问答、还没定稿的草稿都不触发。
+
+触发后做三步：判体裁选档（本仓库的说明与规范走 `tech`）→ 跑扫描器拿确定性结果 → 按报告改正文，改完复跑到 0 ERROR 才交付。
+
+```powershell
+python .dsh\skills\ai-flavor-guard\scripts\scan_flavor.py <文档.md> --profile tech
+```
+
+退出 1 就是还有 ERROR，改到退出 0。扫描器判不了语义（形容词背后有没有事实、术语有没有被误伤），那部分按 SKILL.md 的自检清单从头过一遍。文档正文永远不压缩，也不为过扫描而改事实、数字和术语。
+
+`.dsh/skills/ai-flavor-guard.rar` 是该技能 0.1.1 的分发归档，已纳入版本库（SHA256 `3A864632BA4F…F1CCA`）。解包后与 `.dsh/skills/ai-flavor-guard/` 逐文件一致，10 个文件 81 KB，内容只有词库、示例、扫描器与元信息，无案例数据、无内网地址、无账号令牌。日常改技能改目录，归档只在发版时重新打一次。
 
 ## 开发者命令
 

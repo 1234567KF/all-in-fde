@@ -145,9 +145,8 @@ all-in-fde/                          # 仓库根 = .dsh 的上级目录，giget 
 │   │   │   └── assets/              # 模板件：采集表 xlsx、spec 骨架、PRD 分卷清单
 │   │   ├── token-budget/            # 预算层（plan/stat），自带 vendor/dsh-cost
 │   │   ├── ponytail/                # 最小改动纪律，档位随推理档联动
-│   │   ├── ai-flavor-guard/         # 中文文案去 AI 味
-│   │   └── rea-video/               # 视频逆向拆解（与本流程无关）
-│   ├── bundles/fde-presets/         # 三个子代理预设：fde-lead / fde-worker / fde-qa
+│   │   └── ai-flavor-guard/         # 中文文案去 AI 味
+│   ├── bundles/fde-presets/         # 四个预设：fde-lead / fde-worker / fde-qa / fde-budget
 │   └── starter/liquid-glass-starter/  # 本地脚手架底座（Bun+Hono+Drizzle+React19）
 │       ├── apps/{web,api}/          # 端与后端；生成项目沿用同构
 │       ├── packages/{shared,ui,web-core}/  # Zod 契约单源 / 白盒组件 / 前端内核

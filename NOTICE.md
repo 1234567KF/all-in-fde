@@ -10,7 +10,7 @@
 | `token-budget` | 0.2.0 | MIT | 自研 | 可以 |
 | `ai-flavor-guard` | 0.1.1 | MIT | 自研 | 可以，保留 `LICENSE` 与版权声明 |
 | `ponytail` | 5.3.3 | MIT | https://github.com/DietrichGebert/ponytail | 可以，保留 `LICENSE` 与版权声明 |
-| `rea-video` | 0.1.0 | Apache-2.0 | https://github.com/JuneYaooo/rea-video | 可以，保留 `LICENSE` 与版权声明 |
+| `rea-video` | 0.1.0 | Apache-2.0 | https://github.com/JuneYaooo/rea-video | 已于 2026-12-07 移出分发；需要时按上游重装并保留 `LICENSE` 与版权声明 |
 
 5 个随包技能全部有明确许可证，公开分发没有阻塞项。
 

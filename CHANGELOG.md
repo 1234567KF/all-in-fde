@@ -4,6 +4,15 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [Unreleased]
+
+### Added
+
+- `docs/all-in-fde-使用流程.md`：给人看的全流程使用说明（需求 → 设计评审 → 分工 → 执行 → 测试 → 人工核验 → 反馈修改）。含三个阶段动作（拍板 / 走查 / 封卡）、用 `.fde/` 文件判断停在哪、六道门里哪几关要人签字、反馈的三条通道（实现 bug / 对齐性回写 / 决策变更）、全程对照表与时间预算。
+- README 与 AGENTS.md 各加一条指向该文档：人问流程怎么走，AI 指过去而不是凭印象复述。
+- 明确 `ai-flavor-guard` 的触发时机：不在开工时加载，在文档成形、准备定稿时触发。README 新增「文档定稿与去味」一节，AGENTS.md 补同名小节，写清三种算定稿的情形、`scan_flavor.py --profile tech` 的跑法与「退出 0 才交付」。
+- `.dsh/skills/ai-flavor-guard.rar`（技能 0.1.1 分发归档，40 KB）纳入版本库。入库前已核对：解包 10 个文件与 `.dsh/skills/ai-flavor-guard/` 逐文件 SHA256 一致，内容仅词库、示例、扫描器与元信息，无案例数据、内网地址、账号令牌；README 的目录段与去味节各记一行说明。
+
 ## [0.9.1] - 2026-11-23
 
 ### Changed

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "totalSkills": 5,
-  "totalFiles": 112,
-  "totalBytes": 721224,
+  "totalSkills": 4,
+  "totalFiles": 93,
+  "totalBytes": 619482,
   "skills": [
     {
       "name": "ai-flavor-guard",
@@ -25,8 +25,8 @@
       "entry": "SKILL.md",
       "upstream": null,
       "files": 37,
-      "bytes": 298504,
-      "sha256": "dc0a75104490789e71b2ddfce976325dbd7da98a2200477915732b4b1a25deb6"
+      "bytes": 298516,
+      "sha256": "a35419860c5f387df922d99138ae79919c3f40085ae0c3ca0dfd4c5979fc3147"
     },
     {
       "name": "ponytail",
@@ -45,22 +45,6 @@
       "sha256": "39cc80cacc7a20acd7d08213cc73103e6a1bd2da507f383f4341dfc50d70ce8e"
     },
     {
-      "name": "rea-video",
-      "version": "0.1.0",
-      "license": "Apache-2.0",
-      "redistributable": true,
-      "description": "逆向拆解一条视频是怎么做出来的：逐镜头判断实拍 / AI 生成 / 3D / 代码渲染，拆字幕包装、人声与音效，并给出复刻方案。",
-      "entry": "SKILL.md",
-      "upstream": {
-        "url": "https://github.com/JuneYaooo/rea-video",
-        "version": "0.1.0",
-        "commit": "e2acf601d212c63f9662cca58177588c2ba26006"
-      },
-      "files": 19,
-      "bytes": 101507,
-      "sha256": "125f87e046f80744659e51b17cee99108f524aaabda39d3e85556a7a79f0c0ed"
-    },
-    {
       "name": "token-budget",
       "version": "0.4.3",
       "license": "MIT",
@@ -69,8 +53,8 @@
       "entry": "SKILL.md",
       "upstream": null,
       "files": 40,
-      "bytes": 230182,
-      "sha256": "19bf36305de07dee57f5b681bc770cf36cf65e4efbd7ddfc9cf9aa6ab5bebe7e"
+      "bytes": 229935,
+      "sha256": "d279c8429329ed4f9d419a4cc5dfb2b920407fcdec80c79b4e7916c3cebfd725"
     }
   ]
 }

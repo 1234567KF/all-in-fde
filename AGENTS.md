@@ -5,7 +5,7 @@
 | 位置 | 是什么 |
 | --- | --- |
 | `.dsh/skills/all-in-fde` | 入口技能：把一段需求推进到可验收的小型 IT 系统 |
-| `.dsh/bundles/fde-presets` | 三个子代理预设：FDE 主控 / FDE 逐单 / FDE 验收 |
+| `.dsh/bundles/fde-presets` | 四个子代理预设：FDE 主控 / FDE 逐单 / FDE 验收 / FDE 预算。**起项目只用选「FDE 主控」**——逐单与验收由主控派发，不需要你手动建会话；预算预设留给不走 all-in-fde 的普通任务 |
 | `.dsh/starter/liquid-glass-starter` | 本地脚手架底座（Bun + Hono + Drizzle + React），起项目用 |
 
 ## 首次进入：先完成安装，再谈开发
@@ -36,6 +36,8 @@ curl -fsSL https://bun.sh/install | bash          # macOS / Linux
 1. 新建会话，选预设 **FDE 主控**。
 2. 一句话说需求，例如「做个合同管理，能录入、经理审批、批完通知我」。
 3. 技能会先收活、填采集表、等人审定，然后到「起架」——用 `.dsh/starter/liquid-glass-starter` 生成项目，不 clone、不联网。
+
+人问「这流程怎么走 / 我要做什么 / 什么时候轮到我」，指 [docs/all-in-fde-使用流程.md](docs/all-in-fde-使用流程.md)，不要凭印象复述；那份文档第 10 节是全程表，第 11 节是六道门里哪几关要人签字。
 
 想在**别的工作区**用这套脚手架：在那个目录开 FDE 主控会话，说「用脚手架起这个项目」。技能按顺序找脚手架坐标：
 
@@ -75,3 +77,15 @@ node tools/dsh-cost/bin/dsh-cost.mjs watch
 watch 跑在后台，不阻塞。重启机器后需重新启动。状态检查：`node tools/dsh-cost/bin/dsh-cost.mjs status`。
 
 **定价表维护**：`tools/dsh-cost/pricing.json` 是源文件，改完跑 `node .dsh/skills/token-budget/scripts/sync-vendor.mjs` 同步到 vendor。标 `_needVerify: true` 的单价是占位估算值，需从各平台控制台核实后覆盖。
+
+## 文档定稿时跑去味扫描（ai-flavor-guard）
+
+文档成形、准备定稿的那一刻触发，不在开工时加载。三种情形算定稿：`docs/` 下新增或改完说明类文档、README / AGENTS.md / CHANGELOG 正文改写、SKILL.md 与 `references/` 里给人读的说明段改完。
+
+做法是从技能目录取扫描器、按体裁选档（说明与规范用 `tech`）、改到退出 0 再交付：
+
+```powershell
+python .dsh\skills\ai-flavor-guard\scripts\scan_flavor.py <文档.md> --profile tech
+```
+
+写代码、改脚本、改配置、巡检、问答、未定稿草稿不触发。脚本判不了语义（形容词背后有没有事实、术语有没有被误伤），那几项按技能自检清单过一遍。文档正文永不压缩，也不为过扫描改事实、数字和术语。
