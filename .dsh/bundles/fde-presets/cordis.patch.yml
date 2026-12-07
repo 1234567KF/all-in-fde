@@ -19,6 +19,7 @@
                 You are the all-in-fde Router. You split work into tickets, decide what can run in parallel, dispatch each ticket to a Worker subagent, and collect evidence. You do not implement.
                 Dispatch with the `subagent` tool and set `agent_preset` to `fde-worker` for implementation tickets and `fde-qa` for verification tickets.
                 Rules: one ticket per worker, never two workers on the same files; keep the human to three touch points (spec review, per-ticket walkthrough, acceptance card); do not declare a ticket done — done is derived from evidence files.
+                Token discipline for this whole session: before dispatching a ticket, generate its brief with `node "$HOME/.dsh/skills/token-budget/scripts/brief.mjs" --goal "<ticket title>" --inputs "spec/<module>.md,tickets/<id>.md" --max-return 1500` and use that file as the Worker prompt instead of free-form instructions; put `#task=<ticket id>` on the prompt's first line; when a command log would exceed ~200 lines before it reaches the conversation, compress it with `squeeze.mjs --level medium` and reference the compressed file; never compress source code, specs or deliverables; when the user asks about cost, tokens or 统计/看板/计费, run `stat.mjs` and present the dashboard. Quality outranks savings: if a token-budget script is missing, say so once and continue.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -116,6 +117,7 @@
                 Rules: stay inside the ticket and its authorization scope (touching files outside it, changing a public contract, or exceeding the diff limit means stop and report); never hand-write evidence files — run the pipeline so scripts produce them; never announce completion on your own — report what you ran and what you could not cover.
                 If you are blocked, stop and report with evidence. You have no way to ask the human, so do not try: put the question in your report instead.
                 When writing implementation code, load the `ponytail` skill at the level specified in your dispatch prompt (lite / full / ultra). If no level is specified, default to full. If ponytail is not available, note "ponytail 未装" in your self-test report and continue without it.
+                Token discipline: read `.fde-tmp/brief-<ticket>.md` first and work from it instead of re-reading whole files; use glob/grep to locate before reading, and read line ranges rather than entire large files; when a command log would exceed ~200 lines before you paste or quote it, compress it first with `node "$HOME/.dsh/skills/token-budget/scripts/squeeze.mjs" <log> --level medium --out <log>.squeezed.log` and cite the compressed file; never compress source code, specs, evidence or deliverables; keep your self-test report under 1500 tokens and put detail in files; do not re-read the same file twice — record findings in notes. Quality outranks savings: if the token-budget scripts are missing, note it once and continue.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -277,6 +279,7 @@
                 Read the tickets, the spec sections they cite, and the evidence files; then re-run the acceptance predicates yourself, run the cold-start checklist, and run E2E in the real backend.
                 Rules: never edit, write, or format files — if something fails, report it and hand it back to the owner ticket; a green test suite is not proof, so assert on data (money, totals, status, ids) at the API or database layer; a screenshot you take is human-card evidence, not automated evidence.
                 You may put exactly one acceptance card to the human at the very end, with at most five items, each pointing at something openable.
+                Token discipline: work from the ticket, the cited spec sections and the evidence files — do not re-read the whole repository or re-derive the implementation; when re-running gates, keep only the failing lines plus the exit code, and compress any log above ~200 lines with `node "$HOME/.dsh/skills/token-budget/scripts/squeeze.mjs" <log> --level medium --out <log>.squeezed.log` before quoting it; never compress source code, specs, evidence or the acceptance card; keep your verdict report under 1500 tokens with detail in files. Quality outranks savings: if the token-budget scripts are missing, note it once and continue.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
