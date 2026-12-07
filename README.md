@@ -25,6 +25,7 @@
 读 [AGENTS.md](AGENTS.md)。它会告诉你：
 
 - 怎么判断是否已安装、怎么一键 bootstrap
+- **怎么安装预设包**（让 FDE 主控/逐单/验收/预算 四个模式出现在预设下拉里）
 - 怎么起新项目（选 FDE 主控预设，一句话说需求）
 - 计费技能的自动触发时机
 - 改动边界（哪些能改、哪些不能改）
@@ -33,10 +34,10 @@
 
 ## 当前状态
 
-- 远端：<https://github.com/1234567KF/all-in-fde>，分支 `main`，标签到 `v0.8.0`
-- 5 个技能、1 个预设包、1 个脚手架底座，整包约 5 MB
+- 远端：<https://github.com/1234567KF/all-in-fde>，分支 `main`，技能版本到 `v0.11.0`
+- 4 个技能、1 个预设包（4 个模式）、1 个脚手架底座
 - 许可证见 [NOTICE.md](NOTICE.md)，公开分发无阻塞项
-- 4 个 PPT 类技能体积过大已移出分发，见 [SKILLS.md](SKILLS.md)
+- PPT 类与视频类技能已移出分发，见 [SKILLS.md](SKILLS.md)
 
 ## 安装
 
@@ -50,12 +51,14 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 ```text
 <项目路径>\.dsh\
-├── skills\      5 个技能（含脚本与 vendor 依赖）
-├── bundles\     fde-presets 子代理预设
+├── skills\      4 个技能（含脚本与 vendor 依赖）
+├── bundles\     fde-presets 子代理预设（主控/逐单/验收/预算）
 └── starter\     liquid-glass-starter 脚手架底座
 ```
 
 不用 clone、不用打包、不用二次复制。全局安装与卸载见 [INSTALL.md](INSTALL.md)。
+
+> **技能与预设的安装方式不同**：`skills/` 下的技能 giget 下来即被 DSH 自动发现；`bundles/fde-presets` 预设包**需要注册进 profile 才生效**，这一步由 AI 在首次进入时自动做（`plugin_manager install_bundle`，见 [AGENTS.md](AGENTS.md)「安装预设包」）。装好后新开会话，预设下拉里就有「FDE 主控 / 逐单 / 验收 / 预算」。起项目选「FDE 主控」即可。
 
 > **giget 会下载仓库全部跟踪文件**（562 个），不只是 `.dsh/`：根目录的 `README.md`、`AGENTS.md`、`scripts/`、`docs/`（17 个设计与规范文档）都会落到 `<项目路径>` 下。仓库没有配 giget 过滤规则。只需要 `.dsh/` 时，装完自行删除其余目录即可；`skills.json`、`SKILLS.md` 是仓库级索引，删掉不影响技能运行。
 

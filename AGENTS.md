@@ -31,6 +31,17 @@ curl -fsSL https://bun.sh/install | bash          # macOS / Linux
 
 `bun run check` 全绿之前，**不要开始起项目**。空模板都绿不了，后面所有绿都不可信。
 
+### 安装预设包（让 FDE 主控 / 逐单 / 验收 / 预算 四个模式可用）
+
+技能（`.dsh/skills/`）giget 下来会被自动发现，但**预设包（`.dsh/bundles/fde-presets`）不会自动激活**——它要注册进当前 profile 才出现在预设下拉里。giget 只把文件放到工作区，注册这一步由 AI 在首次进入时做：
+
+1. 先用 `plugin_manager` `action: list_bundles` 查 `@local/dsh-fde-presets` 是否已 `installed: true`。已装就跳过。
+2. 未装则 `plugin_manager` `action: install_bundle`，`target` 设为**本工作区**的 `.dsh/bundles/fde-presets` 绝对路径（不要用别人的机器路径）。它会自行完成 profile 注册，不要手写 profile 的 `package.json`。
+3. 装完确认返回 `application: applied`，并**新开会话**验证预设下拉里出现「FDE 主控 / FDE 逐单 / FDE 验收 / FDE 预算」。已存在的会话保留旧插件版本，需新会话才拿到。
+4. 若当前工具集没有 `plugin_manager`：告诉用户预设包目录是 `<工作区>/.dsh/bundles/fde-presets`，在 **Plugins > Add plugin** 里添加该本地目录即可；不要为了拿工具去改预设。
+
+装好后，起项目选「FDE 主控」即可；逐单 / 验收由主控自动派发，预算模式给不走 all-in-fde 的普通任务。
+
 ## 起一个新项目
 
 1. 新建会话，选预设 **FDE 主控**。
