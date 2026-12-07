@@ -28,7 +28,7 @@
     {
       "task": "ppt-01",
       "type": "PPT 输出",
-      "fixture": "bench/fixtures/微点码技术介绍-母版.md",
+      "fixture": "bench/fixtures/技术介绍-母版.md",
       "prompt": "#task=ppt-01 #arm=A #run=1\n做 12 页技术汇报 PPT，含架构图与指标页，导出 pptx。",
       "acceptance": "12±1 页；无空页；图表可编辑；数字与母版一致",
       "rubric": "信息密度 3 / 视觉 3 / 准确 3 / 可编辑 1"

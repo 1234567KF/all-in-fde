@@ -143,18 +143,19 @@ function ciVariable(name: string): string {
 }
 
 /**
- * 机器级默认值：CI yml 里存的是模板团队的取值（主机、用户、密钥别名、SSH 端口）。
- * 净化副本把这些取值换成了占位符——本测试只守护「形状」与「同源关系」，不守护具体取值，
- * 故读取时统一归一化：ExampleOrg→wecode、2222→63022、/srv/deploy→/home/wecode、密钥别名还原。
- * 这样同一份测试在原始模板与净化副本上都成立，无需维护两个版本。
+ * 机器级默认值：CI yml 里存的是与机器相关的取值（组织名、部署家目录、SSH 端口、密钥别名）。
+ * 本测试只守护「形状」与「同源关系」，不守护具体取值，故读取时统一归一化为与取值无关的 token：
+ * 部署家目录→`/<home>/`、端口→`<port>`、组织/用户→`<org>`、密钥别名→`$<key>`。
+ * 这样同一份测试在原始模板与净化副本上都成立，且本文件不含任何真实主机名、用户名或路径。
  */
 function normalizeMachineValue(value: string): string {
+  // 哨兵值本身就是占位符，原样保留（它表达"未配置"，不是机器事实）
+  if (/^REPLACE/.test(value)) return value;
   return value
-    .replaceAll("ExampleOrg", "wecode")
-    .replaceAll("2222", "63022")
-    .replaceAll("/srv/deploy", "/home/wecode")
-    .replaceAll("G_PREPROD_SSH_PKEY", "G_PRE_SERVER_WECODE_SSH_PKEY")
-    .replaceAll("G_TEST_SERVER_SSH_PKEY", "G_LOCAL_SERVER_000_SSH_PKEY")
+    .replace(/^\$G_[A-Z0-9_]+_SSH_PKEY$/, "$<key>")
+    .replace(/^\/[a-z]+\/[^/]+\//, "/<home>/")
+    .replace(/^\d{2,5}$/, "<port>")
+    .replace(/^[A-Za-z][\w.-]*$/, "<org>")
 }
 
 /** 从 `$IMAG_REG/<项目名>:<tag>` 取出 tag，避免断言写死项目名。 */
@@ -245,19 +246,20 @@ describe.skipIf(!ciExists)(".gitlab-ci.yml 预发布链路", () => {
   it("预发布默认值对齐团队预发布机，新项目只需配 PREPROD_HOST", () => {
     // 前三项是机器级事实、与项目无关：默认值错了会逼着每个新项目重复配 5 个变量。
     // PREPROD_PATH 由 scaffold 按项目名 stamp，不能钉死模板值，只校验机器级形状。
-    expect(ciVariable("PREPROD_PORT")).toBe("63022")
-    expect(ciVariable("PREPROD_USER")).toBe("wecode")
-    expect(ciVariable("PREPROD_SSH_PKEY")).toBe("$G_PRE_SERVER_WECODE_SSH_PKEY")
+    expect(ciVariable("PREPROD_PORT")).toBe("<port>")
+    expect(ciVariable("PREPROD_USER")).toBe("<org>")
+    expect(ciVariable("PREPROD_SSH_PKEY")).toBe("$<key>")
     expect(ciVariable("PREPROD_PATH")).toMatch(
-      /^\/home\/wecode\/[^/]+-preprod$/
+      /^\/<home>\/[^/]+-preprod$/
     )
   })
 
   it("测试机密钥同样走别名变量，换机器时不必改 yml", () => {
-    expect(ciVariable("TEST_SSH_PKEY")).toBe("$G_LOCAL_SERVER_000_SSH_PKEY")
+    expect(ciVariable("TEST_SSH_PKEY")).toBe("$<key>")
     for (const job of ["deploy-test", "restart-test"]) {
       expect(jobBlock(job)).toContain('echo "$TEST_SSH_PKEY" > private_key')
-      expect(jobBlock(job)).not.toContain("$G_LOCAL_SERVER_000_SSH_PKEY")
+      // job 里只许引用变量，不许直接写全局密钥别名
+      expect(jobBlock(job)).not.toMatch(/\$G_[A-Z0-9_]+_SSH_PKEY/)
     }
   })
 

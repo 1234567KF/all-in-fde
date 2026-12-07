@@ -31,7 +31,7 @@ describe("normalizeIP", () => {
   })
 
   it("普通 IPv4 原样返回", () => {
-    expect(normalizeIP("10.0.0.1")).toBe("10.0.0.1")
+    expect(normalizeIP("203.0.113.7")).toBe("203.0.113.7")
   })
 })
 
@@ -175,7 +175,7 @@ describe("createAuditor", () => {
         operatorId: "u-op",
         operatorAccount: "op1",
         operatorRole: "user",
-        ipAddress: "10.0.0.1",
+        ipAddress: "203.0.113.7",
         userAgent: "chrome",
         requestId: "req-auditor",
       },

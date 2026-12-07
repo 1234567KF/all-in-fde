@@ -1,6 +1,6 @@
 # liquid-glass-starter → all-in-fde 对齐建议清单
 
-> 来源：2026-11-20 对 `http://192.168.110.2/starters/liquid-glass-starter`（main，commit `ff6b9677`）与本机 `.dsh/skills/all-in-fde`（v0.7.0）的逐文件对照。
+> 来源：2026-11-20 对 上游 starters 仓库的 `liquid-glass-starter`（main，commit `ff6b9677`）与本机 `.dsh/skills/all-in-fde`（v0.7.0）的逐文件对照。
 > 判断口径：**不是把 starter 改成流程工具**，而是补上它缺的三类执法能力——独立复核的执行体、证据的可追溯形态、交付态的门禁。凡离开 all-in-fde 就没意义的东西（采集表、验收卡签名、波次派发）不进 starter；凡不需要跨会话记忆就能机械判定的东西（时间戳、坐标扫描、冷启动、断言写法）才是 starter 该长出来的护栏。
 
 ## 0. 先定关系：两者是同一条流水线的上下游
@@ -40,7 +40,7 @@ starter 是 fde「起架」动作的实现依赖；fde 是 starter 从空目录�
 
 ### A4. 交付态 README 与内网坐标扫描
 
-- **现状**：scaffold 把模板 README 归档为 `REFERENCE.md`，但生成项目自己的 README 内容不由 starter 保证；`.gitlab-ci.yml` 里写死 `TEST_HOST: 192.168.110.214`、`registry.cn-beijing.aliyuncs.com/wecode-cloud`、`TEST_PATH`，`--include-ci true` 会原样注入新项目。
+- **现状**：scaffold 把模板 README 归档为 `REFERENCE.md`，但生成项目自己的 README 内容不由 starter 保证；`.gitlab-ci.yml` 里写死 内网测试主机、私有镜像仓库、测试路径，`--include-ci true` 会原样注入新项目。
 - **fde 对应做法**：`references/delivery.md` 三条——① README 必须是项目自己的（模板名/模板端口/模板账号会让客户照它起不来），含装/起/端口/账号/回滚五段；② E7-5 内网坐标扫描，按 `192.168.`、`10.`、`localhost:`、`token` 搜，排除注释与测试夹具，命中真实配置即红，SKIP 不算通过；③ `scripts/e7-fresh-copy.mjs` 不带 node_modules/data/.git 复制到同级再照 README 起一遍。
 - **为什么重要**：这是 starter 唯一「已知会把自家基础设施带进别人仓库」的地方，也是交付起不来的头号原因。
 - **最小落地**：`scripts/check-portable-artifact.ts` 扫描 README/compose/env 示例中的模板名残留与内网字面量，非 0 退出，接进 `bun run check` 或 CI；scaffold 生成 README 时强制五段结构。
@@ -93,7 +93,7 @@ starter 有 `docs/known-issues-flat-templates.md`（好苗头），但没有沉�
 | 现象 | 实际情况 | 该改谁 |
 | --- | --- | --- |
 | `scaffold.md` 说坐标第 4 档兜底是技能自带副本 `.dsh/starter/liquid-glass-starter` | 本机实配走第 2 档 `~/.dsh/all-in-fde/starter.json` → `localPath = ~/.dsh/all-in-fde/starter/liquid-glass-starter`（存在，ref `完整副本-2026-11-19`）；`starter-info.mjs` 的 bundled 兜底分支在当前布局下是死代码 | **fde**：文档措辞与脚本兜底路径对齐 |
-| `starter.json` 的 `scaffoldCmd` 指向 `<localPath>/tools/scaffolder/scripts/scaffold.ts`，上游仓库实际是 `skills/wecode-project-scaffolder/scripts/scaffold.ts` | 本地副本已改名（另有 `tools/move-scaffolder.mjs`），属刻意的脱敏产物差异 | **fde**：在 starter.json `notes` 里注明「副本布局 ≠ 上游路径」，避免下次换副本踩坑 |
+| `starter.json` 的 `scaffoldCmd` 指向 `<localPath>/tools/scaffolder/scripts/scaffold.ts`，上游仓库实际是 上游的模块生成器目录 | 本地副本已改名（另有 `tools/move-scaffolder.mjs`），属刻意的脱敏产物差异 | **fde**：在 starter.json `notes` 里注明「副本布局 ≠ 上游路径」，避免下次换副本踩坑 |
 | `scripts/README.md` 列了 `check-review-stamp.mjs`、`spec-coverage.mjs`、`assets/prd-split-manifest.md`、`assets/spec-skeleton.md` | 本技能目录一度缺失（v0.7.0 声称新增） | **fde**：补齐或标注「仅仓库级可用」 |
 | 采集表 S0–S15、`REQ-/AC-/BR-/FLD-` 编号族、HTML 理解卡/提案卡、token-budget 预算档位 | 纯需求工程与成本控制层 | **不动 starter**，保持 fde 私有 |
 
@@ -153,7 +153,7 @@ all-in-fde/                          # 仓库根 = .dsh 的上级目录，giget 
 │       ├── packages/{shared,ui,web-core}/  # Zod 契约单源 / 白盒组件 / 前端内核
 │       ├── eslint-rules/            # 自定义 AST 架构门禁
 │       ├── scripts/                 # gen:module / arch-check / strip-features …
-│       ├── tools/scaffolder/        # scaffold.ts（上游叫 skills/wecode-project-scaffolder）
+│       ├── tools/scaffolder/        # scaffold.ts 生成器入口
 │       └── AGENTS.md DESIGN.md WORKFLOW.md   # 交给生成项目的三份规范
 ├── scripts/                         # 仓库级校验：bootstrap / check-skills / sync-index / check-links / check-public-artifacts
 ├── docs/                            # 方案、skill-spec、versioning、release、证据 schema 对照、采集表模板说明

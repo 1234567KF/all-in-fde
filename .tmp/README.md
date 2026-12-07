@@ -18,5 +18,5 @@ node scripts/clean-tmp.mjs --legacy --all     # 连根目录的旧式 .tmp-* 一
 定时清理（Windows 计划任务）示例：
 
 ```powershell
-schtasks /create /tn "all-in-fde-clean-tmp" /sc daily /st 03:00 /tr "node D:\all-in-fde\scripts\clean-tmp.mjs --all --legacy"
+schtasks /create /tn "all-in-fde-clean-tmp" /sc daily /st 03:00 /tr "node <仓库路径>\scripts\clean-tmp.mjs --all --legacy"
 ```

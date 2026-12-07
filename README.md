@@ -38,11 +38,13 @@
 
 ## 安装
 
+一条命令，装到目标项目根目录：
+
 ```powershell
 npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 ```
 
-得到：
+技能实际在 `.dsh/` 下：
 
 ```text
 <项目路径>\.dsh\
@@ -53,7 +55,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 不用 clone、不用打包、不用二次复制。全局安装与卸载见 [INSTALL.md](INSTALL.md)。
 
-> **注意**：`skills.json` 和 `SKILLS.md` 是仓库级索引文件，供开发时的校验脚本使用。giget 只拉 `.dsh/` 目录，这两个文件不会被下载到用户机器上。
+> **giget 会下载仓库全部跟踪文件**（562 个），不只是 `.dsh/`：根目录的 `README.md`、`AGENTS.md`、`scripts/`、`docs/`（17 个设计与规范文档）都会落到 `<项目路径>` 下。仓库没有配 giget 过滤规则。只需要 `.dsh/` 时，装完自行删除其余目录即可；`skills.json`、`SKILLS.md` 是仓库级索引，删掉不影响技能运行。
 
 ## 技能清单
 
@@ -97,10 +99,10 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 │   └── starter/liquid-glass-starter/    # 本地脚手架底座
 ├── AGENTS.md                            # AI 工作区说明（必读）
 ├── README.md                            # 本文件
-├── SKILLS.md / skills.json              # 仓库级索引（giget 不拉）
-├── scripts/                             # 仓库级校验（giget 不拉）
-├── tools/                               # 本地工具如 dsh-cost（gitignored）
-└── docs/                                # 规范与方案文档
+├── SKILLS.md / skills.json              # 仓库级索引（装完可删）
+├── scripts/                             # 仓库级校验（装完可删）
+├── tools/                               # 本地工具如 dsh-cost（gitignored，不下载）
+└── docs/                                # 规范与方案文档（装完可删）
 
 # 跑一次交付后，目标工作区长这样（与上面互不重叠）：
 <项目工作区>/
