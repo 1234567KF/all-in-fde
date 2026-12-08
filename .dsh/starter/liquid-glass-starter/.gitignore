@@ -75,3 +75,6 @@ db-bootstrap/
 # 数据库结构生成/迁移校验脚本的临时目录（失败路径也必须清理，这里是兜底）
 .tmp-init-gen/
 apps/api/.tmp-check/
+
+# E2E 证据（trace/截图/录屏），需要交人工卡时复制到 .fde-tmp/
+.e2e-artifacts/

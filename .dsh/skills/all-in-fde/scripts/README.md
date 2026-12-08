@@ -18,9 +18,9 @@
 | `safe-remove.mjs` | 可用 | 删目录前体检：拦未入库文件、拦当前工作目录及其祖先；`--yes` 才真删 |
 | `clean-tmp.mjs` | 可用 | 清理工作区 `.fde-tmp/`：预览、`--all`、`--older-than N` |
 | `seed-demo` | 随脚手架落地 | 单源造数，dev-only；依赖脚手架的表结构 |
-| `e2e-run` | 随脚手架落地 | 双 project 跑批，依赖 Playwright 配置 |
+| E2E（Playwright） | **已在脚手架内落地** | `playwright.config.ts` + `e2e/smoke.spec.ts` + `e2e/support.ts`（登录与控制台错误断言）。命令：`bun run e2e:install`（下载 Chromium）→ `bun run test:e2e`（无头门禁）/ `bun run test:e2e:headed`（有头录像，作 E6 证据） |
 
-`seed-demo` 与 `e2e-run` 依赖具体脚手架，不在这里写死；脚手架接入时按 `references/scaffold.md` 与 `references/verify.md` 生成。
+E2E 不再需要「按脚手架临时生成」：`liquid-glass-starter` 自带配置与冒烟用例，生成项目直接继承。`seed-demo` 仍依赖具体表结构，随项目落地。
 
 ## 典型用法
 

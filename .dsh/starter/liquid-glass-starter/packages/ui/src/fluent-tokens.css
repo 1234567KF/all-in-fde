@@ -34,12 +34,20 @@
   --fluent-shadow-2: 0 1px 2px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.05);
   --fluent-shadow-8: 0 2px 4px rgba(0, 0, 0, 0.07), 0 8px 16px rgba(0, 0, 0, 0.08);
 
-  /* 品牌色默认 Fluent 蓝（用户选了 data-theme-color 时由那片预设覆盖） */
+  /* 品牌色默认 Fluent 蓝（用户选了 data-theme-color 时由那片预设覆盖）
+     注意：浅色模式用 *-light 系列、深色用 *-dark 系列，两套都要写，
+     否则浅色下品牌色仍是 Liquid 的绿。 */
   --theme-primary-dark: #0f6cbd;
   --theme-bright-dark: #115ea3;
+  --theme-primary-light: #0f6cbd;
+  --theme-bright-light: #115ea3;
+  --theme-primary-hover-light: #115ea3;
   --theme-primary-foreground-dark: #ffffff;
+  --theme-primary-foreground-light: #ffffff;
   --theme-on-primary-dark: #ffffff;
+  --theme-on-primary-light: #ffffff;
   --theme-on-primary-container-dark: #ffffff;
+  --theme-on-primary-container-light: #ffffff;
 
   /* shadcn 语义层 → Fluent neutral */
   --background: #f3f3f3;          /* Mica 落点 */
@@ -99,6 +107,8 @@
 
   --theme-primary-dark: #479ef5;
   --theme-bright-dark: #62abf5;
+  --theme-primary-light: #0f6cbd;
+  --theme-bright-light: #479ef5;
   --theme-primary-foreground-dark: #000000;
   --theme-on-primary-dark: #000000;
   --theme-on-primary-container-dark: #001a33;

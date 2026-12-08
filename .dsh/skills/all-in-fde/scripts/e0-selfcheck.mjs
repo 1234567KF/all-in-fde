@@ -12,7 +12,8 @@
  * 三态退出码：0=PASS，1=FAIL，2=SKIP（环境不具备）。
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, statfsSync, mkdirSync, writeFileSync, symlinkSync, unlinkSync, rmSync, readFileSync } from 'node:fs';
+import { existsSync, statfsSync, mkdirSync, writeFileSync, symlinkSync, unlinkSync, rmSync, readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { homedir, networkInterfaces, tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -148,6 +149,58 @@ function probeUnicodePath() {
   }
 }
 
+/**
+ * E2E 执行体探测：区分「机器上有浏览器」与「项目里能做交互断言」。
+ * 前者只能 --dump-dom，做不了点击/输入，不能替代 E6-10。
+ */
+function probePlaywright() {
+  // 1) 项目是否装了 @playwright/test（从当前工作目录解析）
+  let installed = false;
+  let version = null;
+  try {
+    const req = createRequire(join(process.cwd(), 'package.json'));
+    const pkgPath = req.resolve('@playwright/test/package.json');
+    installed = true;
+    try { version = JSON.parse(readFileSync(pkgPath, 'utf8')).version; } catch {}
+  } catch {
+    return {
+      value: false,
+      detail: '未安装 @playwright/test：在项目里 `bun add -d @playwright/test` 后跑 `bun run e2e:install`',
+    };
+  }
+  // 2) 浏览器可用性：下载的 Chromium，或系统 Edge/Chrome 都算（配置会自动选通道）
+  const cacheByPlatform = {
+    win32: join(homedir(), 'AppData', 'Local', 'ms-playwright'),
+    darwin: join(homedir(), 'Library', 'Caches', 'ms-playwright'),
+    linux: join(homedir(), '.cache', 'ms-playwright'),
+  };
+  const cache = cacheByPlatform[process.platform];
+  const hasBundled = cache && existsSync(cache)
+    ? readdirSync(cache).some((n) => n.startsWith('chromium'))
+    : false;
+  if (hasBundled) {
+    return { value: true, version, browser: 'bundled-chromium', detail: 'ok（已下载 Chromium）' };
+  }
+  // 没下载就看系统浏览器（playwright.config.ts 会自动选通道）
+  const systemCandidates = process.platform === 'win32'
+    ? [
+        ['msedge', 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'],
+        ['msedge', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'],
+        ['chrome', join(process.env.PROGRAMFILES || 'C:\\Program Files', 'Google', 'Chrome', 'Application', 'chrome.exe')],
+      ]
+    : [];
+  for (const [channel, exe] of systemCandidates) {
+    if (existsSync(exe)) {
+      return { value: true, version, browser: `system-${channel}`, detail: `ok（用系统 ${channel === 'msedge' ? 'Edge' : 'Chrome'}）` };
+    }
+  }
+  return {
+    value: false,
+    version,
+    detail: `@playwright/test ${version} 已装，但既没下载 Chromium 也没有系统 Edge/Chrome：跑 \`bun run e2e:install\``,
+  };
+}
+
 run('能力探测', () => {
   const net = probeNetwork();
   const env = {
@@ -158,10 +211,12 @@ run('能力探测', () => {
     spawnBun: probeSpawn('bun', ['--version']),
     symlink: probeSymlink(),
     headlessBrowser: probeHeadlessBrowser(),
+    e2eRunner: probePlaywright(),
     firewallInbound: net.firewallInbound,
     lanIp: net.lanIp,
     unicodePath: probeUnicodePath(),
   };
+  // e2eRunner 不进 required：缺它不拦 E0，但 E6-10 若判 PASS 必须它是 true
   const required = ['spawnNode', 'spawnBun', 'symlink', 'headlessBrowser', 'firewallInbound', 'lanIp', 'unicodePath'];
   const missing = required.filter((k) => env[k] === undefined);
   mkdirSync(dirname(envOut), { recursive: true });

@@ -18,7 +18,7 @@
     "db:reset": "bun --filter api db:reset",
     "db:seed-dev": "bun --filter api db:seed-dev",
     "check": "bun run typecheck && bun run lint && bun --filter api migrate:check && bun run arch:check && bun run test",
-    "typecheck": "bun run build:shared && bun --filter './packages/*' typecheck && bun run scripts/run-web-task.ts typecheck && bun --filter api typecheck && bun run typecheck:scripts",
+    "typecheck": "bun run build:shared && bun --filter './packages/*' typecheck && bun run scripts/run-web-task.ts typecheck && bun --filter api typecheck && bun run typecheck:scripts && bun run typecheck:e2e",
     "lint": "bun run scripts/run-web-task.ts lint && bun --filter api lint && bun --filter './packages/*' lint && bun run lint:scripts",
     "lint:nocache": "bun run scripts/run-web-task.ts lint:nocache && bun --filter api lint:nocache && bun --filter './packages/*' lint:nocache && bun run lint:scripts",
     "lint:fix": "bun run scripts/run-web-task.ts lint:fix && bun --filter api lint:fix && bun --filter './packages/*' lint:fix && bun run lint:fix:scripts",
@@ -42,10 +42,15 @@
     "prepare": "husky",
     "typecheck:scripts": "cd apps/api && bunx tsc --noEmit -p ../../scripts/tsconfig.json",
     "lint:scripts": "eslint scripts/gen-module.ts scripts/gen-module.test.ts scripts/gen-module scripts/lib scripts/features.ts scripts/strip-features.ts scripts/strip-features.test.ts scripts/prune-unused-imports.ts scripts/prune-unused-imports.test.ts scripts/run-ci-tests.ts scripts/ci-manifest.test.ts scripts/run-web-task.ts scripts/collect-web-dist.ts scripts/web-apps.test.ts scripts/remove-web.ts scripts/remove-web.test.ts scripts/add-web.ts scripts/add-web.test.ts",
-    "lint:fix:scripts": "eslint --fix scripts/gen-module.ts scripts/gen-module.test.ts scripts/gen-module scripts/lib scripts/features.ts scripts/strip-features.ts scripts/strip-features.test.ts scripts/prune-unused-imports.ts scripts/prune-unused-imports.test.ts scripts/run-ci-tests.ts scripts/ci-manifest.test.ts scripts/run-web-task.ts scripts/collect-web-dist.ts scripts/web-apps.test.ts scripts/remove-web.ts scripts/remove-web.test.ts scripts/add-web.ts scripts/add-web.test.ts"
+    "lint:fix:scripts": "eslint --fix scripts/gen-module.ts scripts/gen-module.test.ts scripts/gen-module scripts/lib scripts/features.ts scripts/strip-features.ts scripts/strip-features.test.ts scripts/prune-unused-imports.ts scripts/prune-unused-imports.test.ts scripts/run-ci-tests.ts scripts/ci-manifest.test.ts scripts/run-web-task.ts scripts/collect-web-dist.ts scripts/web-apps.test.ts scripts/remove-web.ts scripts/remove-web.test.ts scripts/add-web.ts scripts/add-web.test.ts",
+    "e2e:install": "playwright install chromium",
+    "test:e2e": "playwright test --project=chromium",
+    "test:e2e:headed": "playwright test --project=chromium-headed",
+    "typecheck:e2e": "bunx tsc --noEmit -p tsconfig.e2e.json"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "concurrently": "^10.0.6",
     "eslint": "^10.14.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
