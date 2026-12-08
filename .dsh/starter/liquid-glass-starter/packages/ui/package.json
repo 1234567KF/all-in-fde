@@ -8,6 +8,7 @@
     "./hooks/*": "./src/hooks/*.ts",
     "./lib/*": "./src/lib/*.ts",
     "./theme-tokens.css": "./src/theme-tokens.css",
+    "./fluent-tokens.css": "./src/fluent-tokens.css",
     "./design-utils.css": "./src/design-utils.css",
     "./fonts.css": "./src/assets/fonts/fonts.css"
   },

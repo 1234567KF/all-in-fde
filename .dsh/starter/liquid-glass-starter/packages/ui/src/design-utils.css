@@ -260,16 +260,20 @@
 
 /* ===========================
    Glass Row (Tables)
-   =========================== */
+   ===========================
+   数据行必须是实底：小号数字不能压在 backdrop-filter 上，否则
+   文字带模糊光晕、对比度随背后内容滚动而变（无障碍不可控）。
+   玻璃只用于导航外壳与 KPI 卡；表格/表单/列表一律实底。 */
 .glass-row {
-  background: var(--glass-row-bg);
-  backdrop-filter: blur(8px);
+  background: var(--lg-surface);
   border-bottom: 1px solid var(--lg-border);
-  transition: all 0.2s ease-in-out;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .glass-row:hover {
-  background: var(--glass-row-hover-bg);
+  background: var(--lg-surface-high);
   border-left: 2px solid var(--lg-primary-light);
 }
 

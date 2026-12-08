@@ -4,6 +4,7 @@
 @import "shadcn/tailwind.css";
 @import "@workspace/ui/fonts.css";
 @import "@workspace/ui/theme-tokens.css";
+@import "@workspace/ui/fluent-tokens.css";
 @import "@workspace/ui/design-utils.css";
 
 /* Tailwind v4 只自动扫描宿主目录，共享包必须显式声明为扫描源，

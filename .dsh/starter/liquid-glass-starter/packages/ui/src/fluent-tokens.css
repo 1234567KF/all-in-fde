@@ -1,0 +1,207 @@
+/* ===========================
+   Fluent 2 Design Language（可选第二套视觉语言）
+   ===========================
+   启用方式：<html data-design="fluent">（默认不写 = Liquid Glass）
+   本文件只做 token 级覆盖，组件代码零改动：
+   - 字体 → Segoe UI Variable / Segoe UI（中文微软雅黑）
+   - 圆角 → 4px（Fluent 2 的 medium radius）
+   - 材质 → Acrylic（比玻璃更实、模糊更强、1px 描边）
+   - 品牌色 → Fluent 蓝 #0f6cbd（浅）/ #479ef5（深），未设 data-theme-color 时生效
+   组件里禁止直接写死颜色，所以换皮肤只需要换这一层。
+
+   参考：https://fluent2.microsoft.design/
+   =========================== */
+
+/* ── 浅色 Fluent 2（Mica / Layer）──────────────────────────────
+   注意：本项目的 :root 是深色（与 Liquid Glass 默认深色一致），
+   浅色由 <html class="light"> 触发，所以浅色块必须挂 .light，
+   否则默认无 class 时会误用浅色值。 */
+:root[data-design="fluent"].light {
+  --font-heading: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --font-body: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", monospace;
+
+  /* Fluent 2 半径：medium=4px，卡片 8px */
+  --radius: 0.25rem;
+  --fluent-radius-card: 0.5rem;
+
+  /* Acrylic 与描边（材质层） */
+  --fluent-acrylic: rgba(252, 252, 252, 0.85);
+  --fluent-acrylic-strong: rgba(255, 255, 255, 0.94);
+  --fluent-stroke: rgba(0, 0, 0, 0.08);
+  --fluent-stroke-strong: #d1d1d1;
+  --fluent-shadow-2: 0 1px 2px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.05);
+  --fluent-shadow-8: 0 2px 4px rgba(0, 0, 0, 0.07), 0 8px 16px rgba(0, 0, 0, 0.08);
+
+  /* 品牌色默认 Fluent 蓝（用户选了 data-theme-color 时由那片预设覆盖） */
+  --theme-primary-dark: #0f6cbd;
+  --theme-bright-dark: #115ea3;
+  --theme-primary-foreground-dark: #ffffff;
+  --theme-on-primary-dark: #ffffff;
+  --theme-on-primary-container-dark: #ffffff;
+
+  /* shadcn 语义层 → Fluent neutral */
+  --background: #f3f3f3;          /* Mica 落点 */
+  --foreground: #242424;
+  --card: #ffffff;                /* Layer：卡片必须实底 */
+  --card-foreground: #242424;
+  --popover: #ffffff;
+  --popover-foreground: #242424;
+  --primary: var(--theme-primary-dark);
+  --primary-foreground: #ffffff;
+  --secondary: #ebebeb;
+  --secondary-foreground: #242424;
+  --muted: #f0f0f0;
+  --muted-foreground: #616161;
+  --accent: rgba(15, 108, 189, 0.08);
+  --accent-foreground: #0f6cbd;
+  --destructive: #c42b1c;
+  --border: #d1d1d1;
+  --input: #d1d1d1;
+  --ring: rgba(15, 108, 189, 0.45);
+
+  /* Liquid Glass token 名沿用，值换成 Fluent 表面 */
+  --lg-background: #f3f3f3;
+  --lg-surface: #ffffff;
+  --lg-surface-glass: var(--fluent-acrylic);
+  --lg-surface-elevated: var(--fluent-acrylic-strong);
+  --lg-surface-bright: #ffffff;
+  --lg-surface-low: #fafafa;
+  --lg-surface-container: #f5f5f5;
+  --lg-surface-high: #ffffff;
+  --lg-surface-highest: #ffffff;
+  --lg-outline-variant: #e0e0e0;
+  --lg-text-primary: #242424;
+  --lg-text-secondary: #424242;
+  --lg-text-muted: #616161;
+
+  /* Sidebar：Fluent 用实底 + 右侧 1px 描边，不做玻璃 */
+  --sidebar: #fafafa;
+  --sidebar-foreground: #242424;
+  --sidebar-border: #e0e0e0;
+  --sidebar-accent: rgba(15, 108, 189, 0.08);
+  --sidebar-accent-foreground: #0f6cbd;
+
+  color-scheme: light;
+}
+
+/* ── 深色 Fluent 2（默认，与 :root 暗色一致）────────────────────
+   无 class 与 class="dark" 都用这一套，避免首帧白闪。 */
+:root[data-design="fluent"],
+:root[data-design="fluent"].dark {
+  --fluent-acrylic: rgba(44, 44, 44, 0.86);
+  --fluent-acrylic-strong: rgba(44, 44, 44, 0.95);
+  --fluent-stroke: rgba(255, 255, 255, 0.09);
+  --fluent-stroke-strong: #666666;
+  --fluent-shadow-2: 0 1px 2px rgba(0, 0, 0, 0.28), 0 2px 4px rgba(0, 0, 0, 0.24);
+  --fluent-shadow-8: 0 2px 4px rgba(0, 0, 0, 0.28), 0 8px 16px rgba(0, 0, 0, 0.32);
+
+  --theme-primary-dark: #479ef5;
+  --theme-bright-dark: #62abf5;
+  --theme-primary-foreground-dark: #000000;
+  --theme-on-primary-dark: #000000;
+  --theme-on-primary-container-dark: #001a33;
+
+  --background: #1f1f1f;
+  --foreground: #ffffff;
+  --card: #292929;
+  --card-foreground: #ffffff;
+  --popover: #2e2e2e;
+  --popover-foreground: #ffffff;
+  --primary: var(--theme-primary-dark);
+  --primary-foreground: #000000;
+  --secondary: #383838;
+  --secondary-foreground: #ffffff;
+  --muted: #2b2b2b;
+  --muted-foreground: #d6d6d6;
+  --accent: rgba(71, 158, 245, 0.14);
+  --accent-foreground: #479ef5;
+  --destructive: #ff99a4;
+  --border: #4d4d4d;
+  --input: #4d4d4d;
+  --ring: rgba(71, 158, 245, 0.5);
+
+  --lg-background: #1f1f1f;
+  --lg-surface: #292929;
+  --lg-surface-glass: var(--fluent-acrylic);
+  --lg-surface-elevated: var(--fluent-acrylic-strong);
+  --lg-surface-bright: #3a3a3a;
+  --lg-surface-low: #232323;
+  --lg-surface-container: #2b2b2b;
+  --lg-surface-high: #333333;
+  --lg-surface-highest: #3d3d3d;
+  --lg-outline-variant: #4d4d4d;
+  --lg-text-primary: #ffffff;
+  --lg-text-secondary: #d6d6d6;
+  --lg-text-muted: #a8a8a8;
+
+  --sidebar: #242424;
+  --sidebar-foreground: #ffffff;
+  --sidebar-border: #3d3d3d;
+  --sidebar-accent: rgba(71, 158, 245, 0.14);
+  --sidebar-accent-foreground: #62abf5;
+
+  color-scheme: dark;
+}
+
+/* ── 材质层：玻璃工具类在 Fluent 下降级为 Acrylic ──────────── */
+:root[data-design="fluent"] .liquid-glass,
+:root[data-design="fluent"] .liquid-card,
+:root[data-design="fluent"] .glass-card {
+  background: var(--fluent-acrylic);
+  backdrop-filter: blur(30px) saturate(125%);
+  -webkit-backdrop-filter: blur(30px) saturate(125%);
+  border: 1px solid var(--fluent-stroke);
+  box-shadow: var(--fluent-shadow-2);
+  border-radius: var(--fluent-radius-card);
+}
+
+:root[data-design="fluent"] .glass-card {
+  background: var(--fluent-acrylic-strong);
+}
+
+/* Fluent 的卡片是实底 + 细描边，不是玻璃 */
+:root[data-design="fluent"] .matte-card,
+:root[data-design="fluent"] .inset-card {
+  background: var(--card);
+  border: 1px solid var(--fluent-stroke);
+  box-shadow: none;
+  border-radius: var(--fluent-radius-card);
+}
+
+/* 悬停态：Fluent 用浅色填充变化，不用发光 */
+:root[data-design="fluent"] .glass-row {
+  background: var(--card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--fluent-stroke);
+}
+
+:root[data-design="fluent"] .glass-row:hover {
+  background: var(--muted);
+  border-left: 2px solid var(--primary);
+  box-shadow: none;
+}
+
+/* ── 数据密集区：两种设计语言共用「近实底」规则 ───────────────
+   小号数字与表格文字不能压在动态背景/模糊层上，否则对比度随内容滚动而变。
+   规则：表格、表单、代码块、列表容器一律用 .data-surface，
+   玻璃/Acrylic 只留给导航外壳与 KPI 卡。                         */
+.data-surface {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* 数据容器里即使误用了玻璃类，也强制回到实底 */
+.data-surface .liquid-glass,
+.data-surface .liquid-card,
+.data-surface .glass-card,
+.data-surface .glass-row {
+  background: var(--card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: var(--border);
+  box-shadow: none;
+}

@@ -332,6 +332,48 @@ Cards are the primary container and must feature:
 - **Date Filtering**: Use the custom [DateRangePicker](packages/ui/src/components/ui/date-range-picker.tsx) component for all date range selection fields, never native HTML input date types or separate inputs. 组件默认宽 280px 仅适合短占位；需要展示完整「年月日」范围时，在调用侧传 `className="w-fit max-w-full min-w-[260px]"` 让触发器按内容自适应，避免截断。
 - **Mobile Card Mode**: 列表页窄屏（<md）不横向滚动表格，而是通过 `DataTable` 的 `mobileCard` prop 渲染卡片列表，卡片内容用 [MobileCard](packages/ui/src/components/shared/MobileCard.tsx) 三段式原语（Header/Body/Footer，轻量场景用 `MobileCardCompact`）组合，不手写卡片布局。
 
+### 数据区必须是实底（硬规则）
+
+小号数字、表格文字、表单控件**不能压在 `backdrop-filter` 上**：模糊会让每个字带光晕，且对比度随背后内容滚动而变化，无障碍无法保证。
+
+| 区域 | 允许的材质 |
+| --- | --- |
+| 导航外壳（侧边栏、顶栏）、KPI 卡、封面式 hero | 玻璃 / Acrylic（`.glass-card`、`.liquid-glass`） |
+| 表格容器、表单区、代码块、日志、列表主体 | **实底**：`.data-surface` 或 `bg-card` |
+| 弹窗内的详情分组 | `.inset-card`（淡底，无 blur） |
+
+- 表格行统一用 `.glass-row`（已是实底，无 blur）。
+- 需要一整块数据容器时用 `.data-surface`：`background: var(--card)` + 1px 描边。写在 `fluent-tokens.css`，两种设计语言都生效。
+- 校验方法：DevTools 里选中文字所在元素，向上查找是否还有 `backdrop-filter`；有就是违规。
+
+---
+
+## 两套设计语言：Liquid Glass 与 Fluent 2
+
+默认是 **Liquid Glass**（本文档上面所有规范）。另一套可选 **Fluent 2**，通过一个环境变量切换，**组件代码零改动**：
+
+```bash
+# .env —— 留空或删除这行 = Liquid Glass；设为 fluent = Fluent 2
+VITE_DESIGN_SYSTEM=fluent
+```
+
+切换生效的是 `packages/ui/src/fluent-tokens.css` 里 `[data-design="fluent"]` 的 token 覆盖层，它替换四类东西：
+
+| 维度 | Liquid Glass（默认） | Fluent 2 |
+| --- | --- | --- |
+| 字体 | Manrope 标题 + Inter 正文 | Segoe UI Variable / Segoe UI（中文微软雅黑） |
+| 圆角 | 12px | 4px（卡片 8px） |
+| 材质 | 玻璃：`rgba(27,27,30,.7)` + blur 12px | Acrylic：`rgba(252,252,252,.85)` + blur 30px + saturate 125% |
+| 卡片 | 半透明玻璃 + 渐变高光 | 实底 `#ffffff` + 1px 描边 + 轻阴影 |
+| 品牌色 | 翡翠绿 `#22c55e` | Fluent 蓝 `#0f6cbd`（深色 `#479ef5`） |
+
+规则：
+
+- **不设 `data-theme-color` 时**用 Fluent 蓝；用户选了主题色（绿/蓝/紫/青/橙/玫红）时，`[data-theme-color]` 预设仍覆盖品牌色——两套设计的主题色切换都能用。
+- 深色 / 浅色双模都支持（`.dark` 由 ThemeProvider 控制，与设计语言正交）。
+- **不要混用**：一套产品只选一种设计语言。切换成本是一个环境变量，但视觉语言混用会让客户觉得"拼出来的"。
+- 新增组件时**只用 token 与工具类**，不写死颜色和圆角——这样换设计语言时自动跟随。
+
 ---
 
 ## Do's and Don'ts (Constraints & Anti-patterns)
@@ -342,6 +384,7 @@ Cards are the primary container and must feature:
 - **DON'T** hardcode raw hex or rgba colors (e.g., `#22c55e` or `#ffffff`) directly in React components.
 - **DON'T** use standard Tailwind border-radius classes like `rounded-lg` (which is 8px in Tailwind) on card containers; use `rounded-[12px]` or CSS variables.
 - **DON'T** use generic modals or overlays without applying `backdrop-filter: blur(12px)`.
+- **DON'T** put tables, forms, code blocks or dense lists on a glass/Acrylic surface — use `.data-surface` (see 数据区必须是实底).
 
 ---
 
