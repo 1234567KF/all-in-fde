@@ -104,3 +104,7 @@ desktop.ini
 !.env.example
 *.pem
 *.key
+
+# Python 运行残留
+__pycache__/
+*.pyc

@@ -27,13 +27,20 @@ PROFILES / LEXICON，否则扫描结果与规则不一致。
   AF-08 无来源空引用（数据显示/研究表明…）  gate 控制
   AF-09 F 级元话语与自我表演                gate 控制
   AF-10 结尾升华/口号/金句                  gate 控制
+  AF-11 G 级口吻与句式超预算 / 正式档 G1     gate 控制
+  AF-12 同一条对举/强调句式重复 ≥3 次        gate 控制（personal/social 恒 WARN）
+  AF-13 范围自辩与负向铺陈                  恒 WARN（服务读者选型还是自证尽职脚本判不了）
+  AF-14 否定铺垫（立靶）：先打倒没人提的说法  gate 控制（marketing/social/personal 降 WARN）
+  AF-15 夸张与绝对化修饰                    gate 控制（marketing/social/personal 降 WARN）
+  AF-16 铺垫开头与同义补白（注水）           gate 控制
 
-设计取舍（两处刻意收窄，避免误伤正式文档）:
+设计取舍（三处刻意收窄，避免误伤正式文档）:
   1. AF-07 不查"任意连续四字格"，只查"含至少一个 AF-C 级词的连用"。
      否则"国家标准、行业标准、团体标准"这类并列规范术语会被误判。
      不含 C 级词的排比（如"创新驱动、质量为先"）交 LLM 语义层判定。
-  2. AF-03 / AF-05 恒为 WARN：B 级在技术/标书/标准中是正当术语，
-     D 级形容词有无事实支撑无法正则判定。二者由审查者定是否构成 C 级发现。
+  2. AF-03 / AF-05 / AF-13 恒为 WARN：B 级在技术/标书/标准中是正当术语，
+     D 级形容词有无事实支撑、范围陈述是选型信息还是自辩，都无法正则判定。
+  3. AF-11 的引号内文本一律不计（转述原话、访谈、FAQ 问句不属于作者口吻）。
 """
 
 import argparse
@@ -126,11 +133,115 @@ META_PATTERNS = [
     (r"说人话", "降维/助手腔"),
     (r"小白也能", "降维/助手腔"),
     (r"(?:你|您)可以理解为", "降维/助手腔"),
-    (r"希望(?:这|以上)?(?:对你|对您)?有帮助", "降维/助手腔"),
+    (r"希望(?:这|以上|这些)?(?:内容)?(?:对你|对您)?(?:有所)?有?帮助", "降维/助手腔"),
     (r"随时告诉我", "降维/助手腔"),
     (r"需要我继续(?:优化|改进)", "降维/助手腔"),
     (r"以上是我的回答", "降维/助手腔"),
+    (r"(?:这个问题)?问得好|这是个好问题", "降维/助手腔"),
+    (r"我(?:来|先)?帮(?:你|您)(?:梳理|分析|看|总结|拆解)", "降维/助手腔"),
+    # 文档自述：解释写作安排、声明没写什么（lexicon.md 10.1 第七类）
+    (r"(?:限于|囿于)篇幅", "文档自述"),
+    (r"(?:不再|不做|不予)赘述", "文档自述"),
+    (r"无需(?:赘述|多言|展开)", "文档自述"),
+    (r"(?:此处|这里)(?:不再|不)展开", "文档自述"),
+    (r"为避免(?:重复|歧义|累赘)[，,]?(?:本文|以下|此处)", "文档自述"),
+    # 对话与邮件里的助手式收尾
+    (r"如果(?:你|您)(?:还)?有(?:任何|其他|其它)?(?:问题|疑问)[^。！？\n]{0,12}(?:随时|告诉|联系|找我)", "降维/助手腔"),
+    (r"(?:祝(?:你|您)(?:一切)?顺利|祝好)", "降维/助手腔"),
 ]
+
+# ── G 级口吻与句式（同源：references/style.md、lexicon.md 第 11 节）─────
+# 元组: (正则, 子类, 报告用标签)。子类 G1=口吻，G2=表演式对举/强调，G3=设问/假互动。
+G1_PATTERNS = [
+    (r"(?<![子绒毛])呢(?=[，。！？；、\s]|\Z)", "句尾语气词「呢」"),
+    (r"(?<![酒网贴])吧(?=[，。！？；、\s]|\Z)", "句尾语气词「吧」"),
+    (r"[啊呀啦哦噢喔嘛](?=[，。！？；、\s]|\Z)", "句尾语气词"),
+    (r"哈(?=[，。！？；、\s]|\Z)", "句尾语气词「哈」"),
+    (r"[！!]+", "感叹号"),
+    (r"～", "波浪号"),
+    (r"咱们", "称呼「咱们」"),
+    (r"(?:宝子|家人们|小伙伴们|朋友们|亲爱的|亲们|姐妹们|兄弟们)", "称呼读者"),
+    (r"(?:超级|简直|绝了|拿捏|yyds|保姆级|一键搞定|轻松搞定|必看|码住|安排上|上头)", "口语强化"),
+]
+G2_PATTERNS = [
+    (r"不是[^。！？；\n]{1,40}?而是", "对举「不是…而是…」"),
+    (r"与其说[^。！？；\n]{1,40}?不如说", "对举「与其说…不如说…」"),
+    (r"不仅[^。！？；\n]{1,40}?更(?:是|要|加)?", "递进「不仅…更…」"),
+    (r"(?:更|最)(?:重要|关键|核心)的是", "强调套句「更重要的是」"),
+    (r"真正的[^，。！？\n]{1,8}(?:是|在于)", "强调套句「真正的X是」"),
+    (r"(?:核心|本质)(?:就|也)?在于", "强调套句「核心在于」"),
+    (r"(?:先说结论|划重点|敲黑板)", "表演式提示"),
+    (r"(?:说白了|讲真|老实说|说实话)", "口语化前言"),
+    (r"(?:你|我们|大家)会发现", "假互动「你会发现」"),
+    (r"一个(?:很|非常)?(?:重要|关键|有意思)的(?:点|事实)(?:是|在于)", "强调套句"),
+    (r"总结一下", "助手式收尾"),
+]
+G3_PATTERNS = [
+    (r"为什么[^。！？\n]{0,40}[？?]", "设问「为什么…？」"),
+    (r"(?:你|您)有没有(?:想过|发现|注意到)", "假互动"),
+    (r"你知道吗", "假互动"),
+    (r"是不是[^。！？\n]{0,30}[？?]", "假互动「是不是…？」"),
+    (r"(?:对不对|不是吗)[？?]", "假互动"),
+]
+G_PATTERNS = ([(p, "G1", label) for p, label in G1_PATTERNS] +
+              [(p, "G2", label) for p, label in G2_PATTERNS] +
+              [(p, "G3", label) for p, label in G3_PATTERNS])
+
+# 范围自辩与负向铺陈（AF-13，恒 WARN）
+SELF_DEFENSE = [
+    (r"(?:本文|本方案|本报告|本节|本章|本发明|本文件|本合同)(?:不|未)(?:涉及|包含|讨论|覆盖|展开|赘述)", "范围自辩"),
+    (r"(?:不需要|无需|不必)(?:额外)?(?:任何)?(?:的)?(?:配置|安装|依赖|修改|设置)", "负向铺陈"),
+    (r"(?:没有|不含)(?:任何)?(?:多余|华丽|冗长|空洞)的", "负向铺陈"),
+    (r"(?:未|没有)(?:使用|引入|依赖)(?:任何)?(?:第三方|外部)", "负向铺陈"),
+]
+
+# ── 平实性（AF-14/15/16）：认不出的立靶、夸张、注水 ─────────────────
+# AF-14 否定铺垫：用"不是 X"起手，X 是读者没提出、也不该被提出的说法。
+# 句式结构是"立靶—打倒—立正"，信息被虚设的反面占住；正确写法是直接说正面。
+LITMUS_PATTERNS = [
+    (r"(?:不是|并非|绝非|不在于|不靠|不用|不依赖|并不)(?:[^。！？；\n]{0,8})?"
+     r"(?:凭感觉|凭直觉|拍脑袋|靠猜|靠运气|撞运气|玄学|黑魔法|讲故事|凑数|堆参数|堆料|花架子|噱头|想当然)",
+     "否定铺垫「不是凭感觉/拍脑袋」"),
+    (r"(?:不是|并非|绝非)(?:[^。！？；\n]{0,10})?(?:越[^。！？；\n]{0,4}越好)",
+     "否定铺垫「不是越多越好」"),
+    (r"不等于(?:等于)?(?:真相|本质|一切|全部)", "否定铺垫「不等于真相」"),
+]
+# 句首否定 + 下一句给正面陈述 = 典型三段式，且负句里不含"而是"（含"而是"归 G2 对举）
+LITMUS_OPEN = re.compile(r"^\s*(?:这|那|它|其|该)?(?:并|倒|可)?(?:不是|并非|绝非|不在于|并不)")
+# 否定对象是范围/能力边界（"不是所有票种…"）属事实陈述，不判
+LITMUS_BOUNDARY = re.compile(r"^\s*(?:所有|每|任何|全部|都|必然|一律|完全|一定|绝对|等于|唯一|只有)")
+LITMUS_AFFIRM = re.compile(r"^\s*(?:是|在于|靠|由|按|取|用|把|只|做法是|具体是|实际是)")
+
+# AF-15 夸张与绝对化：没有数字支撑的程度词
+EXAGGERATION = [
+    (r"绝不|绝对不会|绝不会", "绝对化「绝不」"),
+    (r"百分之?百|100\s*%", "绝对化「百分之百」"),
+    (r"一劳永逸|一步到位|一次搞定", "夸张「一劳永逸/一步到位」"),
+    (r"无所不能|无处不在|包治|万能|极致", "夸张「万能/极致」"),
+    (r"史上最|遥遥领先|无与伦比|全球首创|业内唯一|颠覆性|革命性|划时代|质的飞跃",
+     "夸张「领先/颠覆」"),
+]
+
+# AF-16 铺垫开头与同义补白：把整段重心往后推的开场，和一句话说两遍的补白
+PADDING = [
+    (r"^\s*(?:在当今|在当前|如今)[^。！？\n]{0,12}(?:时代|背景下)", "铺垫开头「在当今…时代」"),
+    (r"^\s*随着[^。！？\n]{0,24}(?:发展|推进|普及|提升|深入)", "铺垫开头「随着…」"),
+    (r"^\s*众所周知", "铺垫开头「众所周知」"),
+    (r"——(?:即|也就是|换句话说|说白了|也就是说|意味着)", "同义补白（破折号）"),
+    (r"(?:也就是|换言之)(?:说)?[^。！？\n]{0,6}(?:就是|即|等于)", "同义重复"),
+]
+
+# 正式档：口吻标记命中即判（official 不在此列，按密度判）
+STRICT_G1_PROFILES = {"bid", "application", "patent", "standard", "academic", "compliance"}
+# 设问 ≥2 处即判的档（academic 允许研究问题，不查）
+QUESTION_PROFILES = {"bid", "application", "patent", "standard", "compliance", "official"}
+
+# 引号内是转述，不算作者口吻
+QUOTED = re.compile(r"[“「『][^”」』\n]*[”」』]")
+
+
+def strip_quoted(text):
+    return QUOTED.sub("", text)
 
 # 无来源空引用
 CITE_PATTERN = re.compile(
@@ -151,7 +262,7 @@ FOUR_CHAR_RUN = re.compile(
 FENCE = re.compile(r"^\s*(```|~~~)")
 URL = re.compile(r"https?://\S+")
 MD_SYNTAX = re.compile(r"[#>*`_|\-\[\]()!~]")
-TABLE_SEP = re.compile(r"^\s*\|[\s:\-|]+\|$")
+TABLE_SEP = re.compile(r"^\s*\|?[\s:\-|]+\|[\s:\-|]*$")
 
 # 专业档：A2 有定义即保留，恒 WARN
 PROFESSIONAL = {"tech", "compliance", "standard", "patent", "kb", "bid"}
@@ -159,24 +270,25 @@ PROFESSIONAL = {"tech", "compliance", "standard", "patent", "kb", "bid"}
 # ── 预算表（同源：references/contexts.md 第 3 节）───────────────────
 # None = 术语不限（不做密度阻断）；数值 = 每千字上限
 PROFILES = {
-    "personal":    {"A1": 0, "A2": 1,    "B": 0,    "C": 0, "D": 1},
-    "social":      {"A1": 0, "A2": 1,    "B": 0,    "C": 0, "D": 2},
-    "marketing":   {"A1": 0, "A2": 2,    "B": 1,    "C": 0, "D": 3},
-    "report":      {"A1": 1, "A2": 3,    "B": 2,    "C": 1, "D": 4},
-    "bid":         {"A1": 0, "A2": 2,    "B": None, "C": 0, "D": 3},
-    "application": {"A1": 0, "A2": 2,    "B": None, "C": 1, "D": 4},
-    "patent":      {"A1": 0, "A2": 1,    "B": None, "C": 0, "D": 2},
-    "standard":    {"A1": 0, "A2": 1,    "B": None, "C": 0, "D": 2},
-    "kb":          {"A1": 0, "A2": 2,    "B": None, "C": 0, "D": 3},
-    "tech":        {"A1": 0, "A2": None, "B": None, "C": 0, "D": 3},
-    "compliance":  {"A1": 0, "A2": None, "B": None, "C": 0, "D": 2},
-    "academic":    {"A1": 0, "A2": 0,    "B": None, "C": 1, "D": 4},
-    "official":    {"A1": 0, "A2": 1,    "B": 1,    "C": None, "D": 5},
+    "personal":    {"A1": 0, "A2": 1,    "B": 0,    "C": 0,    "D": 1, "G": None},
+    "social":      {"A1": 0, "A2": 1,    "B": 0,    "C": 0,    "D": 2, "G": None},
+    "chat":        {"A1": 0, "A2": 1,    "B": 0,    "C": 0,    "D": 2, "G": 3},
+    "marketing":   {"A1": 0, "A2": 2,    "B": 1,    "C": 0,    "D": 3, "G": 4},
+    "report":      {"A1": 1, "A2": 3,    "B": 2,    "C": 1,    "D": 4, "G": 2},
+    "bid":         {"A1": 0, "A2": 2,    "B": None, "C": 0,    "D": 3, "G": 1},
+    "application": {"A1": 0, "A2": 2,    "B": None, "C": 1,    "D": 4, "G": 1},
+    "patent":      {"A1": 0, "A2": 1,    "B": None, "C": 0,    "D": 2, "G": 1},
+    "standard":    {"A1": 0, "A2": 1,    "B": None, "C": 0,    "D": 2, "G": 1},
+    "kb":          {"A1": 0, "A2": 2,    "B": None, "C": 0,    "D": 3, "G": 2},
+    "tech":        {"A1": 0, "A2": None, "B": None, "C": 0,    "D": 3, "G": 2},
+    "compliance":  {"A1": 0, "A2": None, "B": None, "C": 0,    "D": 2, "G": 1},
+    "academic":    {"A1": 0, "A2": 0,    "B": None, "C": 1,    "D": 4, "G": 2},
+    "official":    {"A1": 0, "A2": 1,    "B": 1,    "C": None, "D": 5, "G": 1},
     "translation": None,  # 跟随源文：不做密度阻断，只查 AF-09
 }
 
 # 恒 WARN 的规则（不受 --gate 影响）
-ALWAYS_WARN = {"AF-03", "AF-05", "AF-06"}
+ALWAYS_WARN = {"AF-03", "AF-05", "AF-06", "AF-13"}
 
 
 def count_words(text):
@@ -325,12 +437,127 @@ def check_citation(doc, gate, f):
 
 
 def check_meta(doc, gate, f):
+    seen = set()
     for line_no, line in doc.checked_lines():
         for pattern, kind in META_PATTERNS:
             m = re.search(pattern, line)
-            if m:
+            if m and (line_no, kind) not in seen:
+                seen.add((line_no, kind))
                 f.add("AF-09", gate, line_no,
                       f"F 级元话语（{kind}）「{m.group(0)}」：交付正文不得谈论 AI 自己", line)
+
+
+def first_line_of(doc, needle):
+    """返回首个包含 needle 的行号；找不到返回 1。"""
+    if needle:
+        for line_no, line in doc.checked_lines():
+            if needle in line:
+                return line_no
+    return 1
+
+
+def check_style(doc, profile, gate, f):
+    """AF-11：G 级口吻与句式。引号内文本不计；正式档 G1 命中即判。"""
+    cap = PROFILES[profile]["G"]
+    if cap is None:
+        return
+    full = strip_quoted("\n".join(t for _, t in doc.paragraphs()))
+    total = count_words(full)
+    if total == 0:
+        return
+    short = total < 300
+    hits = []
+    for pattern, kind, label in G_PATTERNS:
+        for m in re.finditer(pattern, full):
+            hits.append((kind, label, m.group(0)))
+
+    g1 = [h for h in hits if h[0] == "G1"]
+    if profile in STRICT_G1_PROFILES and g1:
+        tokens = "、".join(sorted({h[2] for h in g1}))
+        f.add("AF-11", gate, first_line_of(doc, g1[0][2]),
+              f"正式文档出现口吻标记（{tokens}）：语气词/感叹/称呼/口语强化在正式档为 0",
+              g1[0][2])
+
+    n = len(hits)
+    if n:
+        density = n if short else n * 1000.0 / total
+        if density > cap:
+            labels = []
+            for _, label, _ in hits:
+                if label not in labels:
+                    labels.append(label)
+            scope = "整篇" if short else f"{density:.1f}/千字"
+            f.add("AF-11", gate, first_line_of(doc, hits[0][2]),
+                  f"G 级口吻/句式超预算（{scope}，上限 {cap}）：" + "、".join(labels[:8]),
+                  hits[0][2])
+
+    if profile in QUESTION_PROFILES:
+        qmarks = re.findall(r"[？?]", full)
+        if len(qmarks) >= 2:
+            f.add("AF-11", gate, first_line_of(doc, "？"),
+                  f"非引用问句 {len(qmarks)} 处：正式文档设问 ≥2 处即判超预算", "？")
+
+
+def check_template_repeat(doc, profile, gate, f):
+    """AF-12：同一条对举/强调句式全文 ≥3 次即判套路。"""
+    if PROFILES[profile] is None:
+        return
+    full = strip_quoted("\n".join(t for _, t in doc.paragraphs()))
+    for pattern, label in G2_PATTERNS:
+        n = len(re.findall(pattern, full))
+        if n >= 3:
+            sev = WARN if profile in {"personal", "social"} else gate
+            m = re.search(pattern, full)
+            quote = m.group(0) if m else ""
+            f.add("AF-12", sev, first_line_of(doc, quote),
+                  f"同一条句式重复 {n} 次：{label}", quote)
+
+
+def check_self_defense(doc, f):
+    """AF-13：范围自辩与负向铺陈，恒 WARN。"""
+    for start, text in doc.paragraphs():
+        for pattern, label in SELF_DEFENSE:
+            m = re.search(pattern, text)
+            if m:
+                f.add("AF-13", WARN, start,
+                      f"范围自辩/负向铺陈（{label}）「{m.group(0)}」：只写范围与事实，不解释没写什么",
+                      text)
+                break
+
+
+def check_plainness(doc, profile, gate, f):
+    """AF-14/15/16：否定铺垫、夸张、铺垫开头与同义补白。引号内转述不计。"""
+    loose = {"personal", "social", "marketing"}  # 口语是本体，这三档降 WARN
+    sev = WARN if profile in loose else gate
+    for start, text in doc.paragraphs():
+        t = strip_quoted(text)
+
+        for pattern, label in LITMUS_PATTERNS:
+            if re.search(pattern, t):
+                f.add("AF-14", sev, start,
+                      f"{label}：说 A 是 A，不先打倒一个没人提出的说法", t)
+                break
+        else:
+            sents = [s for s in re.split(r"(?<=[。！？；])|\n", t) if s.strip()]
+            for i, s in enumerate(sents[:-1]):
+                if not LITMUS_OPEN.match(s) or "而是" in s:
+                    continue
+                if LITMUS_BOUNDARY.match(LITMUS_OPEN.sub("", s)):
+                    continue  # 范围陈述："不是所有票种都能自动判真"
+                if LITMUS_AFFIRM.match(sents[i + 1]):
+                    f.add("AF-14", sev, start,
+                          "否定铺垫（先否定后陈述）：直接写正面判断，负句删掉", t)
+                    break
+
+        for pattern, label in EXAGGERATION:
+            if re.search(pattern, t):
+                f.add("AF-15", sev, start, f"{label}：换成可核对的数字，或删掉", t)
+                break
+
+        for pattern, label in PADDING:
+            if re.search(pattern, t):
+                f.add("AF-16", gate, start, f"{label}：从事实或动作写起", t)
+                break
 
 
 def check_ending(doc, gate, f):
@@ -351,6 +578,10 @@ def run_scan(path, profile, gate, report_paths, json_path):
         check_four_char(doc, gate, f)
         check_citation(doc, gate, f)
         check_ending(doc, gate, f)
+        check_style(doc, profile, gate, f)
+        check_template_repeat(doc, profile, gate, f)
+        check_self_defense(doc, f)
+        check_plainness(doc, profile, gate, f)
     check_meta(doc, gate, f)  # translation 档也查元话语
 
     errors, warns = f.count(ERROR), f.count(WARN)
@@ -372,8 +603,9 @@ def run_scan(path, profile, gate, report_paths, json_path):
             out.append(f"- [{item['severity']}] L{item['line']}: {item['message']}"
                        + (f"「{item['quote']}」" if item["quote"] else ""))
     out.append("")
-    out.append("注：形容词有无事实支撑、抽象词有无具体指代、术语是否误伤、是否过度口语化，")
-    out.append("    属语义判断，须由审查者按 SKILL.md 自检清单判定，脚本不覆盖。")
+    out.append("注：形容词有无事实支撑、抽象词有无具体指代、术语是否误伤、是否过度口语化、")
+    out.append("    口吻是否与档位匹配、范围陈述服务读者还是自证尽职，属语义判断，")
+    out.append("    须由审查者按 SKILL.md 自检清单与 references/style.md 判定，脚本不覆盖。")
     text = "\n".join(out)
     print(text)
     for p in report_paths:

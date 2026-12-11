@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "totalSkills": 4,
-  "totalFiles": 93,
-  "totalBytes": 627535,
+  "totalFiles": 94,
+  "totalBytes": 688839,
   "skills": [
     {
       "name": "ai-flavor-guard",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "license": "MIT",
       "redistributable": true,
-      "description": "按文体与语境控制中文文本的 AI 味词汇，生成或改写长文前加载。",
+      "description": "按文体、语境与口吻控制 AI 味。生成或改写中文长文本（方案、白皮书、报告、标书、专利、申报书、知识库文章、公众号长文）与对话回复时加载：先判体裁选预算档，初稿就按预算写，交付前跑 scripts/scan_flavor.py 扫描词汇剂量、口吻语气、套路句式与冗余自述。非专业语境避免黑话与生造词，也避免句尾语气词、感叹号、称呼读者、设问自答、对举句式、豆包体助手腔；技术、法律、医疗、公文、标书、专利、标准等专业语境保留必要术语但禁止空洞修饰。",
       "entry": "SKILL.md",
       "upstream": null,
-      "files": 10,
-      "bytes": 81341,
-      "sha256": "4bb099d8200ecb343195c8eec113dd295b756e36e6cf4b96899035f91dba7c77"
+      "files": 11,
+      "bytes": 138131,
+      "sha256": "b4e09d1cac80af0b44759f144abbf5b14df0e69ddc0b54256454b7499f33063c"
     },
     {
       "name": "all-in-fde",
@@ -25,8 +25,8 @@
       "entry": "SKILL.md",
       "upstream": null,
       "files": 37,
-      "bytes": 306569,
-      "sha256": "90e3757f17aa625bfd90790645484bbba361f6880d573df708a8e3735d945d8c"
+      "bytes": 311083,
+      "sha256": "6915da2e8991567b20081d84fb69b1dd3f132cc6858f2b0b864f230a1ac017b2"
     },
     {
       "name": "ponytail",

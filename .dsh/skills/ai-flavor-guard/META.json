@@ -1,11 +1,13 @@
 {
   "name": "ai-flavor-guard",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "entry": "SKILL.md",
-  "description": "按文体与语境控制中文文本的 AI 味词汇，生成或改写长文前加载。",
+  "description": "按文体、语境与口吻控制 AI 味。生成或改写中文长文本（方案、白皮书、报告、标书、专利、申报书、知识库文章、公众号长文）与对话回复时加载：先判体裁选预算档，初稿就按预算写，交付前跑 scripts/scan_flavor.py 扫描词汇剂量、口吻语气、套路句式与冗余自述。非专业语境避免黑话与生造词，也避免句尾语气词、感叹号、称呼读者、设问自答、对举句式、豆包体助手腔；技术、法律、医疗、公文、标书、专利、标准等专业语境保留必要术语但禁止空洞修饰。",
   "license": "MIT",
   "redistributable": true,
   "upstream": null,
-    "importedAt": "2026-11-18",
-  "importedFrom": null
+  "importedAt": "2026-11-18",
+  "importedFrom": null,
+  "syncedAt": "2026-12-11",
+  "syncedFrom": "本机 all-in-md 技能源目录（2026-12-10 版本）"
 }
