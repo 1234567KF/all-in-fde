@@ -154,6 +154,20 @@ function probeUnicodePath() {
  * 前者只能 --dump-dom，做不了点击/输入，不能替代 E6-10。
  */
 function probePlaywright() {
+  // 有头环境基线（复盘④ R33）：抗遮挡降频参数，与脚手架 playwright.config.ts 一致。
+  // 记进 env.json，环境不确定时失败无法归因，产品会背锅。
+  const baseline = {
+    launchArgs: [
+      '--disable-backgrounding-occluded-windows',
+      '--disable-renderer-backgrounding',
+      '--disable-background-timer-throttling',
+    ],
+    viewport: { width: 1440, height: 900 },
+    locale: 'zh-CN',
+    timezone: 'Asia/Shanghai',
+    serial: true, // E6-11：--all 同进程连跑，不重启浏览器
+    hitCheck: 'elementFromPoint', // 点击前命中自检
+  };
   // 1) 项目是否装了 @playwright/test（从当前工作目录解析）
   let installed = false;
   let version = null;
@@ -179,7 +193,7 @@ function probePlaywright() {
     ? readdirSync(cache).some((n) => n.startsWith('chromium'))
     : false;
   if (hasBundled) {
-    return { value: true, version, browser: 'bundled-chromium', detail: 'ok（已下载 Chromium）' };
+    return { value: true, version, browser: 'bundled-chromium', baseline, detail: 'ok（已下载 Chromium）' };
   }
   // 没下载就看系统浏览器（playwright.config.ts 会自动选通道）
   const systemCandidates = process.platform === 'win32'
@@ -191,7 +205,7 @@ function probePlaywright() {
     : [];
   for (const [channel, exe] of systemCandidates) {
     if (existsSync(exe)) {
-      return { value: true, version, browser: `system-${channel}`, detail: `ok（用系统 ${channel === 'msedge' ? 'Edge' : 'Chrome'}）` };
+      return { value: true, version, browser: `system-${channel}`, baseline, detail: `ok（用系统 ${channel === 'msedge' ? 'Edge' : 'Chrome'}）` };
     }
   }
   return {

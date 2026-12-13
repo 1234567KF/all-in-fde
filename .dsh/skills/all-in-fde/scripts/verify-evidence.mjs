@@ -26,6 +26,13 @@
  * v0.11.0（模式 B：壳/体分离）：模块 spec 分契约壳（派发前封）与实现体（领票时写）。
  *  E2.5-wave-N 封的是壳（status: shell-sealed），验收谓词须追溯到已封 PRD AC；
  *  实现体由 Worker 领票详设、票收口时 E5-10 核对 spec 与代码一致。校验结构不变。
+ *
+ * v0.12.0（复盘③④，真实交付项目）：
+ *  - 新增阻断门 E2.6 能力矩阵（target=<module>）：清单↔实现双向差集空才许进 E6；
+ *    PASS 须带确认人签名（清单完整性人审，堵自证闭环）。证据 E2.6-capability-<module>.json。
+ *  - E2.5 增 E2.5-6 反向与运维操作清单（S16）：每个业务对象至少答一次，不答不许封版。
+ *  - E5 增 E5-11 状态机唯一事实源+可进入性：PASS 的 observed 须含「状态×按钮」或「可进入性」断言记录。
+ *  - E6 增 E6-11 串跑：PASS 必须附串跑日志 artifact（--all 同进程连跑全绿，单场景过不算数）。
  */
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, isAbsolute } from 'node:path';
@@ -41,10 +48,11 @@ const evPath = (p) => (isAbsolute(p) ? p : resolve(process.cwd(), p));
 
 const GATE_IDS = {
   E0: ['E0-1', 'E0-2', 'E0-3', 'E0-4', 'E0-5', 'E0-6', 'E0-7'],
-  'E2.5': ['E2.5-1', 'E2.5-2', 'E2.5-3', 'E2.5-4', 'E2.5-5'],
+  'E2.5': ['E2.5-1', 'E2.5-2', 'E2.5-3', 'E2.5-4', 'E2.5-5', 'E2.5-6'],
+  'E2.6': ['E2.6-1', 'E2.6-2', 'E2.6-3'],
   E3: ['E3-1', 'E3-2'],
-  E5: ['E5-1', 'E5-2', 'E5-3', 'E5-4', 'E5-5', 'E5-6', 'E5-7', 'E5-8', 'E5-9', 'E5-10'],
-  E6: ['E6-1', 'E6-2', 'E6-3', 'E6-4', 'E6-5', 'E6-6', 'E6-7', 'E6-8', 'E6-9', 'E6-10'],
+  E5: ['E5-1', 'E5-2', 'E5-3', 'E5-4', 'E5-5', 'E5-6', 'E5-7', 'E5-8', 'E5-9', 'E5-10', 'E5-11'],
+  E6: ['E6-1', 'E6-2', 'E6-3', 'E6-4', 'E6-5', 'E6-6', 'E6-7', 'E6-8', 'E6-9', 'E6-10', 'E6-11'],
   E7: ['E7-1', 'E7-2', 'E7-3', 'E7-4', 'E7-5', 'E7-6'],
 };
 const REQUIRED_ENVELOPE = ['schema', 'gate', 'revision', 'mode', 'by', 'started_at', 'finished_at', 'summary', 'items'];
@@ -59,7 +67,7 @@ if (!existsSync(target)) {
   process.exit(0);
 }
 
-const files = readdirSync(target).filter((f) => /^E(?:[03567]|2\.5)-.+\.json$/.test(f)).sort();
+const files = readdirSync(target).filter((f) => /^E(?:[03567]|2\.[56])-.+\.json$/.test(f)).sort();
 if (files.length === 0) {
   console.log(`证据目录为空：${target}`);
   process.exit(0);
@@ -80,7 +88,7 @@ for (const f of files) {
   }
   const gate = e.gate;
   if (!GATE_IDS[gate]) {
-    err(`${f}: gate 不是 E0/E2.5/E3/E5/E6/E7`);
+    err(`${f}: gate 不是 E0/E2.5/E2.6/E3/E5/E6/E7`);
     continue;
   }
   for (const k of REQUIRED_ENVELOPE) {
@@ -128,6 +136,19 @@ for (const f of files) {
     }
   }
 
+  // E2.6 能力矩阵门（v0.12.0，复盘③ R21 / ④ R29）：参照系是用户指南，不是实现者的票。
+  // 清单完整性必须人审（自证闭环的突破口）；差集非空禁止进 E6。
+  if (gate === 'E2.6') {
+    if (!e.target) err(`${f}: E2.6 证据缺 target（应为模块名）`);
+    if (e.mode === 'PASS' && !e.signature?.by) {
+      err(`${f}: E2.6 判 PASS 但没有确认人签名（signature.by）；能力清单完整性必须人审，脚本不许自封`);
+    }
+    const diff = (e.items || []).find((i) => i.id === 'E2.6-2');
+    if (diff && diff.mode === 'PASS' && !diff.observed) {
+      warn(`${f}: E2.6-2 判 PASS 但无 observed；应附双向差集结论（正向锚点核对 + 反向盘点核对人）`);
+    }
+  }
+
   // E3 起架决策门（v0.8.0，复盘 R2）：自建/换栈是需人签的决策，不是记录
   if (gate === 'E3') {
     if (!e.starter && !e.skipped) {
@@ -144,6 +165,16 @@ for (const f of files) {
     const e610 = (e.items || []).find((i) => i.id === 'E6-10');
     if (e610 && e610.mode === 'PASS' && (!Array.isArray(e610.evidence) || e610.evidence.length === 0)) {
       err(`${f}: E6-10 判 PASS 但没有浏览器层 artifact（截图/trace）；至少一条链路须由真实浏览器从登录页输入完成，禁止读库/调接口替代 UI`);
+    }
+    // E6-11 串跑（v0.12.0，复盘④ R32）：单场景过不算数，--all 同进程连跑全绿才算
+    const e611 = (e.items || []).find((i) => i.id === 'E6-11');
+    if (e611 && e611.mode === 'PASS') {
+      if (!Array.isArray(e611.evidence) || e611.evidence.length === 0) {
+        err(`${f}: E6-11 判 PASS 但没有串跑日志 artifact；须附 --all 同进程连跑全绿的日志（单场景通过不算数）`);
+      }
+      if (!/串跑|--all|连跑|serial/i.test(String(e611.observed || ''))) {
+        warn(`${f}: E6-11 判 PASS 但 observed 未注明串跑方式；应写「--all 同进程连跑 N 次全绿」`);
+      }
     }
   }
 
@@ -214,6 +245,16 @@ for (const f of files) {
       const obs = String(e510.observed || '');
       if (!/spec-sync|无逻辑变更/i.test(obs)) {
         msg(`${f}: E5-10 判 PASS 但 observed 既无 spec-sync 条目也无「无逻辑变更」声明；改逻辑必须同票回写 spec`);
+      }
+    }
+
+    // E5-11 状态机唯一事实源+可进入性（v0.12.0，复盘③ R25 / ④ R30）：
+    // 页面按钮/可编辑区间必须由状态机派生；给定状态与步骤至少有一条可行动作或明确退出路径。
+    const e511 = byId('E5-11');
+    if (e511 && e511.mode === 'PASS') {
+      const obs = String(e511.observed || '');
+      if (!/状态×按钮|状态机派生|可进入性|canX|无死角/i.test(obs)) {
+        msg(`${f}: E5-11 判 PASS 但 observed 无「状态×按钮」矩阵或「可进入性」断言记录；页面自算导航=死角根源`);
       }
     }
   }

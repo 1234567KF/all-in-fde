@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "totalSkills": 4,
-  "totalFiles": 94,
-  "totalBytes": 688839,
+  "totalFiles": 96,
+  "totalBytes": 728942,
   "skills": [
     {
       "name": "ai-flavor-guard",
@@ -18,15 +18,15 @@
     },
     {
       "name": "all-in-fde",
-      "version": "0.11.0",
+      "version": "0.12.0",
       "license": "MIT",
       "redistributable": true,
-      "description": "把一段需求推进到可验收的小型 IT 系统：理解卡 → 提案卡 → 采集表(核验戳) → PRD(分卷) → 原型 → 全局契约封版 → 切片分工 → 模块spec壳封版 → 领票详设实现体+实现自测(spec-sync回写) → 验收 → 交付。契约壳先封、分工先行、实现体贴着实现写、spec 与代码收口对齐。",
+      "description": "把一段需求推进到可验收的小型 IT 系统：理解卡 → 提案卡 → 采集表(核验戳,含S16反向操作) → PRD(分卷) → 原型 → 全局契约封版(含能力矩阵/关系矩阵) → 切片分工 → 模块spec壳封版 → 领票详设实现体+实现自测(spec-sync回写,状态机派生+可进入性) → E2.6能力矩阵双向差集 → 验收(串跑全绿+职责链首末动作) → 交付。验收参照系是用户指南而非实现者的票；契约壳先封、分工先行、实现体贴着实现写、spec 与代码收口对齐。",
       "entry": "SKILL.md",
       "upstream": null,
-      "files": 37,
-      "bytes": 311083,
-      "sha256": "6915da2e8991567b20081d84fb69b1dd3f132cc6858f2b0b864f230a1ac017b2"
+      "files": 39,
+      "bytes": 351186,
+      "sha256": "6157fddf3e994b2090f5108d59cb5c9f93dccbf9e914f765e199d64d983dd1da"
     },
     {
       "name": "ponytail",

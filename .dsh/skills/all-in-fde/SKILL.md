@@ -2,7 +2,7 @@
 name: all-in-fde
 description: 把一段需求推进到可验收的小型 IT 系统时使用。触发：用户说「我要做个 XX 系统 / 功能 / 页面」「帮我把这个需求变成能用的东西」「我不会写代码但想要个能管 XX 的工具」「继续上次那个项目」。流程：填需求采集表让人审定 → 出 PRD → 全局契约封版 → 切片分工 → 模块 spec 壳封版 → 领票详设实现体 + 实现自测（spec-sync 回写）→ 冷启动验收 → 交付。不用于：纯咨询与文档写作、给已有项目加单个字段（走脚手架领域技能）、多模块要流水线并行的大项目。
 metadata:
-  version: "0.11.0"
+  version: "0.12.0"
 ---
 
 # all-in-fde
@@ -47,7 +47,7 @@ PRD 已审定、无原型                       → 校准·出原型（referenc
 有票、本波次 spec 壳未封                 → 波次spec壳·编写/人审/封壳（references/spec.md §阶段D）
 有票、项目未起                           → 起架（references/scaffold.md）
 项目已起、有 todo 票                     → 逐单（references/implement.md）
-全部票 done、未验收                      → 验收（references/verify.md）
+全部票 done、未验收                      → 验收（references/verify.md，先过 E2.6 能力矩阵差集）
 验收过                                   → 交付（references/delivery.md）
 ```
 
@@ -60,17 +60,17 @@ PRD 已审定、无原型                       → 校准·出原型（referenc
 | 收活·理解 | AI 解析需求 → 理解卡(HTML/选择题) → 人回复确认 | 理解已确认 | understand.md §A |
 | 收活·提案 | AI 出粗提案卡(HTML) → 人审定 | 提案已审定 | understand.md §B |
 | 收活·出采集表 | 提案 + 理解 → 采集表 | 采集表生成 | intake.md |
-| 校准 | 采集表(人审定) → PRD(人审定) → 原型(人审定) → 全局契约4专题(人审定) → 全局封版 | E2 四查过 + **E2.5-global PASS** | spec.md §A–C |
+| 校准 | 采集表(人审定，含 S16 反向操作) → PRD(人审定) → 原型(人审定) → 全局契约4专题+能力矩阵(人审定) → 全局封版 | E2 四查过 + **E2.5-global PASS** | spec.md §A–C |
 | 切片 | PRD + 全局契约 → 波次规划 + 票（分工先行，不过度设计） | 每票可演示、依赖无环 | slice.md |
 | 波次spec壳 | 本波次模块 spec 壳（薄）→ 人审定 → 封壳；实现期间滚动写下一波壳 | **E2.5-wave-N PASS** 才派发该波次票 | spec.md §D |
 | 起架 | 读坐标并用脚手架生成项目 | 空项目 `check` 绿 + E3 记 starter/skipped | scaffold.md |
 | 逐单 | 领票详设实现体 + 实现 + 自测 + 证据 + spec-sync 回写 | 验收谓词逐条有证据、数据断言不为零、E5-10 收口对齐 | implement.md |
-| 验收 | 复核 + 冷启动 + E2E | 四步全过、卡无「有问题」 | verify.md |
+| 验收 | E2.6 能力矩阵差集 → 复核 + 冷启动 + E2E（串跑全绿） | E2.6 差集空、四步全过、卡无「有问题」 | verify.md |
 | 交付 | 三件套 + 回流 | 干净目录可起、可回滚 | delivery.md |
 
 ## 什么算做完
 
-六道阻断门：**E0 环境、E2.5 封版（全局封版+波次封壳两级）、E3 起架决策、E5 实现、E6 人用、E7 交付**。E1/E2/E4 只记录、不阻断。门的条目、40 个 ID、证据字段与聚合规则见 `references/checklist.md`。
+七道阻断门：**E0 环境、E2.5 封版（全局封版+波次封壳两级）、E2.6 能力矩阵（清单↔实现双向差集空才进 E6）、E3 起架决策、E5 实现、E6 人用、E7 交付**。E1/E2/E4 只记录、不阻断。门的条目、46 个 ID、证据字段与聚合规则见 `references/checklist.md`。
 
 证据规则：
 

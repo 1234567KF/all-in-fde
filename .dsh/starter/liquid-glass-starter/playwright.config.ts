@@ -65,7 +65,8 @@ const channelNote = channel
  */
 export default defineConfig({
   testDir: "./e2e",
-  // 同一批用例串行，避免多个浏览器上下文争抢同一个开发库
+  // 串跑是验收判据（复盘④ R32 / E6-11）：同一进程内连跑全绿才算数，单场景过不算。
+  // workers=1 + fullyParallel=false 保证串行、不重启浏览器；不要改成并行。
   fullyParallel: false,
   workers: 1,
   forbidOnly: !!process.env.CI,
@@ -89,6 +90,16 @@ export default defineConfig({
     // 中文界面统一用中文 locale，日期/数字格式才与真实用户一致
     locale: "zh-CN",
     timezoneId: "Asia/Shanghai",
+    // 有头环境基线（复盘④ R33）：窗口被遮挡后 Chromium 会降频/暂停渲染器，
+    // 输入不再处理，表现为「点击无反应」且只在串跑暴露。这三个参数关掉后台节流，
+    // 让有头验收的失败可归因到产品而不是环境。记进 env.json 的 e2eRunner.baseline。
+    launchOptions: {
+      args: [
+        "--disable-backgrounding-occluded-windows",
+        "--disable-renderer-backgrounding",
+        "--disable-background-timer-throttling",
+      ],
+    },
   },
 
   projects: [

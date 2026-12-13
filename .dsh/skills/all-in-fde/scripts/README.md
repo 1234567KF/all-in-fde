@@ -6,7 +6,8 @@
 | `prd-impact.mjs` | 可用 | PRD 变更影响分析：grep spec/tickets 中的章节或编号，输出受影响文件清单 |
 | `check-review-stamp.mjs` | 可用 | 核验戳检查：校验采集表 xlsx 指定 sheet 的「客户核验」列是否全部已核验 |
 | `spec-coverage.mjs` | 可用 | spec 覆盖率核验：AC/BR/REQ/页面 双向差集报告，差集非空不许封版 |
-| `verify-evidence.mjs` | 可用 | 校验证据 shape、ID 全集、门级一致性；`--strict` 把重复证据、E6-9 越权判 PASS、E5-2 日志超 20 分钟、E5-9 复核记录缺失、E2.5/E3 无签名、E6-10 无浏览器 artifact 变错误 |
+| `verify-evidence.mjs` | 可用 | 校验证据 shape、ID 全集、门级一致性；`--strict` 把重复证据、E6-9 越权判 PASS、E5-2 日志超 20 分钟、E5-9 复核记录缺失、E2.5/E2.6/E3 无签名、E6-10 无浏览器 artifact、E6-11 无串跑日志、E5-11 无状态机/可进入性记录变错误 |
+| `capability-diff.mjs` | 可用 | E2.6 能力矩阵双向差集：清单六要素+来源、已实现行锚点存在、反向操作覆盖、关系矩阵落地、反向盘点有人签；产出 `E2.6-capability-<module>.json`，PASS 须 `--by` 确认人。差集空才进 E6 |
 | `card-evidence.mjs` | 可用 | 验收卡 → E6 证据：人点选后带签名落盘；未点选拒绝封卡，有问题写 FAIL |
 | `e0-selfcheck.mjs` | 可用 | 环境自检 + 能力探测：七项三态退出码 0/1/2；产出 `.fde/env.json`（spawn/符号链接/headless 浏览器/防火墙+局域网 IP/中文编码），后续脚本按它选策略 |
 | `dev-health.mjs` | 可用 | 运行态一致性：监听进程启动时间 ≥ 最近提交时间；0=FRESH / 1=STALE（重启并记录）/ 2=未运行或无法判定 |

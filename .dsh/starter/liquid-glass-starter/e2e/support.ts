@@ -1,4 +1,4 @@
-import { expect, type ConsoleMessage, type Page } from "@playwright/test";
+import { expect, type ConsoleMessage, type Locator, type Page } from "@playwright/test";
 
 /**
  * E2E 共用件：登录与「控制台无 A 类错」断言。
@@ -53,4 +53,37 @@ export async function login(page: Page): Promise<void> {
 /** 断言控制台没有 A 类错误，并把错误原文带进失败信息 */
 export function expectNoConsoleErrors(errors: string[]): void {
   expect(errors, `控制台出现 ${errors.length} 条错误：\n${errors.join("\n")}`).toEqual([]);
+}
+
+/**
+ * 点击前命中自检（复盘④ R33）：确认点到的真是目标元素，不是被遮挡/浮层盖住。
+ *
+ * 为什么需要：有头窗口被遮挡或浮层未关时，Playwright 的 click 可能落在别的元素上，
+ * 表现为「点了没反应」，却被归因成产品按钮坏了。先 scrollIntoView，再用
+ * elementFromPoint 核对命中点落在目标（或其后代）上，不命中就失败并给出原因。
+ *
+ * 业务用例里凡是要断言「人能不能按」的点击，用这个而不是裸 .click()。
+ */
+export async function clickWithHitCheck(page: Page, target: Locator): Promise<void> {
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
+  expect(box, "目标元素没有可见的边界框（不可见或零尺寸）").not.toBeNull();
+  const cx = box!.x + box!.width / 2;
+  const cy = box!.y + box!.height / 2;
+  const hit = await page.evaluate(
+    ([x, y]) => {
+      const el = document.elementFromPoint(x as number, y as number);
+      return el ? { tag: el.tagName, cls: el.className?.toString?.() ?? "" } : null;
+    },
+    [cx, cy]
+  );
+  const isSelfOrChild = await target.evaluate((node, [x, y]) => {
+    const el = document.elementFromPoint(x as number, y as number);
+    return !!el && (node === el || node.contains(el));
+  }, [cx, cy]);
+  expect(
+    isSelfOrChild,
+    `点击命中点 (${cx.toFixed(0)},${cy.toFixed(0)}) 落在 <${hit?.tag ?? "无"}> 上，不是目标元素——可能被遮挡或浮层未关`
+  ).toBe(true);
+  await target.click();
 }
