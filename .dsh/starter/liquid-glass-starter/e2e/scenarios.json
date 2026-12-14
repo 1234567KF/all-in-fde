@@ -1,0 +1,70 @@
+{
+  "project": "liquid-glass-starter（示范）",
+  "opTypes": ["登录", "禁用账号", "改密"],
+  "scenarios": [
+    {
+      "id": "S-01",
+      "name": "正常登录，账号启用密码正确",
+      "role": "管理员",
+      "entry": "/login",
+      "precondition": "账号启用·密码正确",
+      "op": "登录",
+      "branch": "成功落工作台",
+      "cap": "CAP-AUTH-01",
+      "forwardRef": "—",
+      "tester": "AI",
+      "rounds": 2,
+      "groups": [
+        {
+          "seq": "A-1", "title": "商城_会员_输入凭证", "process": "AUTH-LOGIN",
+          "steps": [
+            { "seq": "A1.1", "do": "打开登录页", "role": "用户", "system": "Web", "expect": "账号/密码输入框可见", "doc": "—" },
+            { "seq": "A1.2", "do": "输入正确账号密码", "role": "用户", "system": "Web", "expect": "输入框已填充", "doc": "admin" }
+          ]
+        },
+        {
+          "seq": "A-2", "title": "中台_认证_校验签发", "process": "AUTH-VERIFY",
+          "steps": [
+            { "seq": "A2.1", "do": "提交登录", "role": "用户", "system": "Web", "expect": "跳转工作台", "doc": "—" },
+            { "seq": "A2.2", "do": "校验凭证签发token", "role": "系统", "system": "API", "expect": "登录成功", "doc": "JWT" }
+          ]
+        },
+        {
+          "seq": "A-3", "title": "商城_工作台_外壳可达", "process": "DASHBOARD",
+          "steps": [
+            { "seq": "A3.1", "do": "落工作台侧边栏可见", "role": "用户", "system": "Web", "expect": "侧边栏渲染", "doc": "—" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S-02",
+      "name": "密码错误，账号启用",
+      "role": "访客",
+      "entry": "/login",
+      "precondition": "账号启用·密码错误",
+      "op": "登录",
+      "branch": "拒绝并提示",
+      "cap": "CAP-AUTH-02",
+      "forwardRef": "—",
+      "tester": "AI",
+      "rounds": 2,
+      "groups": [
+        {
+          "seq": "A-1", "title": "商城_会员_输入凭证", "process": "AUTH-LOGIN",
+          "steps": [
+            { "seq": "A1.1", "do": "打开登录页", "role": "用户", "system": "Web", "expect": "输入框可见", "doc": "—" },
+            { "seq": "A1.2", "do": "输入错误密码", "role": "用户", "system": "Web", "expect": "输入框已填充", "doc": "wrong-password" }
+          ]
+        },
+        {
+          "seq": "A-2", "title": "中台_认证_校验拒绝", "process": "AUTH-VERIFY",
+          "steps": [
+            { "seq": "A2.1", "do": "提交登录", "role": "用户", "system": "Web", "expect": "停留登录页", "doc": "—" },
+            { "seq": "A2.2", "do": "校验凭证失败", "role": "系统", "system": "API", "expect": "返回错误提示", "doc": "401" }
+          ]
+        }
+      ]
+    }
+  ]
+}
