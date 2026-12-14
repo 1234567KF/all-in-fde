@@ -1,8 +1,8 @@
-# 证据文件 schema 与门禁 ID 对照 v0.1
+# 证据文件 schema 与门禁 ID 对照 v0.12
 
-> 配套《all-in-fde 方案 v0.3》§5.1 与[四道阻断门检查清单](./四道阻断门检查清单.md)。
+> 配套 all-in-fde 技能 `references/checklist.md`（技能被单独安装时只认 checklist 那一份；本文件是仓库完整版，两者保持同步）。
 >
-> 这份文件定三件事：**31 条检查项的 ID**、**每条证据的形状**、**一道门怎么算过**。实现期照此写校验脚本，不再二次讨论字段名。
+> 这份文件定三件事：**46 条检查项的 ID（七道阻断门）**、**每条证据的形状**、**一道门怎么算过**。实现期照此写校验脚本，不再二次讨论字段名。
 
 ---
 
@@ -141,9 +141,10 @@ E7-1 … E7-6    交付 6 项
 
 ---
 
-## 6 31 条对照表
+## 6 46 条对照表（七道阻断门，与技能 references/checklist.md 同步）
 
 「执行体」决定必填字段：`script` 要 `cmd` + `exit`；`card` 要 `signature.choice`；`human` 要 `signature` + `note`。
+七道阻断门：E0 / E2.5（两级封版）/ E2.6（能力矩阵）/ E3（起架决策）/ E5 / E6 / E7。E1/E2/E4 只记录不阻断。
 
 ### E0 环境
 
@@ -155,6 +156,37 @@ E7-1 … E7-6    交付 6 项
 | E0-4 | 端口未被占用 | script | 探测显示空闲 |
 | E0-5 | 模板仓库可达 | script | 5 秒内返回 |
 | E0-6 | 磁盘与写权限 | script | 可写且剩余空间达标 |
+| E0-7 | 能力探测（env.json） | script | spawn/符号链接/headless 浏览器/防火墙+局域网 IP/中文编码/e2eRunner 齐备 |
+
+### E2.5 封版（两级：global / wave-N）
+
+| ID | 检查什么 | 执行体 | PASS 判据 |
+| --- | --- | --- | --- |
+| E2.5-1 | PRD 封版 | human | status: sealed，sealed_at/by 非空 |
+| E2.5-2 | 本 scope 模块 spec 壳封版 | human | 壳 status: shell-sealed（全局阶段模块集合为空） |
+| E2.5-3 | 固定专题 spec 全封版 | human | data-model/api-map/glossary/access-matrix 均 sealed |
+| E2.5-4 | 验收谓词追溯到已封 PRD AC | script | 票的 AC 能回指已封 PRD |
+| E2.5-5 | 壳级映射差集空 | script | spec-coverage 差集空（或 S15 豁免） |
+| E2.5-6 | 反向与运维操作清单（S16）答全 | human | 每个业务对象至少答一次，不适用须有理由 |
+
+门级 PASS 必须带 signature.by（封版人）；未全局封版不许切片，未波次封壳不许派发该波次票。
+
+### E2.6 能力矩阵（每模块，进 E6 前置）
+
+| ID | 检查什么 | 执行体 | PASS 判据 |
+| --- | --- | --- | --- |
+| E2.6-1 | 能力清单完整可追溯 | script | 六要素齐全、来源指 PRD/指南/S16、反向操作覆盖 |
+| E2.6-2 | 清单↔实现双向差集空 | script | 已实现行锚点存在 + 反向盘点有人签 |
+| E2.6-3 | 关系矩阵落地 | script | 无孤立实体对（或声明本模块无跨实体关系） |
+
+门级 PASS 必须带 signature.by（确认人，清单完整性人审）；执行体 capability-diff.mjs；每模块差集空才进 E6。
+
+### E3 起架决策
+
+| ID | 检查什么 | 执行体 | PASS 判据 |
+| --- | --- | --- | --- |
+| E3-1 | 坐标解析 + check-reach | script | starter-info --check-reach 通过 |
+| E3-2 | 空门禁绿 | script | 空项目 check 退出 0；skipped 须具名签名 + 换栈决定票 |
 
 ### E5 实现（每张票）
 
@@ -169,21 +201,24 @@ E7-1 … E7-6    交付 6 项
 | E5-7 | 不变量负例 | script | 每条不变量至少一条负例 |
 | E5-8 | 范围核对 | script | diff 未命中越界判据 |
 | E5-9 | 独立复核 | human | 另一会话只读复核通过 |
+| E5-10 | spec 对齐 | script | observed 含 spec-sync 条目或「无逻辑变更」声明 |
+| E5-11 | 状态机唯一事实源+可进入性 | script | observed 含状态×按钮矩阵/可进入性断言，无全禁用死角 |
 
 ### E6 人用（每次交付）
 
 | ID | 检查什么 | 执行体 | PASS 判据 |
 | --- | --- | --- | --- |
 | E6-1 | 删库重置 | script | 库文件不存在或重置命令退出 0 |
-| E6-2 | 后端冷启动 | script | 种子账号数等于预期 |
+| E6-2 | 后端冷启动 | script | 种子账号数等于预期，每角色可作业 |
 | E6-3 | 前端启动 | script | 端口与配置一致 |
-| E6-4 | 逐角色登录 | card | 每个角色登录成功并落对页面 |
+| E6-4 | 逐端逐角色登录 | card | 菜单矩阵 + 职责链首末动作真实请求通过 |
 | E6-5 | 禁用与改密 | card | 拒绝与弹窗行为正确 |
 | E6-6 | 核心旅程 | card | 主路径每步有可见结果 |
-| E6-7 | 异常分支 | card | 403/409/空态/超长输入表现正确 |
-| E6-8 | 控制台无 A 类报错 | human | Playwright `console`/`pageerror` 监听，A 类错误 0 条；截图或日志可查 |
-| E6-9 | 验收卡无「有问题」 | card | 3–5 项全部通过，含一项数据手工验算；只能由 `card-evidence.mjs` 落盘并带 `signature.by` |
-| E6-10 | E2E 真实模式 | script | 真实后端链路退出 0 |
+| E6-7 | 异常与四态 | card | 空/中间/完整/异常各有解释；禁用按钮缺项提示可见 |
+| E6-8 | 控制台无 A 类报错 | human | Playwright `console`/`pageerror` 监听，A 类错误 0 条 |
+| E6-9 | 验收卡无「有问题」 | card | 3–5 项全过含数据手工验算；只能由 card-evidence.mjs 落盘带 signature.by |
+| E6-10 | E2E 浏览器层 | script | 真实浏览器从登录页输入起步，PASS 须附截图/trace artifact |
+| E6-11 | 串跑全绿+可复跑+覆盖表+场景契约 | script | --all 同进程连跑全绿；隔离库每次重置；覆盖表+scenario-check（注册表每场景每步骤↔test.step，有能力矩阵并核 cap 覆盖）齐备 |
 
 ### E7 交付
 

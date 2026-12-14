@@ -18,13 +18,14 @@
  * 这是「脚本有没有严格执行表格」的机械核对；「期望结果是否被正确断言」属语义判断，
  * 由 qa-judge 复核（脚本判不了断言内容是否真等于 expect）。
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const argv = process.argv.slice(2);
 const arg = (k, d) => { const i = argv.indexOf(`--${k}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
 const scenariosPath = resolve(arg("scenarios", join(process.cwd(), "e2e", "scenarios.json")));
 const resultsPath = resolve(arg("results", join(process.cwd(), ".e2e-artifacts", "results.json")));
+const capDir = resolve(arg("capability-dir", join(process.cwd(), "spec")));
 const outDir = resolve(arg("out", join(process.cwd(), "e2e-report")));
 
 if (!existsSync(scenariosPath)) {
@@ -108,12 +109,48 @@ for (const sc of scenarios) {
 }
 for (const id of orphans) console.warn(`[scenario-check] WARN 孤儿用例：scenario=${id} 不在注册表里（补注册或删注解）`);
 
+// 能力矩阵 ↔ 注册表 cap 覆盖：闭合「需求→能力矩阵→注册表→脚本」链条。
+// 能力矩阵里每个「已实现」的能力（cap ID），注册表必须有对应场景（cap 注解），
+// 否则需求加了新能力但测试没跟上——这正是「需求变→测试变」要机械保证的一环。
+const implementedCaps = new Map(); // capId -> 来源文件
+if (existsSync(capDir)) {
+  for (const f of readdirSync(capDir).filter((n) => /^capability-.*\.md$/.test(n))) {
+    const lines = readFileSync(join(capDir, f), "utf8").split("\n");
+    let idIdx = -1, verdictIdx = -1, inTable = false;
+    for (const line of lines) {
+      if (!line.trim().startsWith("|")) { inTable = false; continue; }
+      const cells = line.split("|").slice(1, -1).map((c) => c.trim());
+      if (!inTable) {
+        const ii = cells.findIndex((c) => /^ID$/i.test(c));
+        const vi = cells.findIndex((c) => /结论/.test(c));
+        if (ii >= 0 && vi >= 0) { idIdx = ii; verdictIdx = vi; inTable = true; }
+        continue;
+      }
+      if (/^[-\s:]+$/.test(cells.join(""))) continue; // 分隔行
+      const id = cells[idIdx], verdict = cells[verdictIdx] || "";
+      if (id && /已实现/.test(verdict)) implementedCaps.set(id, f);
+    }
+  }
+}
+const registryCaps = new Set(scenarios.map((s) => s.cap).filter(Boolean));
+const capGaps = [];
+for (const [cap, src] of implementedCaps) {
+  if (!registryCaps.has(cap)) {
+    capGaps.push(cap);
+    errors.push(`能力 ${cap}（${src}）已实现但注册表无对应场景——需求→测试链条断，补 scenarios.json 场景（cap=${cap}）`);
+  }
+}
+const capNote = implementedCaps.size === 0
+  ? "无能力矩阵（spec/capability-*.md），跳过 cap 覆盖核对"
+  : `能力矩阵已实现 ${implementedCaps.size} 项，注册表覆盖缺口 ${capGaps.length}`;
+
 const mode = errors.length === 0 ? "PASS" : "FAIL";
 const now = new Date().toISOString();
 const result = {
   schema: "fde.scenario-check/v1", mode, checked_at: now,
   scenarios: scenarios.length,
   executed: scenarios.filter((s) => byScenario.has(s.id)).length,
+  capability: { implemented: implementedCaps.size, gaps: capGaps, note: capNote },
   errors, orphans, detail,
 };
 
@@ -124,6 +161,7 @@ const md = [];
 md.push("# 场景契约核对（注册表 ↔ 脚本）");
 md.push("");
 md.push(`> 结论：**${mode}** · 注册场景 ${scenarios.length} · 已执行 ${result.executed} · 缺口 ${errors.length}`);
+md.push(`> 能力矩阵：${capNote}`);
 md.push("");
 md.push("| 场景 | 名称 | 步骤覆盖 | 结论 |");
 md.push("| --- | --- | --- | --- |");
@@ -137,10 +175,11 @@ if (errors.length) {
 }
 if (orphans.length) { md.push(""); md.push(`孤儿用例（不在注册表）：${orphans.join(", ")}`); }
 md.push("");
-md.push("> 机械核对：每场景有通过用例、每步骤有 test.step。期望结果是否被正确断言属语义判断，由 qa-judge 复核。");
+md.push("> 机械核对：每场景有通过用例、每步骤有 test.step、能力矩阵每个已实现能力有对应场景。期望结果是否被正确断言属语义判断，由 qa-judge 复核。");
 writeFileSync(join(outDir, "scenario-check.md"), md.join("\n"), "utf8");
 
 for (const e of errors) console.error(`[scenario-check] FAIL ${e}`);
 console.log(`[scenario-check] ${mode} · 注册 ${scenarios.length} · 已执行 ${result.executed} · 缺口 ${errors.length}`);
+console.log(`[scenario-check] 能力矩阵：${capNote}`);
 console.log(`[scenario-check] 报告：${join(outDir, "scenario-check.md")}`);
 process.exit(mode === "PASS" ? 0 : 1);

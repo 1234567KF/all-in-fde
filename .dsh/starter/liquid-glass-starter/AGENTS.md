@@ -229,8 +229,11 @@ bun run add:web      # 新增 Web 端（--id <id> --title <名称> [--blank]；�
 bun run remove:web   # Web 端对称卸载（--id <id>；删目录 + 剥 web-app:<id> 区块 + 反向引用预检）
 bun run imports:prune # 删除区块剥离后残留的未使用 import（RemoveUnused，不重排）
 bun run test:scripts # scripts/ 工具脚本单测（含 gen:module 生成器）
-bun run test:e2e      # E2E（Playwright，无头）：自动起服务 + 自动选浏览器通道
+bun run test:e2e      # E2E（Playwright，无头）：自动起服务 + 自动选浏览器通道 + 运行前重置隔离库
 bun run test:e2e:headed # E2E 有头：额外产视觉基线截图，作人工验收证据
+bun run test:e2e:report # E2E 有头 + 覆盖表（e2e:coverage）+ 场景契约核对（e2e:check），核对失败阻断
+bun run e2e:coverage  # 生成总分覆盖表（读 scenarios.json 注册表 + Playwright 结果），落 e2e-report/
+bun run e2e:check     # 场景契约核对：注册表每场景每步骤↔test.step，缺即 FAIL；有能力矩阵时并核 cap 覆盖
 bun run e2e:install   # 可选：下载 Chromium（约 130MB）；不装就用系统 Edge/Chrome
 bun --filter api db:generate  # 生成项目：schema 变更后生成迁移
 bun --filter api db:migrate   # 生成项目：把迁移应用到本地数据库

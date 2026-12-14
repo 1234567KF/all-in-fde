@@ -1,5 +1,22 @@
 # 变更记录
 
+## [0.12.5]
+
+**按「稳定/一致/实时同步」原则自查并补齐缺口**（用户要求自查最近测试优化是否达到「需求变→代码变→spec同步→测试脚本同步→文档更新」）：
+
+自查发现 3 个真缺口，本次补齐前两个（第三个如实标注边界）：
+
+- **缺口1 文档不同步（已修）**：
+  - 脚手架 AGENTS.md 命令段补 `test:e2e:report`/`e2e:coverage`/`e2e:check`（此前只有 test:e2e/headed/install）。
+  - 仓库 `docs/证据schema与门禁ID对照.md` 从「31 条 v0.1」整体同步到「46 条七道门 v0.12」：补 E0-7、E2.5（6 项）、E2.6（3 项）、E3（2 项）、E5-10/11、E6-11，更新 E6-4 首末动作/头部计数。此前缺整门 E2.5/E2.6/E3。
+- **缺口2 能力矩阵↔注册表无机械关联（已修，最核心）**：
+  - `e2e/scenario-check.mjs` 增 cap 覆盖核对：读 `spec/capability-*.md`，每个「已实现」能力（cap ID）必须在 `scenarios.json` 有对应场景，否则 FAIL。闭合「需求→能力矩阵→注册表→脚本」链条——需求加新能力但测试没跟上即拦截（此前 capability-diff 不读 scenarios.json，「场景覆盖能力矩阵」只是 prose）。
+  - starter 补示范能力矩阵 `spec/capability-auth.md`/`capability-user.md`（与示范场景 cap ID 对应）。
+  - verify.md/checklist.md/scripts/README.md 同步 cap 覆盖核对说明。
+- **缺口3 run 内数据隔离（如实标注边界）**：reset-db 保证跨 run 清理重置；run 内场景共享库，「场景自包含」仍是 prose 约定（无机械强制）。已在 verify.md 注明，不夸大为全自动。
+
+实测：当前 4 场景 + 4 能力 cap 覆盖核对 PASS（退出 0）；负例（能力矩阵加 CAP-USER-03 已实现但注册表无场景）核对 FAIL（退出 1，缺口 1），证明需求→测试链条执法生效。
+
 ## [0.12.4]
 
 **场景注册表从「输出文档」升级为「脚本编写的硬契约」**（用户追问：表格只是输出文档，写脚本时会考虑并严格执行吗？答：此前不会，靠自觉；本次加机械执法）：
