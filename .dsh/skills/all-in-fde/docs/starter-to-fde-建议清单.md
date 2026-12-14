@@ -69,7 +69,7 @@ fde 有 `scripts/prd-impact.mjs`：封版后改 PRD 必须先 grep spec/tickets 
 ### B3. 票面纪律落到 docs/plans
 
 `WORKFLOW.md` 已支持 `@docs/plans/v1.0-dev-plan.md 我要实现任务 T01`，但 plans 卡片的字段、完成态标记、谁能勾全凭约定。fde 可直接借的判据（`slice.md`）：一票一条演示路径、禁止批次票（≥3 个业务模块合一票会被 `check-tickets.mjs` 警告）、三阶段只用 ☑/☐（**禁 ◐ 这类第三态符号**，会让「做完没做完」变模糊）、AI 只能勾第一格、勾了必须有交付回执。
-建议：`docs/plans/_template.md` + `scripts/check-plans.ts`（纳入 `test:scripts`），让「领任务卡」也有机器判据。
+建议：`docs/plans/_template.md` + `scripts/check-plans.ts`（纳入 `test:scripts`），让「领任务票」也有机器判据。
 
 ### B4. retro 判据化
 
