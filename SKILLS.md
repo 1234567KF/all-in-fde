@@ -6,8 +6,8 @@
 
 | 技能 | 版本 | 许可证 | 上游 | 说明 |
 | --- | --- | --- | --- | --- |
-| [all-in-fde](.dsh/skills/all-in-fde/) | 0.10.0 | MIT | 自研 | 把一段需求推进到可验收的小型 IT 系统 |
-| [ai-flavor-guard](.dsh/skills/ai-flavor-guard/) | 0.1.1 | MIT | 本地自研 | 控制中文文本的 AI 味词汇 |
+| [all-in-fde](.dsh/skills/all-in-fde/) | 0.12.6 | MIT | 自研 | 把一段需求推进到可验收的小型 IT 系统 |
+| [ai-flavor-guard](.dsh/skills/ai-flavor-guard/) | 0.2.0 | MIT | 本地自研 | 控制中文文本的 AI 味：词汇剂量 + 口吻句式 |
 | [token-budget](.dsh/skills/token-budget/) | 0.4.3 | MIT | 自研 | Token 预算：plan / brief / squeeze / verify / stat |
 | [ponytail](.dsh/skills/ponytail/) | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | 写代码时的最小完整改动，先复用再新写 |
 

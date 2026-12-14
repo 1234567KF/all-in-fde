@@ -20,6 +20,13 @@
 
 上表只是最短版。完整流程从需求、设计评审、分工、执行、测试，到人工核验与反馈修改，每个环节你该出现在哪、说什么、看哪份文件，见 [docs/all-in-fde-使用流程.md](docs/all-in-fde-使用流程.md)。第一次用建议先读它第 0 节和第 10 节的全程表。
 
+## 对外材料
+
+| 文件 | 说明 |
+| --- | --- |
+| [docs/人人都是FDE-宣贯.pptx](docs/人人都是FDE-宣贯.pptx) | 方法论宣贯 PPT（32 页，Liquid Glass 风格）：六个习惯、十二步流程、七道关卡、工程保障（测试体系 / 规格与测试文档 / 前端风格） |
+| [docs/ppt-build/](docs/ppt-build/) | 上述 PPT 的可复现生成脚本与配图。在该目录内 `bun add pptxgenjs && node build.cjs` 重新生成 |
+
 ## 给 AI 看：首次进入怎么做
 
 读 [AGENTS.md](AGENTS.md)。它会告诉你：
@@ -60,7 +67,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 > **技能与预设的安装方式不同**：`skills/` 下的技能 giget 下来即被 DSH 自动发现；`bundles/fde-presets` 预设包**需要注册进 profile 才生效**，这一步由 AI 在首次进入时自动做（`plugin_manager install_bundle`，见 [AGENTS.md](AGENTS.md)「安装预设包」）。装好后新开会话，预设下拉里就有「FDE 主控 / 逐单 / 验收 / 预算」。起项目选「FDE 主控」即可。
 
-> **giget 会下载仓库全部跟踪文件**（562 个），不只是 `.dsh/`：根目录的 `README.md`、`AGENTS.md`、`scripts/`、`docs/`（17 个设计与规范文档）都会落到 `<项目路径>` 下。仓库没有配 giget 过滤规则。只需要 `.dsh/` 时，装完自行删除其余目录即可；`skills.json`、`SKILLS.md` 是仓库级索引，删掉不影响技能运行。
+> **giget 会下载仓库全部跟踪文件**，不只是 `.dsh/`：根目录的 `README.md`、`AGENTS.md`、`scripts/`、`docs/`（16 份设计与规范文档 + 宣贯 PPT 及其可复现生成脚本）都会落到 `<项目路径>` 下。仓库没有配 giget 过滤规则。只需要 `.dsh/` 时，装完自行删除其余目录即可（`docs/人人都是FDE-宣贯.pptx` 约 3.3 MB，不需要可单独删）；`skills.json`、`SKILLS.md` 是仓库级索引，删掉不影响技能运行。
 
 ## 技能清单
 
@@ -79,7 +86,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 all-in-fde/                              # 仓库根 = .dsh 上级，giget 下载即用
 ├── .dsh/
 │   ├── skills/                          # 技能本体（运行时唯一一份）
-│   │   ├── all-in-fde/                  # 入口技能 v0.7.0
+│   │   ├── all-in-fde/                  # 入口技能 v0.12.6
 │   │   │   ├── SKILL.md                 # 路由：角色、先读现场、七动作
 │   │   │   ├── META.json                # 版本/许可/上游的唯一真源
 │   │   │   ├── references/              # 九个动作细则，用到才加载
