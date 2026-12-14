@@ -35,7 +35,8 @@ node scripts/capability-diff.mjs --matrix .fde/spec/capability-<module>.md --mod
      - **总表 = 场景覆盖矩阵**（总分模式）：行=场景（含**前置状态**），列=操作类型，✓/✗/空 标覆盖与通过；附场景注册明细（编号·场景描述·前置状态·操作类型·分支·能力矩阵行·正向编号·测试人·轮次·状态）。**前置状态驱动分支**——同一操作在不同前置状态下期望不同（如审批流「金额≤阈值→自动通过，>阈值→人工审批」；逆向流「未发货→直接退，已发货→需退货」）。矩阵让「哪个场景覆盖哪类操作的哪个分支」一眼可见，未覆盖的操作列留空即暴露缺口。
      - **分表 = 场景步骤明细**：每场景按**组(A-1/A-2)→子步骤(A1.1/A2.1)**层级展开，列 顺序号·业务步骤·操作岗位·系统·**期望结果·实际结果**·是否通过·证据。**期望来自场景注册表（测试脚本），实际来自 Playwright 运行**——期望vs实际对照，与人工脚本同构。
      - 单一事实源 `e2e/scenarios.json`（与 gen-manual 同源）：场景声明 `id/name/role/precondition/op/branch/cap/forwardRef/tester/rounds` + `groups[].steps[]`（seq/do/role/system/expect/doc）。用例注解 `{type:'scenario',description:'S-01'}` 指向注册表 id，`test.step` 标题以子步骤 seq 开头供步骤级实际结果匹配。业务场景照 `e2e/scenario-login.spec.ts` 示范写。
-     - 无注册表时退化为平铺表（一行一用例：用例·模式·状态·耗时·能力行·四态·角色·页面·证据）。**覆盖表与串跑日志一起作 E6-11 artifact**；四态/操作类型空缺要可见，不许只报「全绿」。
+     - **注册表是脚本编写的硬契约，不是输出文档**（用户要求「写脚本时考虑并严格执行表格」）：写 E2E 脚本**必须先读 `scenarios.json`**，然后**逐场景写用例、逐步骤写 `test.step`、断言每步的 expect**——注册表里有的场景和步骤，脚本必须全部执行，不许表里写了脚本漏写。`test:e2e:report` 串了 `e2e/scenario-check.mjs` 机械核对：① 每个注册场景有对应用例（scenario 注解）且通过；② 每个注册步骤（seq）有对应 `test.step`；缺任一即 **FAIL 阻断**（退出 1），产出 `e2e-report/scenario-check.{md,json}` 作 E6-11 artifact。**表是契约、脚本是执行，两者由核对脚本强制对齐，杜绝「表是表、脚本是脚本」两张皮。**（期望结果是否被*正确*断言属语义判断，脚本判不了断言内容，由 qa-judge 复核。）
+     - 无注册表时退化为平铺表（一行一用例：用例·模式·状态·耗时·能力行·四态·角色·页面·证据），scenario-check 自动跳过。**覆盖表 + 场景契约核对与串跑日志一起作 E6-11 artifact**；四态/操作类型空缺要可见，不许只报「全绿」。
    - **执行体已内置在脚手架**（v0.11.1 起）：`playwright.config.ts` + `e2e/smoke.spec.ts` + `e2e/support.ts`。首次跑 `bun run e2e:install`（下载 Chromium），然后 `bun run test:e2e`（无头门禁）/ `bun run test:e2e:headed`（有头录屏，作 E6-10 证据）。**不要临时另装一套或手写脚本**——那会让每个项目的口径都不同。
      - `e2e/support.ts` 已封装 `login()`（从登录页第一个输入框开始）、`collectConsoleErrors()`（控制台 A 类错）、`expectNoConsoleErrors()`。业务用例复用它，不要各写一份。
      - 冒烟用例守「门还开着」（登录、错误密码提示、登录后落工作台、刷新保持登录态）；业务场景另建 `e2e/<module>.spec.ts`，不要改冒烟用例。

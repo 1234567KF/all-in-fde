@@ -47,7 +47,8 @@
     "test:e2e": "playwright test --project=chromium",
     "test:e2e:headed": "playwright test --project=chromium-headed",
     "e2e:coverage": "node e2e/coverage.mjs",
-    "test:e2e:report": "playwright test --project=chromium-headed && node e2e/coverage.mjs",
+    "e2e:check": "node e2e/scenario-check.mjs",
+    "test:e2e:report": "playwright test --project=chromium-headed && node e2e/coverage.mjs && node e2e/scenario-check.mjs",
     "typecheck:e2e": "bunx tsc --noEmit -p tsconfig.e2e.json"
   },
   "devDependencies": {
