@@ -74,9 +74,11 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
 
+  // JSON reporter 始终输出：e2e/coverage.mjs 读它生成人工可读的覆盖表格。
+  // HTML reporter 仅 CI（本地用覆盖表格即可，不必每次起报告服务）。
   reporter: process.env.CI
-    ? [["list"], ["html", { outputFolder: ".e2e-artifacts/report", open: "never" }]]
-    : [["list"]],
+    ? [["list"], ["json", { outputFile: ".e2e-artifacts/results.json" }], ["html", { outputFolder: ".e2e-artifacts/report", open: "never" }]]
+    : [["list"], ["json", { outputFile: ".e2e-artifacts/results.json" }]],
 
   outputDir: ".e2e-artifacts",
 
@@ -130,7 +132,9 @@ export default defineConfig({
    * 3. 这也让「删库重建」这条冷启动要求可自动执行。
    */
   webServer: {
-    command: "bun run dev",
+    // 先重置 E2E 隔离库再起 API：保证整条套件每次从同一份干净种子起步，
+    // 业务用例造的数据不累积到下次运行（复盘④ R32「每次都可复跑」）。
+    command: "node e2e/reset-db.mjs && bun run dev",
     url: "http://localhost:5173",
     // 默认不复用：复用的服务没有上面的 DATA_DIR / 密码，会连到开发库导致用例随机失败。
     // 想复用（本地已开着 dev）就设 E2E_REUSE_SERVER=1，并自行保证库干净。

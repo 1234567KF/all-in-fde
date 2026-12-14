@@ -78,3 +78,6 @@ apps/api/.tmp-check/
 
 # E2E 证据（trace/截图/录屏），需要交人工卡时复制到 .fde-tmp/
 .e2e-artifacts/
+
+# E2E 覆盖表（人工查看，不入版本库）
+e2e-report/

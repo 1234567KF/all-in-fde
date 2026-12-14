@@ -11,6 +11,11 @@ import { collectConsoleErrors, expectNoConsoleErrors, LOGIN, login } from "./sup
  */
 test.describe("冒烟主链", () => {
   test("登录页可打开，账号与密码输入框都在", async ({ page }) => {
+    test.info().annotations.push(
+      { type: "role", description: "访客" },
+      { type: "page", description: "A-LOGIN" },
+      { type: "state", description: "完整" },
+    );
     const errors = collectConsoleErrors(page);
     await page.goto(LOGIN.path);
     await expect(page.locator(LOGIN.accountInput)).toBeVisible();
@@ -20,6 +25,11 @@ test.describe("冒烟主链", () => {
   });
 
   test("错误密码给出提示，且停留在登录页", async ({ page }) => {
+    test.info().annotations.push(
+      { type: "role", description: "访客" },
+      { type: "page", description: "A-LOGIN" },
+      { type: "state", description: "异常" },
+    );
     await page.goto(LOGIN.path);
     await page.locator(LOGIN.accountInput).fill("admin");
     await page.locator(LOGIN.passwordInput).fill("definitely-wrong-password");
@@ -32,6 +42,11 @@ test.describe("冒烟主链", () => {
   });
 
   test("正确账号登录后落到工作台，控制台无错误", async ({ page }) => {
+    test.info().annotations.push(
+      { type: "role", description: "管理员" },
+      { type: "page", description: "A-DASHBOARD" },
+      { type: "state", description: "完整" },
+    );
     const errors = collectConsoleErrors(page);
     await login(page);
     await expect(page).toHaveURL(/\/dashboard/);
@@ -43,6 +58,11 @@ test.describe("冒烟主链", () => {
   });
 
   test("登录后刷新仍保持登录态", async ({ page }) => {
+    test.info().annotations.push(
+      { type: "role", description: "管理员" },
+      { type: "page", description: "A-DASHBOARD" },
+      { type: "state", description: "完整" },
+    );
     await login(page);
     await page.reload();
     await expect(page).not.toHaveURL(new RegExp(LOGIN.path), { timeout: 15_000 });

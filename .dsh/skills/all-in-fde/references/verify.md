@@ -28,6 +28,8 @@ node scripts/capability-diff.mjs --matrix .fde/spec/capability-<module>.md --mod
 4. **E2E**：阻塞四类 + 主链，无头跑门禁；核心用例两模式（无头/有头）结果一致才过 parity。视觉基线只由有头产生，证据记 `e2e.mode`、`browser.version`、`viewport`、`reducedMotion`。失败截图与 trace 落 `.fde-tmp/`，不落 `.fde/`。
    - **串跑全绿才算数**（复盘④ R32，E6-11）：单场景通过不算验收——必须 `run --all` **同一进程内连跑全绿，不得重启浏览器**。复盘④ #18「点击无反应」只在串跑暴露：有头窗口被遮挡后 Chromium 降频/暂停渲染器，输入不再处理，单跑路径短没触发。建议连跑 3 次全绿防环境性 flaky。串跑日志作 E6-11 artifact。
    - **有头环境基线写进驱动**（复盘④ R33）：启动参数固定 `--disable-backgrounding-occluded-windows`、`--disable-renderer-backgrounding`、`--disable-background-timer-throttling`（抗遮挡降频）；视口、时区、locale、reduced-motion 固定；点击前用 `elementFromPoint` 做命中自检（确认点到的真是目标元素，不是被遮挡/浮层盖住）。这些参数记进 `env.json`，环境不确定时失败无法归因，产品会背锅。脚手架 `playwright.config.ts` 已内置抗遮挡参数，`e2e/support.ts` 提供 `clickWithHitCheck()`。
+   - **数据每次可复跑**（用户要求 / 复盘④ R32 延伸）：E2E 用独立隔离库（`DATA_DIR=.e2e-artifacts/db`），**每次运行前重置**（脚手架 `e2e/reset-db.mjs` 由 `webServer.command` 前置调用，删库后 API 冷启动重新播种），整条套件从同一份干净种子起步——业务用例造的数据不累积到下次运行。场景须自包含（自己造数据，不依赖别的场景的残留）。**禁止在持久脏库上跑验收**：第二次跑就挂的「全绿」不是全绿。重置脚本启动时打印目标库路径。
+   - **覆盖表格作 E6 证据**（用户要求「方便人工查看覆盖程度」）：跑完用 `bun run e2e:coverage`（脚手架 `e2e/coverage.mjs` 读 JSON 报告）生成人工可读覆盖表（Markdown + HTML，落 `e2e-report/`），列：用例·文件·模式(无头/有头)·状态·耗时·**能力矩阵行·四态·角色·页面**·证据(截图)。业务场景须声明注解 `{type:'cap',description:'CAP-X-01'}` / `{type:'state',description:'空|中间|完整|异常'}` / `role` / `page`，覆盖表才能 join 到 E2.6 能力矩阵、统计四态覆盖。**覆盖表与串跑日志一起作 E6-11 artifact**；四态有空缺（如空态/中间态 0 条）要在表里看得见，不许只报「全绿」。
    - **执行体已内置在脚手架**（v0.11.1 起）：`playwright.config.ts` + `e2e/smoke.spec.ts` + `e2e/support.ts`。首次跑 `bun run e2e:install`（下载 Chromium），然后 `bun run test:e2e`（无头门禁）/ `bun run test:e2e:headed`（有头录屏，作 E6-10 证据）。**不要临时另装一套或手写脚本**——那会让每个项目的口径都不同。
      - `e2e/support.ts` 已封装 `login()`（从登录页第一个输入框开始）、`collectConsoleErrors()`（控制台 A 类错）、`expectNoConsoleErrors()`。业务用例复用它，不要各写一份。
      - 冒烟用例守「门还开着」（登录、错误密码提示、登录后落工作台、刷新保持登录态）；业务场景另建 `e2e/<module>.spec.ts`，不要改冒烟用例。
@@ -132,7 +134,8 @@ gap sweep 不是可选项——复盘③ 的 7 条漏项全靠客户发现，就
 - 人测开始判据六条全部满足；
 - 验收卡无「有问题」，且 E6 证据 `by.kind=card`、带签名；
 - E2E 阻塞四类 + 主链全绿，parity 无 diff，**至少一条浏览器层链路带截图**；四态矩阵与可操作性断言全过；
-- **串跑全绿**（E6-11）：`--all` 同进程连跑全绿（建议 3 次），有头环境基线参数已固定，单场景过不算数；
+- **串跑全绿**（E6-11）：`--all` 同进程连跑全绿（建议 3 次），有头环境基线参数已固定，单场景过不算数；**隔离库每次运行前重置，数据可复跑**；
+- **覆盖表格已生成**（`e2e:coverage`，落 `e2e-report/`）：含能力矩阵行/四态/角色/页面列，四态空缺可见，与串跑日志一起作 E6-11 artifact；
 - 验收手册由场景渲染（含字段表）、场景追溯到能力矩阵行 ID、与 headed 截图同源、按钮文案抽查逐字一致；
 - 人测发现的每个问题都有对应回归锁断言 **+ 能力矩阵条目**（两者缺一不算修完）；
 - 每轮人测后做了 gap sweep，差异表进票；

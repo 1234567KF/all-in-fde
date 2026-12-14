@@ -46,6 +46,8 @@
     "e2e:install": "playwright install chromium",
     "test:e2e": "playwright test --project=chromium",
     "test:e2e:headed": "playwright test --project=chromium-headed",
+    "e2e:coverage": "node e2e/coverage.mjs",
+    "test:e2e:report": "playwright test --project=chromium-headed && node e2e/coverage.mjs",
     "typecheck:e2e": "bunx tsc --noEmit -p tsconfig.e2e.json"
   },
   "devDependencies": {

@@ -19,7 +19,7 @@
 | `safe-remove.mjs` | 可用 | 删目录前体检：拦未入库文件、拦当前工作目录及其祖先；`--yes` 才真删 |
 | `clean-tmp.mjs` | 可用 | 清理工作区 `.fde-tmp/`：预览、`--all`、`--older-than N` |
 | `seed-demo` | 随脚手架落地 | 单源造数，dev-only；依赖脚手架的表结构 |
-| E2E（Playwright） | **已在脚手架内落地** | `playwright.config.ts` + `e2e/smoke.spec.ts` + `e2e/support.ts`（登录与控制台错误断言）。命令：`bun run e2e:install`（下载 Chromium）→ `bun run test:e2e`（无头门禁）/ `bun run test:e2e:headed`（有头录像，作 E6 证据） |
+| E2E（Playwright） | **已在脚手架内落地** | `playwright.config.ts` + `e2e/smoke.spec.ts` + `e2e/support.ts`（登录与控制台错误断言）+ `e2e/reset-db.mjs`（每次运行前重置隔离库，数据可复跑）+ `e2e/coverage.mjs`（覆盖表格）。命令：`bun run e2e:install`（下载 Chromium）→ `bun run test:e2e`（无头门禁）/ `bun run test:e2e:headed`（有头）/ `bun run test:e2e:report`（有头+覆盖表）/ `bun run e2e:coverage`（单独生成覆盖表，落 `e2e-report/`） |
 
 E2E 不再需要「按脚手架临时生成」：`liquid-glass-starter` 自带配置与冒烟用例，生成项目直接继承。`seed-demo` 仍依赖具体表结构，随项目落地。
 
