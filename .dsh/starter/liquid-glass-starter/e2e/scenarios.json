@@ -1,6 +1,6 @@
 {
   "project": "liquid-glass-starter（示范）",
-  "opTypes": ["登录", "禁用账号", "改密"],
+  "opTypes": ["登录", "个人资料编辑"],
   "scenarios": [
     {
       "id": "S-01",
@@ -62,6 +62,63 @@
           "steps": [
             { "seq": "A2.1", "do": "提交登录", "role": "用户", "system": "Web", "expect": "停留登录页", "doc": "—" },
             { "seq": "A2.2", "do": "校验凭证失败", "role": "系统", "system": "API", "expect": "返回错误提示", "doc": "401" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "编辑显示名称，名称合法且有变更",
+      "role": "管理员",
+      "entry": "/settings",
+      "precondition": "已登录·有编辑权限·名称有变更",
+      "op": "个人资料编辑",
+      "branch": "保存成功并持久化",
+      "cap": "CAP-USER-01",
+      "forwardRef": "—",
+      "tester": "AI",
+      "rounds": 1,
+      "groups": [
+        {
+          "seq": "A-1", "title": "商城_个人设置_改名", "process": "USER-EDIT",
+          "steps": [
+            { "seq": "A1.1", "do": "进入个人设置页", "role": "用户", "system": "Web", "expect": "显示名称输入框可见", "doc": "—" },
+            { "seq": "A1.2", "do": "修改显示名称", "role": "用户", "system": "Web", "expect": "保存按钮可点", "doc": "新名称" }
+          ]
+        },
+        {
+          "seq": "A-2", "title": "中台_用户_更新校验", "process": "USER-UPDATE",
+          "steps": [
+            { "seq": "A2.1", "do": "点击保存", "role": "用户", "system": "Web", "expect": "提交更新", "doc": "—" },
+            { "seq": "A2.2", "do": "校验持久化", "role": "系统", "system": "API", "expect": "刷新后名称为新值", "doc": "PUT /users/me" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S-04",
+      "name": "编辑显示名称，清空名称",
+      "role": "管理员",
+      "entry": "/settings",
+      "precondition": "已登录·名称为空",
+      "op": "个人资料编辑",
+      "branch": "保存按钮禁用（缺项）",
+      "cap": "CAP-USER-02",
+      "forwardRef": "—",
+      "tester": "AI",
+      "rounds": 1,
+      "groups": [
+        {
+          "seq": "A-1", "title": "商城_个人设置_清空名称", "process": "USER-EDIT",
+          "steps": [
+            { "seq": "A1.1", "do": "进入个人设置页", "role": "用户", "system": "Web", "expect": "输入框可见", "doc": "—" },
+            { "seq": "A1.2", "do": "清空显示名称", "role": "用户", "system": "Web", "expect": "输入框为空", "doc": "—" }
+          ]
+        },
+        {
+          "seq": "A-2", "title": "商城_保存_缺项拦截", "process": "USER-UPDATE",
+          "steps": [
+            { "seq": "A2.1", "do": "校验保存按钮禁用", "role": "用户", "system": "Web", "expect": "保存按钮 disabled（名称必填）", "doc": "—" }
           ]
         }
       ]
