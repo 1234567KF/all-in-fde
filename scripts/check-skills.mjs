@@ -23,6 +23,40 @@ const warnings = [];
 const err = (skill, msg) => errors.push(`[${skill}] ${msg}`);
 const warn = (skill, msg) => warnings.push(`[${skill}] ${msg}`);
 
+/**
+ * frontmatter 严格校验：YAML 解析器（DSH 加载技能时用的）会拒绝的结构，
+ * 本脚本也必须拒绝，否则「check 通过、技能却加载不出来」。
+ *
+ * 事故背景（2026-12-15）：一次编辑把 metadata: 写成两行，
+ * readFrontmatter 静默覆盖重复 key 不报错，check 全绿，
+ * 但 DSH 的 YAML 解析失败，该技能从 catalog 里直接消失、无法呼出。
+ */
+function validateFrontmatter(text) {
+  const problems = [];
+  // 容忍 UTF-8 BOM：Windows 编辑器保存时常带，不该因此判「缺少 frontmatter」
+  const body = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+  const match = body.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!match) return ['缺少 frontmatter 分隔符（首行 --- 与结束 ---）'];
+  const lines = match[1].split(/\r?\n/);
+  const topKeys = new Map(); // key -> 出现次数
+  for (const line of lines) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (/^\s/.test(line)) continue; // 缩进行属于子键
+    const kv = line.match(/^([A-Za-z0-9_.-]+):(?:\s*(.*))?$/);
+    if (!kv) {
+      // 顶层出现既不是 key: 也不是注释的行，YAML 会报错
+      problems.push(`顶层出现无法解析的行：${JSON.stringify(line.slice(0, 60))}`);
+      continue;
+    }
+    const key = kv[1];
+    topKeys.set(key, (topKeys.get(key) || 0) + 1);
+  }
+  for (const [key, n] of topKeys) {
+    if (n > 1) problems.push(`顶层键重复 ${n} 次：${key}（YAML 重复 key，DSH 会拒绝加载该技能）`);
+  }
+  return problems;
+}
+
 function readFrontmatter(text) {
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!match) return null;
@@ -127,6 +161,9 @@ for (const skill of entries) {
   const skillMdPath = join(dir, 'SKILL.md');
   if (existsSync(skillMdPath)) {
     const text = readFileSync(skillMdPath, 'utf8');
+    // frontmatter 必须是合法 YAML 结构：结构坏了 DSH 会跳过整个技能，
+    // 而 readFrontmatter 用的是宽松解析、不会报错——所以单独严格校验一次。
+    for (const p of validateFrontmatter(text)) err(skill, `SKILL.md ${p}`);
     const fm = readFrontmatter(text);
     if (!fm) {
       err(skill, 'SKILL.md 缺少 frontmatter');
