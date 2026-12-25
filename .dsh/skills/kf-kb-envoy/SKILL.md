@@ -1,8 +1,8 @@
 ---
 name: kf-kb-envoy
-description: Karpathy LLM Wiki 知识库：把 raw/ 原件摄入为 wiki/ 结构化知识，提供 9 项 lint、审查标准、术语规则与门禁条件，并与 all-in-md 双向联动。用于资料入库、知识问答、知识库健康检查和文档审查前的规则查询。
+description: Karpathy LLM Wiki 知识库：把 raw/ 原件摄入为 wiki/ 结构化知识，提供 9 项 lint、审查标准、术语规则与门禁条件，并与 all-in-md 双向联动。用于资料入库、知识问答、知识库健康检查和文档审查前的规则查询。遇到 raw/ 或资料中的 PDF 时自动先用 kf-pdf-reader 解析再读。
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # kf-kb-envoy — Knowledge Base Envoy
@@ -28,6 +28,10 @@ metadata:
 - Phase 2 — 索引：摄入 raw/ 文件 → 生成 wiki 页面 → 冲突按"较新来源优先"裁决并记录待审核 → 更新 index
 - Phase 3 — 交互：知识问答 + 任务执行 + 9 项 lint 检查
 - Phase 4 — 绑定：与 all-in-md 双向联动（提供知识 ⇄ 审核/润色 wiki 页面）
+
+## PDF 自动解析（硬规则）
+
+摄入 `raw/` 或查阅知识库来源时遇到 `.pdf`（含扫描件），先自动调用 `kf-pdf-reader`（本地 MinerU，默认不上传）解析为 Markdown + 结构化 JSON + 图片，再读内容、建 wiki 页面；不用等用户点名 PDF 技能。解析产物是中间件，放项目临时目录（如 `.fde-tmp/pdf-<slug>/`），不要改写 `raw/` 原件；wiki 的 `sources` 仍指向原始 PDF 并注明页码。未装 CLI 才停下来说明。图片里的数值/趋势交能读图的模型或人核对。
 
 ## 与 all-in-md 联动
 

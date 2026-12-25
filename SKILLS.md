@@ -6,11 +6,11 @@
 
 | 技能 | 版本 | 许可证 | 上游 | 说明 |
 | --- | --- | --- | --- | --- |
-| [all-in-fde](.dsh/skills/all-in-fde/) | 0.13.0 | MIT | 自研 | 把一段需求推进到可验收的小型 IT 系统 |
-| [ai-flavor-guard](.dsh/skills/ai-flavor-guard/) | 0.3.0 | MIT | 本地自研 | 控制中文文本的 AI 味：词汇剂量 + 口吻句式；文档默认格式与批注约定；delivery 档交付物完整性审查（DG-01…DG-06） |
-| [kf-research-router](.dsh/skills/kf-research-router/) | 1.0.1 | MIT | 本地自研 | 调研路由：按场景与深度检索、三角验证、证据账本；遇 PDF 来源转 kf-pdf-reader |
-| [kf-pdf-reader](.dsh/skills/kf-pdf-reader/) | 1.0.0 | MIT | 本地自研 | PDF 图文解析：本地 MinerU 4.x → Markdown + 结构化 JSON + 图片；默认不上传 |
-| [kf-kb-envoy](.dsh/skills/kf-kb-envoy/) | 1.0.0 | MIT | 本地自研 | 知识库：raw→wiki 沉淀、查询、9 项 lint（只含框架，不含本机知识库数据） |
+| [all-in-fde](.dsh/skills/all-in-fde/) | 0.13.1 | MIT | 自研 | 把一段需求推进到可验收的小型 IT 系统 |
+| [ai-flavor-guard](.dsh/skills/ai-flavor-guard/) | 0.3.1 | MIT | 本地自研 | 控制中文文本的 AI 味：词汇剂量 + 口吻句式；文档默认格式与批注约定；delivery 档交付物完整性审查（DG-01…DG-06） |
+| [kf-research-router](.dsh/skills/kf-research-router/) | 1.0.2 | MIT | 本地自研 | 调研路由：按场景与深度检索、三角验证、证据账本；遇 PDF 来源转 kf-pdf-reader |
+| [kf-pdf-reader](.dsh/skills/kf-pdf-reader/) | 1.0.1 | MIT | 本地自研 | PDF 图文解析：本地 MinerU 4.x → Markdown + 结构化 JSON + 图片；默认不上传；遇到 PDF 自动解析，不用显式点名 |
+| [kf-kb-envoy](.dsh/skills/kf-kb-envoy/) | 1.1.0 | MIT | 本地自研 | 知识库：raw→wiki 沉淀、查询、9 项 lint（只含框架，不含本机知识库数据） |
 | [kf-markdown-to-docx](.dsh/skills/kf-markdown-to-docx/) | 1.0.1 | MIT | 本地自研 | Markdown 转 DOCX/PDF（Pandoc 模板、公式、Mermaid、Word 批注） |
 | [token-budget](.dsh/skills/token-budget/) | 0.4.3 | MIT | 自研 | Token 预算：plan / brief / squeeze / verify / stat |
 | [ponytail](.dsh/skills/ponytail/) | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | 写代码时的最小完整改动，先复用再新写 |

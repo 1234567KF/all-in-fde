@@ -1,5 +1,12 @@
 # 变更记录
 
+## [1.1.0] - 2026-12-25
+
+### Changed
+
+- SKILL.md 增「PDF 自动解析（硬规则）」：摄入 `raw/` 或查阅知识库来源遇到 `.pdf`（含扫描件），先自动调 `kf-pdf-reader`（本地 MinerU）解析再读；解析产物作中间件放项目临时目录，`raw/` 原件保持只增不改，wiki `sources` 指向原始 PDF 并注明页码；description 同步。
+- `AGENTS.md` raw/ 目录规则与提问流程补一句：遇到 PDF 自动解析后再读。
+
 ## [1.0.0] - 2026-12-25
 
 ### Added

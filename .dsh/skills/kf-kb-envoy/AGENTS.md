@@ -35,6 +35,7 @@
 
 - **放入即不可修改**：文件放入后不能编辑，只增不删
 - **支持格式**：.md, .txt, .docx, .pdf, .xlsx, .pptx, .jpg
+- **PDF 自动解析**：读取 raw/ 里的 .pdf（含扫描件）时，先自动调用 kf-pdf-reader（本地 MinerU）解析为 Markdown + 结构化 JSON + 图片，再读内容；解析产物放项目临时目录，不算 raw 原件。未装 CLI 才停下来说明。
 
 ### wiki/ 目录规则
 

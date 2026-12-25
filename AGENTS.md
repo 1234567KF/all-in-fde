@@ -111,3 +111,13 @@ python .dsh\skills\ai-flavor-guard\scripts\scan_flavor.py <文档.md> --profile 
 ```
 
 写代码、改脚本、改配置、巡检、问答、未定稿草稿不触发。脚本判不了语义（形容词背后有没有事实、术语有没有被误伤），那几项按技能自检清单过一遍。文档正文永不压缩，也不为过扫描改事实、数字和术语。
+
+## 遇到 PDF 自动解析（kf-pdf-reader）
+
+做调研、搜索、读网页、分析本地文档、处理需求附件或摄入知识库时，只要遇到需要读的 `.pdf`（论文、报告、合同、验收材料、扫描件），先自动调用 `kf-pdf-reader` 解析（本地 MinerU，默认不上传），再继续阅读和引用，不需要用户显式点名。用法：
+
+```powershell
+python .dsh\skills\kf-pdf-reader\scripts\pdf_parse.py "<文件.pdf>" --out "<工作区>/research/pdf-<slug>"
+```
+
+先读输出目录的 `markdown.md`，重点图表用 `read_image` 看 `images/` 下的原图；引用带页码。解析不等于读懂：图里的数值、趋势交能读图的模型或人核对。新会话/新工作区同样适用；其他技能未装时跳过并说明。

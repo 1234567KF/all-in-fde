@@ -2,7 +2,7 @@
 name: ai-flavor-guard
 description: 按文体、语境与口吻控制 AI 味。生成或改写中文长文本（方案、白皮书、报告、标书、专利、申报书、知识库文章、公众号长文）与对话回复时加载：先判体裁选预算档，初稿就按预算写，交付前跑 scripts/scan_flavor.py 扫描词汇剂量、口吻语气、套路句式与冗余自述。非专业语境避免"赋能、抓手、闭环、颗粒度、对齐、拉通、沉淀、复用、链路、打法、心智、飞轮、护城河、底层逻辑、方法论、口径、门控、台账、核销"等黑话与生造词，也避免句尾语气词、感叹号、称呼读者、设问自答、"不是…而是…""更重要的是"式对举、豆包体助手腔；技术、法律、医疗、公文、标书、专利、标准等专业语境保留必要术语但禁止空洞修饰。也用于用户反馈"太像 AI / 太官方 / 太空泛 / 太豆包 / 别用黑话 / 太模板 / 别啰嗦 / 少写免责声明 / 别解释为什么这么写"，或编写禁用词、prompt 约束、文案审查清单。正文里不得汇报自己遵守了什么规则、罗列自己没做什么、解释自己的写作理由。可被 all-in-md 在 Stage0/3/5 调用。
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # AI Flavor Guard
@@ -103,8 +103,9 @@ python <skill-dir>/scripts/scan_flavor.py <文本.md> --profile <档ID> \
 - 命中合法 `${...}`、`～`、有来源的实测通过率、标准术语、真实代码 → 判「误报保留」，不得为过检查改坏内容。
 - 安全类发现只报位置并遮蔽值，报告不得回显口令/令牌；不把扫描报告当整改表直接批量改写。
 - 拿到整改表先按 [references/evidence-triage.md](references/evidence-triage.md) 分诊：**A** 字面可直改、**B** 需核实/人工办理、**C** 不应按 AI 味改写。
+- **遇到 PDF 先自动读（硬规则）**：交付包、附件或本地资料里有需要审查的 `.pdf` 时，先自动调用 `kf-pdf-reader`（本地 MinerU）解析成 Markdown + 结构化 JSON + 图片，再读内容；不用等用户点名。`audit_deliverable.py` 不直接读 PDF，可对解析出的 `markdown.md` 跑 DG-01/02 字面结构检查；版式、页码、签章与渲染指纹仍归人工看原件（DG-05 边界），解析结果不等于原件。
 
-工作流补充：Stage0 先建版本/事实账本；Stage3 三层独立检查（`scan_flavor.py` 管语言、`audit_deliverable.py` 管字面结构、`check_consistency.py` 管跨文档对账）；Stage5 改后由实际渲染器更新目录和页码再提取全文复核。目录缓存页码与页数用 Word/LibreOffice 实测，脚本不判。
+工作流补充：Stage0 建版本/事实账本；Stage3 三层独立检查（`scan_flavor.py` 管语言、`audit_deliverable.py` 管字面结构、`check_consistency.py` 管跨文档对账）；Stage5 改后由实际渲染器更新目录和页码再提取全文复核。目录缓存页码与页数用 Word/LibreOffice 实测，脚本不判。
 
 回归集：`python tests/run_delivery_regression.py`（只用标准库；DOCX 正例随仓库保存）。样例已脱敏，仅用虚构路径/凭据。
 

@@ -73,12 +73,12 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 | 技能 | 版本 | 许可证 | 上游 |
 | --- | --- | --- | --- |
-| `all-in-fde` | 0.13.0 | MIT | 自研（入口技能） |
-| `ai-flavor-guard` | 0.3.0 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查） |
-| `kf-research-router` | 1.0.1 | MIT | 本地自研（调研路由与证据账本） |
-| `kf-pdf-reader` | 1.0.0 | MIT | 本地自研（PDF 图文解析，本地 MinerU 4.x；解析不等于读懂，图片需视觉模型或人核对） |
+| `all-in-fde` | 0.13.1 | MIT | 自研（入口技能） |
+| `ai-flavor-guard` | 0.3.1 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查） |
+| `kf-research-router` | 1.0.2 | MIT | 本地自研（调研路由与证据账本） |
+| `kf-pdf-reader` | 1.0.1 | MIT | 本地自研（PDF 图文解析，本地 MinerU 4.x；解析不等于读懂，图片需视觉模型或人核对） |
 | `kf-markdown-to-docx` | 1.0.1 | MIT | 本地自研（Markdown→Word/PDF，含 Word 批注） |
-| `kf-kb-envoy` | 1.0.0 | MIT | 本地自研（知识库：raw→wiki 沉淀、9 项 lint） |
+| `kf-kb-envoy` | 1.1.0 | MIT | 本地自研（知识库：raw→wiki 沉淀、9 项 lint） |
 | `token-budget` | 0.4.3 | MIT | 自研（预算层） |
 | `ponytail` | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
 
@@ -90,7 +90,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 all-in-fde/                              # 仓库根 = .dsh 上级，giget 下载即用
 ├── .dsh/
 │   ├── skills/                          # 技能本体（运行时唯一一份）
-│   │   ├── all-in-fde/                  # 入口技能 v0.13.0
+│   │   ├── all-in-fde/                  # 入口技能 v0.13.1
 │   │   │   ├── SKILL.md                 # 路由：角色、先读现场、七动作
 │   │   │   ├── META.json                # 版本/许可/上游的唯一真源
 │   │   │   ├── references/              # 九个动作细则，用到才加载
@@ -157,7 +157,7 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 | 能力 | 技能 | 何时自动调用 | 产出与规则 |
 | --- | --- | --- | --- |
 | 搜索与充分调研 | `kf-research-router` | 收活·理解 / 提案时需求涉及外部事实、行业标准、法规、专利、技术选型对比 | 按场景与深度路由（默认引擎 AnySearch），并行检索 → 三角验证 → 综合 → 批判 → 成稿；带证据账本（sources/evidence/claims.jsonl）与引用编号的调研报告，冲突与未决单列 |
-| PDF 图文解析 | `kf-pdf-reader` | 需求附件、论文/报告、合同、验收材料、扫描件等已有 PDF，要提取文字、表格、公式、图片 | 本地 MinerU 4.x（`mineru-kit parse -f zip`）→ `markdown.md` + 结构化 JSON + `images/` + manifest；默认不上传；图片内容要交给能读图的模型或人核对；解析 ≠ 读懂 |
+| PDF 图文解析 | `kf-pdf-reader` | **遇到 PDF 自动读，无需显式点名**：调研检索、网页/下载来源、本地目录、需求附件、论文/报告、合同、验收材料、扫描件；要提取文字、表格、公式、图片时 | 本地 MinerU 4.x（`mineru-kit parse -f zip`）→ `markdown.md` + 结构化 JSON + `images/` + manifest；默认不上传；图片内容要交给能读图的模型或人核对；解析 ≠ 读懂 |
 | 知识库沉淀 | `kf-kb-envoy` | 项目有 `kb/` 目录（`raw/` 原件、`wiki/` 结构化知识），要入库、查询、维护知识库，或审核/润色知识库页面 | 把 `raw/` 原件摄入为 `wiki/` 结构化知识；9 项 lint（死链、孤立页、待审核冲突、过期断言、缺失来源等）；来源冲突按时间优先并保留待人工审核；知识库数据留在项目 `kb/`，不进仓库 |
 | 基于知识库的严谨文档输出 | `kf-kb-envoy` + `kf-markdown-to-docx` + `ai-flavor-guard` | 审核/写作时需要引用知识库里的标准、术语与规则，然后产出正式文档 | 先从 `wiki/` + `raw/` 取有来源的规则与术语 → 写结构化文档 → 按需导出 Word（docx）/ PDF 规范文档，或输出为网页 / 原型页面；默认标准模板，给定模板严格遵循；给人类的反馈走 Word 批注 |
 | 规范文档导出 | `kf-markdown-to-docx` | PRD、验收手册、交付三件套、评审材料、规范文档要交 Word / PDF | 默认 `标准文档模板.docx`（不自动编号）；用户给了模板、版式、规范或样例时严格按给定格式；`{{批注: 内容}}` 转成 Word 原生批注；PDF 支持 KaTeX 公式、标准/学术预设 |

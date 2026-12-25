@@ -2,6 +2,13 @@
 
 本文件只记录本仓库对该技能快照的改动，上游自身的变更不在此列。
 
+## [0.3.1] - 2026-12-25
+
+### Changed
+
+- SKILL.md delivery 档红线增「遇到 PDF 先自动读（硬规则）」：交付包或本地资料里的 `.pdf`，先自动调用 `kf-pdf-reader` 解析成 Markdown + 结构化 JSON + 图片再读，无需用户点名；`audit_deliverable.py` 不直接解析 PDF，可对解析出的 `markdown.md` 跑 DG-01/02；版式、页码、签章与指纹仍人工看原件。
+- `references/delivery-integrity.md` §5 同步该规则。
+
 ## [0.3.0] - 2026-12-25
 
 **新增 delivery 档（交付物完整性审查），依据兰花项目 AI 痕迹整改复盘**：

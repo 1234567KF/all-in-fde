@@ -1,8 +1,8 @@
 {
   "name": "kf-kb-envoy",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "entry": "SKILL.md",
-  "description": "Karpathy LLM Wiki 知识库：把 raw/ 原件摄入为 wiki/ 结构化知识，提供 9 项 lint、审查标准、术语规则与门禁条件，并与 all-in-md 双向联动。用于资料入库、知识问答、知识库健康检查和文档审查前的规则查询。",
+  "description": "Karpathy LLM Wiki 知识库：把 raw/ 原件摄入为 wiki/ 结构化知识，提供 9 项 lint、审查标准、术语规则与门禁条件，并与 all-in-md 双向联动。用于资料入库、知识问答、知识库健康检查和文档审查前的规则查询。遇到 raw/ 或资料中的 PDF 时自动先用 kf-pdf-reader 解析再读。",
   "license": "MIT",
   "redistributable": true,
   "upstream": null,
