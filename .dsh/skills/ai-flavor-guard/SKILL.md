@@ -1,6 +1,8 @@
 ---
 name: ai-flavor-guard
 description: 按文体、语境与口吻控制 AI 味。生成或改写中文长文本（方案、白皮书、报告、标书、专利、申报书、知识库文章、公众号长文）与对话回复时加载：先判体裁选预算档，初稿就按预算写，交付前跑 scripts/scan_flavor.py 扫描词汇剂量、口吻语气、套路句式与冗余自述。非专业语境避免"赋能、抓手、闭环、颗粒度、对齐、拉通、沉淀、复用、链路、打法、心智、飞轮、护城河、底层逻辑、方法论、口径、门控、台账、核销"等黑话与生造词，也避免句尾语气词、感叹号、称呼读者、设问自答、"不是…而是…""更重要的是"式对举、豆包体助手腔；技术、法律、医疗、公文、标书、专利、标准等专业语境保留必要术语但禁止空洞修饰。也用于用户反馈"太像 AI / 太官方 / 太空泛 / 太豆包 / 别用黑话 / 太模板 / 别啰嗦 / 少写免责声明 / 别解释为什么这么写"，或编写禁用词、prompt 约束、文案审查清单。正文里不得汇报自己遵守了什么规则、罗列自己没做什么、解释自己的写作理由。可被 all-in-md 在 Stage0/3/5 调用。
+metadata:
+  version: "0.3.0"
 ---
 
 # AI Flavor Guard
@@ -49,6 +51,8 @@ python <skill-dir>/scripts/scan_flavor.py <文本.md> --profile <档ID> \
 脚本覆盖：分级千字密度、单段堆叠、连续四字格、无来源空引用、结尾升华、F 级元话语（含文档自述）、E 级连接词密度、G 级口吻与句式（语气词/感叹/称呼/口语强化/对举/设问）、同句式重复、范围自辩句式、否定铺垫（AF-14）、夸张与绝对化（AF-15）、铺垫开头与同义补白（AF-16）。
 退出码 0 = 无 ERROR，1 = 有 ERROR，2 = 参数/文件错误。代码围栏内不检查；行内 `<!-- nocheck -->` 跳过全部规则。
 
+**正式交付文档包**（软件工程交付、验收、标准、申报）在此之外加跑 delivery 档：`audit_deliverable.py`（DG-01/02/04/06 字面与结构）+ `check_consistency.py`（DG-03 跨文档对账）；两层分栏，见下节「交付物完整性审查」。
+
 解释器：扫描器只用标准库，任何可用的 Python 3 都行。Windows 上 PATH 里的 `python` 可能是应用商店占位程序（静默退出 49），
 改用 `python3.12`，或共用环境 `%USERPROFILE%\.qoder\skills\kf-markdown-to-docx\.venv\Scripts\python.exe`
 （设了 `ALL_IN_MD_OFFICE_VENV` 就用它指向的目录）。
@@ -78,6 +82,31 @@ python <skill-dir>/scripts/scan_flavor.py <文本.md> --profile <档ID> \
 - **反馈走批注**：写进文档、要给人的反馈、提问、待确认项，写成文档批注，不混进正文。Markdown 里用 `{{批注: 内容}}`，由 `kf-markdown-to-docx` 转成 Word 原生批注。
 - **批注像人写的**：一句话说清问题或建议，平实、具体、可执行。不写「作为 AI」「本段由 AI 生成」「希望这对您有帮助」这类句子，不写客套话和免责声明。批注作者用真实审阅人身份（环境变量 `DOCX_COMMENT_AUTHOR`），默认「审阅人」。
 - **平实直叙**：句子从事实、动作、数字、判断写起；不铺垫背景，不先否定再立正，不用「不是……而是……」抬高，不重复同一句意思，不用程度词代替数字。绕弯的说法一律删。
+
+## 交付物完整性审查（delivery 档）
+
+软件工程交付、验收、标准、申报等**正式文档包**，在词汇/口吻扫描之外，额外加载 [references/delivery-integrity.md](references/delivery-integrity.md)。对话、社媒、营销不加载本档。语言层（AF-*）与交付缺陷（DG-*）分栏出结果，不互相抵消：词汇零 ERROR 不能放过空章、断链、假截图。
+
+六类检查：**DG-01 字面完整性**、**DG-02 结构与引用**、**DG-03 事实一致性**、**DG-04 依据与口吻**、**DG-05 证据真实性**、**DG-06 控制与安全**。严重度用 `阻断` / `必须修` / `需确认` / `可选润色` / `误报保留`，不沿用 AF 字母。
+
+确定性检查由脚本执行：
+
+| 命令 | 管什么 | 退出码 |
+|---|---|---|
+| `python scripts/audit_deliverable.py <文件或目录> --report <报告.md> --json <报告.json>` | DG-01/02/04/06；支持 .md/.txt/.docx（DOCX 用标准库解析） | 0 无阻断/必须修（可有需确认）；1 有阻断或必须修；2 参数/文件错误 |
+| `python scripts/check_consistency.py <文件或目录> [--ledger facts.json] --report ... --json ...` | DG-03 跨文档取值冲突、明细求和与合计核对 | 0 无已证实错误（可有需确认冲突）；1 有必须修；2 错误 |
+
+**边界与红线（硬规则）**：
+
+- 不把「像 AI 写的」当事实结论；元数据 `python-docx` 只是线索，不清洗冒充人工。禁止补签名/印章/截图、代填生产参数或「已完成」、编造缺失事实。
+- 真值未定只报「需确认」，不猜基准；按事实账本由单一来源责任人裁决后再写回全部文档。
+- 命中合法 `${...}`、`～`、有来源的实测通过率、标准术语、真实代码 → 判「误报保留」，不得为过检查改坏内容。
+- 安全类发现只报位置并遮蔽值，报告不得回显口令/令牌；不把扫描报告当整改表直接批量改写。
+- 拿到整改表先按 [references/evidence-triage.md](references/evidence-triage.md) 分诊：**A** 字面可直改、**B** 需核实/人工办理、**C** 不应按 AI 味改写。
+
+工作流补充：Stage0 先建版本/事实账本；Stage3 三层独立检查（`scan_flavor.py` 管语言、`audit_deliverable.py` 管字面结构、`check_consistency.py` 管跨文档对账）；Stage5 改后由实际渲染器更新目录和页码再提取全文复核。目录缓存页码与页数用 Word/LibreOffice 实测，脚本不判。
+
+回归集：`python tests/run_delivery_regression.py`（只用标准库；DOCX 正例随仓库保存）。样例已脱敏，仅用虚构路径/凭据。
 
 ## 词语分级（速查）
 
@@ -237,4 +266,9 @@ all-in-md 的 `../all-in-md/assets/文风范例.md` 是句式与信息组织基�
 - [references/style.md](references/style.md)：口吻、语法、豆包体画像、冗余自述的判定线与改写对照。
 - [references/examples.md](references/examples.md)：改写示例与反面案例（过度矫正、元话语泄漏、豆包体、正式文档冗赘）。
 - [scripts/scan_flavor.py](scripts/scan_flavor.py)：确定性扫描器（密度/四字格/空引用/元话语/结尾升华/口吻句式/句式重复/范围自辩）。
+- [references/delivery-integrity.md](references/delivery-integrity.md)：交付物完整性审查（DG-01…DG-06）、严重度、判定边界、Stage0–5 改造、红线、报告要求。
+- [references/evidence-triage.md](references/evidence-triage.md)：整改分诊——A 字面可改 / B 需核实不能代填 / C 不应按 AI 味改写；每条写清需谁提供什么。
+- [scripts/audit_deliverable.py](scripts/audit_deliverable.py)：DG-01/02/04/06 确定性检查（md/txt/docx；凭据只报位置并遮蔽值）。
+- [scripts/check_consistency.py](scripts/check_consistency.py)：DG-03 跨文档事实对账；区分「冲突待确认」与「已证实错误（求和）」。
+- [tests/run_delivery_regression.py](tests/run_delivery_regression.py)：脱敏正反例回归测试（fixtures 在 tests/fixtures/delivery_case/）。
 - [AI味词汇规避规则.md](AI味词汇规避规则.md)：可整份粘贴到别处当系统提示的**派生快照**，数值以 references/contexts.md 为准。

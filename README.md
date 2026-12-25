@@ -74,7 +74,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 | 技能 | 版本 | 许可证 | 上游 |
 | --- | --- | --- | --- |
 | `all-in-fde` | 0.12.9 | MIT | 自研（入口技能） |
-| `ai-flavor-guard` | 0.2.1 | MIT | 本地自研（去 AI 味、文档格式与批注约定） |
+| `ai-flavor-guard` | 0.3.0 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查） |
 | `kf-research-router` | 1.0.0 | MIT | 本地自研（调研路由与证据账本） |
 | `kf-markdown-to-docx` | 1.0.1 | MIT | 本地自研（Markdown→Word/PDF，含 Word 批注） |
 | `kf-kb-envoy` | 1.0.0 | MIT | 本地自研（知识库：raw→wiki 沉淀、9 项 lint） |
@@ -176,6 +176,21 @@ python .dsh\skills\ai-flavor-guard\scripts\scan_flavor.py <文档.md> --profile 
 ```
 
 退出 1 就是还有 ERROR，改到退出 0。扫描器判不了语义（形容词背后有没有事实、术语有没有被误伤），那部分按 SKILL.md 的自检清单从头过一遍。文档正文永远不压缩，也不为过扫描而改事实、数字和术语。
+
+### 交付物完整性审查（delivery 档）
+
+软件工程交付、验收、标准、申报等正式文档包，在去味扫描之外再加一层，查词汇管不到的缺陷（叠字、漏括号、URL 截断、裸 Markdown、字面转义、空单元格占位、标题跳号、章内自指、跨文档数字冲突、明细求和、凭据回显等）。两层结果分栏，不互相抵消；词汇零 ERROR 不能放过空章、断链或证据缺口。
+
+```powershell
+# DG-01/02/04/06：字面与结构（.md / .txt / .docx）
+python .dsh\skills\ai-flavor-guard\scripts\audit_deliverable.py <文件或目录> --report report.md --json report.json
+# DG-03：跨文档事实对账（表格键值；可带事实账本）
+python .dsh\skills\ai-flavor-guard\scripts\check_consistency.py <文件或目录> [--ledger facts.json] --report report.md --json report.json
+# 回归测试
+python .dsh\skills\ai-flavor-guard\tests\run_delivery_regression.py
+```
+
+严重度：`阻断` / `必须修` / `需确认` / `可选润色` / `误报保留`。脚本只做确定性检查与候选标记：事实冲突只报「需确认」，不猜基准；证据、签章、生产参数由责任人看原件裁决。红线：不擦除生成工具指纹冒充人工，不伪造截图/签章，不代填未发生的「已完成」。详见 [references/delivery-integrity.md](.dsh/skills/ai-flavor-guard/references/delivery-integrity.md) 与 [references/evidence-triage.md](.dsh/skills/ai-flavor-guard/references/evidence-triage.md)。
 
 ## 开发者命令
 

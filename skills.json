@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "totalSkills": 7,
-  "totalFiles": 129,
-  "totalBytes": 1151948,
+  "totalFiles": 141,
+  "totalBytes": 1218772,
   "skills": [
     {
       "name": "ai-flavor-guard",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "license": "MIT",
       "redistributable": true,
-      "description": "按文体、语境与口吻控制 AI 味。生成或改写中文长文本（方案、白皮书、报告、标书、专利、申报书、知识库文章、公众号长文）与对话回复时加载：先判体裁选预算档，初稿就按预算写，交付前跑 scripts/scan_flavor.py 扫描词汇剂量、口吻语气、套路句式与冗余自述。非专业语境避免黑话与生造词，也避免句尾语气词、感叹号、称呼读者、设问自答、对举句式、豆包体助手腔；技术、法律、医疗、公文、标书、专利、标准等专业语境保留必要术语但禁止空洞修饰。",
+      "description": "按文体、语境与口吻控制 AI 味。生成或改写中文长文本（方案、白皮书、报告、标书、专利、申报书、知识库文章、公众号长文）与对话回复时加载：先判体裁选预算档，初稿就按预算写，交付前跑 scripts/scan_flavor.py 扫描词汇剂量、口吻语气、套路句式与冗余自述。非专业语境避免黑话与生造词，也避免句尾语气词、感叹号、称呼读者、设问自答、对举句式、豆包体助手腔；技术、法律、医疗、公文、标书、专利、标准等专业语境保留必要术语但禁止空洞修饰。正式交付文档包另走 delivery 档：audit_deliverable.py 查字面与结构（DG-01/02/04/06），check_consistency.py 做跨文档事实对账（DG-03），区分阻断、必须修、需确认；不伪造证据，不清洗指纹，不代填事实。",
       "entry": "SKILL.md",
       "upstream": null,
-      "files": 12,
-      "bytes": 178836,
-      "sha256": "6a4e0d84ae1e7944170bd1255291d64b972dd2ffd2dbe9692e69173742d5337c"
+      "files": 24,
+      "bytes": 245660,
+      "sha256": "e45b39ad2fb9ce2417553b1dc60105441440f7c6d64878f110ea4e6f291d4b4e"
     },
     {
       "name": "all-in-fde",
