@@ -57,6 +57,8 @@ node scripts/capability-diff.mjs --matrix .fde/spec/capability-<module>.md --mod
      - 表单每个字段必须有 label + 占位示例 + 一句含义说明，缺一即断言失败；**不许拿内部主键当输入项**（「关联项目 ID」这类字段必须是选择器，不是手填框）。
 5. **验收手册由场景生成，场景追溯到能力矩阵**（复盘 R4 / ② R16 / ③ R23 强化）：参照系链条是 **用户指南/PRD → 能力矩阵 → 场景（humanSteps）→ 手册**。每个 UI 场景声明 `humanSteps`——每步含页面、动作、**字段表 `fields: [{name, example, meaning}]`**、预期结果，并带 `cap:` 能力矩阵行 ID（场景必须覆盖能力矩阵里所有「已实现」行，**实现者不得自拟 E6 场景**——自拟场景只覆盖「我做了的功能」，漏项在场景外）。**字段表就是场景里的输入定义，不许手册与场景两处各写一份**。用 `node scripts/gen-manual.mjs --data <scenarios.json> --out <验收手册.md>` 渲染；发布前跑一次 headed 录制，**截图与手册同源**；发布前抽查 5 处按钮文案与手册**逐字相同**。手册每一条操作 = 一条断言，场景库里必须能追溯到手册段落号。手写段落一律视为待办缺陷——手册写了实际点不到的步骤，客户照着做必卡。
 6. **验收卡**：3–5 项，每项指到可打开的东西（文件行号 / 页面路由 / 截图 / 测试名），人点选；固定一项「抽 1–2 笔数据手工验算」。
+
+> **导出 Word/PDF**：验收手册、验收报告要交 docx/pdf 时用 `kf-markdown-to-docx`（默认 `标准文档模板.docx`；用户给了模板或版式就严格按给定格式）。定稿前跑 `ai-flavor-guard` 的 `scan_flavor.py`；给人留的反馈写成 `{{批注: 内容}}`（转成 Word 原生批注，不混进正文）。技能未装就跳过并注明。
 7. **写证据**：`evidence/E6-<卡号>.json`，**只能**由 `scripts/card-evidence.mjs` 从填好的卡片 + 冷启动脚本证据合成（带 `signature`）。不要手写、不要用脚本把 E6-9 判 PASS。
    - 冷启动脚本产出的那份（`E6-coldstart.json`）里 E6-9 是 `SKIP`，所以它的门级 `mode` 必须是 `FAIL`——SKIP 不许冒充 PASS，校验器会拦。人点选后由卡片证据把 E6-9 写成 PASS，门级才转 PASS。
    - E6-10 判 PASS 必须附浏览器层 artifact（截图/trace 路径），校验器 `--strict` 会拦。

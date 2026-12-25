@@ -1,32 +1,56 @@
 {
   "schemaVersion": 1,
-  "totalSkills": 4,
-  "totalFiles": 97,
-  "totalBytes": 756932,
+  "totalSkills": 6,
+  "totalFiles": 121,
+  "totalBytes": 1097795,
   "skills": [
     {
       "name": "ai-flavor-guard",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "license": "MIT",
       "redistributable": true,
       "description": "按文体、语境与口吻控制 AI 味。生成或改写中文长文本（方案、白皮书、报告、标书、专利、申报书、知识库文章、公众号长文）与对话回复时加载：先判体裁选预算档，初稿就按预算写，交付前跑 scripts/scan_flavor.py 扫描词汇剂量、口吻语气、套路句式与冗余自述。非专业语境避免黑话与生造词，也避免句尾语气词、感叹号、称呼读者、设问自答、对举句式、豆包体助手腔；技术、法律、医疗、公文、标书、专利、标准等专业语境保留必要术语但禁止空洞修饰。",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 11,
-      "bytes": 138131,
-      "sha256": "b4e09d1cac80af0b44759f144abbf5b14df0e69ddc0b54256454b7499f33063c"
+      "bytes": 139940,
+      "sha256": "34f26c80f39f5e21fe30ea26c7b85b0aa72a375b526290704fe97183c258072f"
     },
     {
       "name": "all-in-fde",
-      "version": "0.12.7",
+      "version": "0.12.8",
       "license": "MIT",
       "redistributable": true,
       "description": "把一段需求推进到可验收的小型 IT 系统：理解卡 → 提案卡 → 采集表(核验戳,含S16反向操作) → PRD(分卷) → 原型 → 全局契约封版(含能力矩阵/关系矩阵) → 切片分工 → 模块spec壳封版 → 领票详设实现体+实现自测(spec-sync回写,状态机派生+可进入性) → E2.6能力矩阵双向差集 → 验收(串跑全绿+职责链首末动作) → 交付。验收参照系是用户指南而非实现者的票；契约壳先封、分工先行、实现体贴着实现写、spec 与代码收口对齐。",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 40,
-      "bytes": 379176,
-      "sha256": "4df0650302d7a33e122f61ef9ea6c594a12e1bb2af8ab4bf3a0454a0db5cbd99"
+      "bytes": 383242,
+      "sha256": "5d5f92014f1ed9bf06456f1091ffcdf5d9bc98490452d09492954118e396c421"
+    },
+    {
+      "name": "kf-markdown-to-docx",
+      "version": "1.0.1",
+      "license": "MIT",
+      "redistributable": true,
+      "description": "Convert Markdown files to high-quality DOCX documents using Pandoc with template-driven styling, or export to PDF with KaTeX formula rendering. Supports Mermaid diagrams, tables, Word template integration. Use for papers, standards, technical documentation and formal deliveries.",
+      "entry": "SKILL.md",
+      "upstream": null,
+      "files": 15,
+      "bytes": 289375,
+      "sha256": "10d01b5399714c3cb22e999a9bea79a59d68bbed5cee37274f4e982f2582af81"
+    },
+    {
+      "name": "kf-research-router",
+      "version": "1.0.0",
+      "license": "MIT",
+      "redistributable": true,
+      "description": "一键调研路由：按场景与深度把调研请求经过 分解→并行检索→三角验证→综合→批判→成稿 流水线，产出带证据账本（sources/evidence/claims.jsonl）与冲突处理的引用报告。默认引擎 AnySearch（含 academic/ip/legal 纵向域），检测到已装后端时自动升级路径。",
+      "entry": "SKILL.md",
+      "upstream": null,
+      "files": 9,
+      "bytes": 45613,
+      "sha256": "90c47be24ea8cdf860410e67e09a5e2d1e6fdaf2cc250c6a78fcf343e7c55393"
     },
     {
       "name": "ponytail",

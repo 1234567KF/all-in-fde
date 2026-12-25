@@ -12,6 +12,7 @@
 2. **A/B 成本对比（条件触发）**：如果本项目 `.fde/tickets/` 下 ≥3 张票带了 `#task=` 标签，且 `tools/dsh-cost/bench/judgments.json` 的 `judgments` 非空，跑一次 `node <token-budget>/scripts/verify.mjs --task "<票号>"` 看成本趋势。不满足条件时跳过，不报错。
 3. **交付三件套**：README（装与起）、部署说明、回滚说明。打包压缩的临时件放 `.fde-tmp/`，交付物本身放交付目录。只照 README 能起来才算，不靠「我记得」。
    - **README 必须是项目自己的**：脚手架生成的 README 通常叫模板名（如 `my-project-spike`），不能当交付说明；要改成项目名 + 装/起/端口/账号/回滚五段。
+   - **交付文档导出**：README、部署说明、回滚说明、交付报告要交 Word/PDF 时用 `kf-markdown-to-docx`（默认标准模板；用户给定模板或版式就严格遵循）。定稿前跑 `ai-flavor-guard` 的 `scan_flavor.py` 零 ERROR；给人留的反馈写成 `{{批注: 内容}}`（Word 原生批注，不混进正文）。未装就跳过并注明。
 4. **干净目录复跑**（E7）：用脚本复制到**项目外**的新目录，**不带依赖、不带数据库、不带 .git**：
 
 ```bash

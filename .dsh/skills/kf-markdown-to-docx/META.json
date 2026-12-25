@@ -1,0 +1,11 @@
+{
+  "name": "kf-markdown-to-docx",
+  "version": "1.0.1",
+  "entry": "SKILL.md",
+  "description": "Convert Markdown files to high-quality DOCX documents using Pandoc with template-driven styling, or export to PDF with KaTeX formula rendering. Supports Mermaid diagrams, tables, Word template integration. Use for papers, standards, technical documentation and formal deliveries.",
+  "license": "MIT",
+  "redistributable": true,
+  "upstream": null,
+  "importedAt": "2026-12-25",
+  "importedFrom": "本机全局技能目录（原 all-in-md 仓库技能目录）"
+}

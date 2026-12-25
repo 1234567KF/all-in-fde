@@ -42,7 +42,7 @@
 ## 当前状态
 
 - 远端：<https://github.com/1234567KF/all-in-fde>，分支 `main`，技能版本到 `v0.11.0`
-- 4 个技能、1 个预设包（4 个模式）、1 个脚手架底座
+- 6 个技能、1 个预设包（4 个模式）、1 个脚手架底座
 - 许可证见 [NOTICE.md](NOTICE.md)，公开分发无阻塞项
 - PPT 类与视频类技能已移出分发，见 [SKILLS.md](SKILLS.md)
 
@@ -58,7 +58,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 ```text
 <项目路径>\.dsh\
-├── skills\      4 个技能（含脚本与 vendor 依赖）
+├── skills\      6 个技能（含脚本与 vendor 依赖）
 ├── bundles\     fde-presets 子代理预设（主控/逐单/验收/预算）
 └── starter\     liquid-glass-starter 脚手架底座
 ```
@@ -73,8 +73,10 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 | 技能 | 版本 | 许可证 | 上游 |
 | --- | --- | --- | --- |
-| `all-in-fde` | 0.10.0 | MIT | 自研（入口技能） |
-| `ai-flavor-guard` | 0.1.1 | MIT | 本地自研 |
+| `all-in-fde` | 0.12.8 | MIT | 自研（入口技能） |
+| `ai-flavor-guard` | 0.2.1 | MIT | 本地自研（去 AI 味、文档格式与批注约定） |
+| `kf-research-router` | 1.0.0 | MIT | 本地自研（调研路由与证据账本） |
+| `kf-markdown-to-docx` | 1.0.1 | MIT | 本地自研（Markdown→Word/PDF，含 Word 批注） |
 | `token-budget` | 0.4.3 | MIT | 自研（预算层） |
 | `ponytail` | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
 
@@ -86,7 +88,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 all-in-fde/                              # 仓库根 = .dsh 上级，giget 下载即用
 ├── .dsh/
 │   ├── skills/                          # 技能本体（运行时唯一一份）
-│   │   ├── all-in-fde/                  # 入口技能 v0.12.6
+│   │   ├── all-in-fde/                  # 入口技能 v0.12.8
 │   │   │   ├── SKILL.md                 # 路由：角色、先读现场、七动作
 │   │   │   ├── META.json                # 版本/许可/上游的唯一真源
 │   │   │   ├── references/              # 九个动作细则，用到才加载

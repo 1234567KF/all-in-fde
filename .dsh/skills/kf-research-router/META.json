@@ -1,0 +1,11 @@
+{
+  "name": "kf-research-router",
+  "version": "1.0.0",
+  "entry": "SKILL.md",
+  "description": "一键调研路由：按场景与深度把调研请求经过 分解→并行检索→三角验证→综合→批判→成稿 流水线，产出带证据账本（sources/evidence/claims.jsonl）与冲突处理的引用报告。默认引擎 AnySearch（含 academic/ip/legal 纵向域），检测到已装后端时自动升级路径。",
+  "license": "MIT",
+  "redistributable": true,
+  "upstream": null,
+  "importedAt": "2026-12-25",
+  "importedFrom": "本机全局技能目录（原 all-in-md 仓库技能目录）"
+}
