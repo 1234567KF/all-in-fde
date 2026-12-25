@@ -1,0 +1,26 @@
+{
+ "topic": "PDF 图文解析工具选型与本机装配（MinerU 4.x 为主）",
+ "tier": "standard",
+ "created": "2026-12-25T09:19:26Z",
+ "scenario": "通用技术选型（软件工具调研）",
+ "routes": [
+  "AnySearch batch_search 五组查询",
+  "一手仓库 README / 官方 SKILL.md 精读（web_fetch）",
+  "第三方对比页旁证",
+  "本机安装与 9 页公开 PDF 冒烟测试"
+ ],
+ "backends": {
+  "AnySearch": "available (CLI)",
+  "web_fetch": "available",
+  "mineru-kit": "installed 4.5.1 via uv tool",
+  "python": "3.12.14"
+ },
+ "assumptions": [
+  "按本机 Windows + Python 3.12 + Intel Arc GPU 评估本地可运行方案",
+  "不把厂商基准分数当独立证据",
+  "PDF 图文理解=解析库提取版面/文字/图片 + 能读图的模型或人判断图片内容"
+ ],
+ "rounds": 1,
+ "stop_reason": "主选型问题已回答，官方文档与本地实测足够；继续检索边际收益低，扫描件/复杂表格精度留待后续样例验证",
+ "request": "整个技能框架里没有 PDF 内容解析能力吧？主要不是生成 PDF，而是解析并充分理解 PDF 图文；先用 kf-research-router 调研哪个好，再把技能装配进当前框架，之后能正常调用。"
+}

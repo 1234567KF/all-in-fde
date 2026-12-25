@@ -42,7 +42,7 @@
 ## 当前状态
 
 - 远端：<https://github.com/1234567KF/all-in-fde>，分支 `main`，技能版本到 `v0.11.0`
-- 7 个技能、1 个预设包（4 个模式）、1 个脚手架底座
+- 8 个技能、1 个预设包（4 个模式）、1 个脚手架底座
 - 许可证见 [NOTICE.md](NOTICE.md)，公开分发无阻塞项
 - PPT 类与视频类技能已移出分发，见 [SKILLS.md](SKILLS.md)
 
@@ -58,7 +58,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 ```text
 <项目路径>\.dsh\
-├── skills\      7 个技能（含脚本与 vendor 依赖）
+├── skills\      8 个技能（含脚本与 vendor 依赖）
 ├── bundles\     fde-presets 子代理预设（主控/逐单/验收/预算）
 └── starter\     liquid-glass-starter 脚手架底座
 ```
@@ -73,9 +73,10 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 | 技能 | 版本 | 许可证 | 上游 |
 | --- | --- | --- | --- |
-| `all-in-fde` | 0.12.9 | MIT | 自研（入口技能） |
+| `all-in-fde` | 0.13.0 | MIT | 自研（入口技能） |
 | `ai-flavor-guard` | 0.3.0 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查） |
-| `kf-research-router` | 1.0.0 | MIT | 本地自研（调研路由与证据账本） |
+| `kf-research-router` | 1.0.1 | MIT | 本地自研（调研路由与证据账本） |
+| `kf-pdf-reader` | 1.0.0 | MIT | 本地自研（PDF 图文解析，本地 MinerU 4.x；解析不等于读懂，图片需视觉模型或人核对） |
 | `kf-markdown-to-docx` | 1.0.1 | MIT | 本地自研（Markdown→Word/PDF，含 Word 批注） |
 | `kf-kb-envoy` | 1.0.0 | MIT | 本地自研（知识库：raw→wiki 沉淀、9 项 lint） |
 | `token-budget` | 0.4.3 | MIT | 自研（预算层） |
@@ -89,7 +90,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 all-in-fde/                              # 仓库根 = .dsh 上级，giget 下载即用
 ├── .dsh/
 │   ├── skills/                          # 技能本体（运行时唯一一份）
-│   │   ├── all-in-fde/                  # 入口技能 v0.12.9
+│   │   ├── all-in-fde/                  # 入口技能 v0.13.0
 │   │   │   ├── SKILL.md                 # 路由：角色、先读现场、七动作
 │   │   │   ├── META.json                # 版本/许可/上游的唯一真源
 │   │   │   ├── references/              # 九个动作细则，用到才加载
@@ -108,6 +109,7 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 │   │   ├── kf-research-router/          # 调研路由 + 证据账本（外部事实、标准、选型）
 │   │   ├── kf-markdown-to-docx/         # Markdown→Word/PDF（模板、公式、批注）
 │   │   ├── kf-kb-envoy/                 # 知识库：raw→wiki 沉淀、查询、9 项 lint
+│   │   ├── kf-pdf-reader/               # PDF 图文解析：本地 MinerU → Markdown/JSON/图片
 │   │   ├── token-budget/                # 预算层 + vendor/dsh-cost
 │   │   ├── ponytail/                    # 最小改动纪律
 │   │   └── ai-flavor-guard/             # 中文去 AI 味 + 文档格式与批注约定
@@ -155,6 +157,7 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 | 能力 | 技能 | 何时自动调用 | 产出与规则 |
 | --- | --- | --- | --- |
 | 搜索与充分调研 | `kf-research-router` | 收活·理解 / 提案时需求涉及外部事实、行业标准、法规、专利、技术选型对比 | 按场景与深度路由（默认引擎 AnySearch），并行检索 → 三角验证 → 综合 → 批判 → 成稿；带证据账本（sources/evidence/claims.jsonl）与引用编号的调研报告，冲突与未决单列 |
+| PDF 图文解析 | `kf-pdf-reader` | 需求附件、论文/报告、合同、验收材料、扫描件等已有 PDF，要提取文字、表格、公式、图片 | 本地 MinerU 4.x（`mineru-kit parse -f zip`）→ `markdown.md` + 结构化 JSON + `images/` + manifest；默认不上传；图片内容要交给能读图的模型或人核对；解析 ≠ 读懂 |
 | 知识库沉淀 | `kf-kb-envoy` | 项目有 `kb/` 目录（`raw/` 原件、`wiki/` 结构化知识），要入库、查询、维护知识库，或审核/润色知识库页面 | 把 `raw/` 原件摄入为 `wiki/` 结构化知识；9 项 lint（死链、孤立页、待审核冲突、过期断言、缺失来源等）；来源冲突按时间优先并保留待人工审核；知识库数据留在项目 `kb/`，不进仓库 |
 | 基于知识库的严谨文档输出 | `kf-kb-envoy` + `kf-markdown-to-docx` + `ai-flavor-guard` | 审核/写作时需要引用知识库里的标准、术语与规则，然后产出正式文档 | 先从 `wiki/` + `raw/` 取有来源的规则与术语 → 写结构化文档 → 按需导出 Word（docx）/ PDF 规范文档，或输出为网页 / 原型页面；默认标准模板，给定模板严格遵循；给人类的反馈走 Word 批注 |
 | 规范文档导出 | `kf-markdown-to-docx` | PRD、验收手册、交付三件套、评审材料、规范文档要交 Word / PDF | 默认 `标准文档模板.docx`（不自动编号）；用户给了模板、版式、规范或样例时严格按给定格式；`{{批注: 内容}}` 转成 Word 原生批注；PDF 支持 KaTeX 公式、标准/学术预设 |

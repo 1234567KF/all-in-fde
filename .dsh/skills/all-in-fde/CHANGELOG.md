@@ -1,5 +1,12 @@
 # 变更记录
 
+## [0.13.0]
+
+**接入 PDF 图文解析技能 kf-pdf-reader**：
+
+- SKILL.md 加载规则增「要读 PDF」时机：需求附件、论文/报告、合同、验收材料、扫描件等已有 PDF → 先本地 MinerU 解析成 Markdown + 结构化 JSON + 图片（`kf-pdf-reader`）；图片内容交能读图的模型或人核对。
+- description 增列 kf-pdf-reader。
+
 ## [0.12.9]
 
 **纳入知识库技能 kf-kb-envoy（只保留清爽框架，不含本机知识库数据）**：

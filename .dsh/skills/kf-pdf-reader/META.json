@@ -1,0 +1,12 @@
+{
+  "name": "kf-pdf-reader",
+  "version": "1.0.0",
+  "entry": "SKILL.md",
+  "description": "读取并理解已有 PDF 的文字、表格、公式与图片（含扫描件）。用本地 MinerU 4.x（mineru-kit）把 PDF 解析为 Markdown、结构化 JSON 与独立图片，保留页码线索；用于论文/报告/合同/验收文档阅读、调研取证、资料入库与审查。默认完全本地处理，不上传文件；图片内容要交给能读图的模型或人来核对。",
+  "license": "MIT",
+  "redistributable": true,
+  "upstream": null,
+  "importedAt": "2026-12-25",
+  "importedFrom": "本仓库自研（PDF 解析封装，运行时依赖外部 MinerU 4.x）",
+  "requires": "mineru-kit (MinerU >=4.0,<5; uv tool install --python 3.12 \"mineru>=4.0,<5\")"
+}

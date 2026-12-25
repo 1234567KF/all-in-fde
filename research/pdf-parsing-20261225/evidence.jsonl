@@ -1,0 +1,21 @@
+{"id": "E1", "source_id": "S1", "quote": "Turn complex PDFs, images, and office documents into **AI-ready Markdown and structured data**.", "locator": "README §Overview", "added": "2026-12-25T09:19:42Z"}
+{"id": "E2", "source_id": "S1", "quote": "The base package includes ONNX Runtime and llama.cpp and supports local CPU inference.", "locator": "README §Install Manually", "added": "2026-12-25T09:19:43Z"}
+{"id": "E3", "source_id": "S1", "quote": "GPU acceleration is available on compatible Intel, AMD and NVIDIA hardware on Windows and Linux, including integrated graphics, and on Apple Silicon under macOS.", "locator": "README §Install Manually", "added": "2026-12-25T09:19:43Z"}
+{"id": "E4", "source_id": "S1", "quote": "based on Apache 2.0 with additional conditions.", "locator": "README §License Information", "added": "2026-12-25T09:19:43Z"}
+{"id": "E5", "source_id": "S1", "quote": "Python `>=3.11,<3.15`.", "locator": "README §Install Manually", "added": "2026-12-25T09:19:43Z"}
+{"id": "E6", "source_id": "S2", "quote": "Markdown, Middle JSON, or ZIP without a Doclib service", "locator": "skill §Choose the workflow / Convert and export", "added": "2026-12-25T09:19:43Z"}
+{"id": "E7", "source_id": "S2", "quote": "Start with local processing. Get permission before sending documents to a remote service", "locator": "skill §Check the CLI and data destination", "added": "2026-12-25T09:19:43Z"}
+{"id": "E8", "source_id": "S3", "quote": "Advanced PDF understanding incl. page layout, reading order, table structure, code, formulas, image classification, and more", "locator": "README §Features", "added": "2026-12-25T09:19:44Z"}
+{"id": "E9", "source_id": "S3", "quote": "Chart understanding (Barchart, Piechart, LinePlot): convert them into tables or code and add detailed descriptions", "locator": "README §What's new", "added": "2026-12-25T09:19:44Z"}
+{"id": "E10", "source_id": "S3", "quote": "Works on macOS, Linux and Windows environments for both x86_64 and arm64 architectures.", "locator": "README §Quickstart / Install", "added": "2026-12-25T09:19:44Z"}
+{"id": "E11", "source_id": "S3", "quote": "The Docling codebase is under MIT license.", "locator": "README §License", "added": "2026-12-25T09:19:44Z"}
+{"id": "E12", "source_id": "S3", "quote": "Support for several Visual Language Models", "locator": "README §Features", "added": "2026-12-25T09:19:44Z"}
+{"id": "E13", "source_id": "S3", "quote": "Extensive OCR support for scanned PDFs and images", "locator": "README §Features", "added": "2026-12-25T09:19:44Z"}
+{"id": "E14", "source_id": "S4", "quote": "PyMuPDF is a layout-aware document engine for AI and a feature-rich Python toolkit for extracting, rendering and editing PDFs and other documents.", "locator": "README intro", "added": "2026-12-25T09:19:44Z"}
+{"id": "E15", "source_id": "S4", "quote": "Open source — GNU AGPL v3. Free for open-source projects.", "locator": "README §Licensing", "added": "2026-12-25T09:19:44Z"}
+{"id": "E16", "source_id": "S4", "quote": "Charts and diagrams created by tools like matplotlib, Excel, or R are typically rendered as vector graphics (PDF drawing commands), not raster images.", "locator": "README §FAQ get_images", "added": "2026-12-25T09:19:44Z"}
+{"id": "E17", "source_id": "S4", "quote": "Overall, for the best OCR accuracy, it is recommended to use **RapidOCR**.", "locator": "README §OCR Support", "added": "2026-12-25T09:19:45Z"}
+{"id": "E18", "source_id": "S5", "quote": "The best Marker alternatives in 2026 are MarkItDown for turning mixed documents into Markdown for an LLM, MinerU for turning complex PDFs into LLM-ready Markdown, olmOCR for large-scale PDF to text conversion with an open model and Docling for accurate PDF and table parsing before RAG.", "locator": "TL;DR", "added": "2026-12-25T09:19:45Z"}
+{"id": "E19", "source_id": "S5", "quote": "These run on your own machines: MarkItDown, MinerU, olmOCR, Docling, Unstructured.", "locator": "FAQ Which can self-host", "added": "2026-12-25T09:19:45Z"}
+{"id": "E20", "source_id": "S5", "quote": "MinerU Open Source License (Apache-2.0 with extra terms)", "locator": "Evidence", "added": "2026-12-25T09:19:45Z"}
+{"id": "E21", "source_id": "S5", "quote": "Accurate PDF and table parsing before RAG", "locator": "comparison table Docling row", "added": "2026-12-25T09:19:45Z"}
