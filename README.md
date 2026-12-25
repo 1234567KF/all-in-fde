@@ -100,13 +100,15 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 │   │   │   │   ├── implement.md         # 逐单实现+自测+证据
 │   │   │   │   ├── verify.md            # 验收：复核+冷启动+E2E
 │   │   │   │   ├── delivery.md          # 交付三件套+retro
-│   │   │   │   ├── checklist.md         # 五道阻断门+31条ID
+│   │   │   │   ├── checklist.md         # 七道阻断门+46条ID
 │   │   │   │   └── starter-map.md       # 脚手架对照+禁区清单
 │   │   │   ├── scripts/                 # 执法器（agent 只调用不代写）
 │   │   │   └── assets/                  # 模板件（采集表/spec骨架/PRD清单）
+│   │   ├── kf-research-router/          # 调研路由 + 证据账本（外部事实、标准、选型）
+│   │   ├── kf-markdown-to-docx/         # Markdown→Word/PDF（模板、公式、批注）
 │   │   ├── token-budget/                # 预算层 + vendor/dsh-cost
 │   │   ├── ponytail/                    # 最小改动纪律
-│   │   └── ai-flavor-guard/             # 中文去 AI 味
+│   │   └── ai-flavor-guard/             # 中文去 AI 味 + 文档格式与批注约定
 │   ├── bundles/fde-presets/             # fde-lead / fde-worker / fde-qa / fde-budget
 │   └── starter/liquid-glass-starter/    # 本地脚手架底座
 ├── AGENTS.md                            # AI 工作区说明（必读）
@@ -143,6 +145,19 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 - 改技能就是改运行时，不存在"改了一边忘了另一边"
 - 下载即部署，不需要同步脚本或安装器
 - 依赖跟着技能走：`token-budget` 自带 `vendor/dsh-cost`，下载完直接能跑
+
+## 调研、文档与去味：all-in-fde 的配套技能
+
+三个配套技能随仓库分发，all-in-fde 在合适时机自动调用；用户也可以直接单独调用（`/kf-research-router`、`/kf-markdown-to-docx`、`/ai-flavor-guard`），不依赖 all-in-fde 在跑。未装时 all-in-fde 跳过并注明，不阻塞流程。
+
+| 技能 | 何时自动调用 | 产出与规则 |
+| --- | --- | --- |
+| `kf-research-router` | 收活·理解 / 提案时需求涉及外部事实、行业标准、法规、专利、技术选型对比 | 带证据账本（sources/evidence/claims.jsonl）与引用编号的调研报告；冲突与未决单列 |
+| `kf-markdown-to-docx` | PRD、验收手册、交付三件套、评审材料要交 Word / PDF | 默认 `标准文档模板.docx`（不自动编号）；用户给了模板、版式、规范或样例时严格按给定格式；`{{批注: 内容}}` 转成 Word 原生批注 |
+| `ai-flavor-guard` | 正式文档定稿前、对话回复、文档成形 | 判体裁选档后跑 `scan_flavor.py`，零 ERROR 才交付；反馈写成文档批注（像人写的旁注，不暴露 AI 身份）；平实直叙 |
+| `kf-markdown-to-xlsx` | 交表格（功能清单、验收记录等） | 按需加载 |
+
+配套的文档约定：**批注作者**默认「审阅人」，用环境变量 `DOCX_COMMENT_AUTHOR` 指定真实审阅人；批注挂在原文段落旁，正文不出现标记。
 
 ## 文档定稿与去味（ai-flavor-guard）
 

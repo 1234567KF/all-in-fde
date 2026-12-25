@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "totalSkills": 6,
   "totalFiles": 121,
-  "totalBytes": 1097795,
+  "totalBytes": 1098121,
   "skills": [
     {
       "name": "ai-flavor-guard",
@@ -25,8 +25,8 @@
       "entry": "SKILL.md",
       "upstream": null,
       "files": 40,
-      "bytes": 383242,
-      "sha256": "5d5f92014f1ed9bf06456f1091ffcdf5d9bc98490452d09492954118e396c421"
+      "bytes": 383568,
+      "sha256": "8857186e7adbe072c2a4874b1d00c377eeb45a19a74ff9779270598bc43352f6"
     },
     {
       "name": "kf-markdown-to-docx",
