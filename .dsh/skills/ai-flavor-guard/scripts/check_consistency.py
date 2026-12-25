@@ -3,9 +3,12 @@
 """check_consistency.py — ai-flavor-guard delivery 档：跨文档事实对账（DG-03）
 
 对账以「键」为中心，把同一键在多份文档里的取值并列。脚本不猜基准：
-- 不同取值 → 需确认（DG-03-01），列清出处，由单一来源责任人裁决；
+- 默认只做算术核对（明细求和 vs 合计），不需要账本；不给账本不做跨文档键值比较；
+- 传入 --ledger 才按账本的键/别名/正则比较；给 authority 时以权威源为准（不同 = 必须修），
+  未给 authority 的不同取值 = 需确认（DG-03-01），由单一来源责任人裁决；
 - 表格明细求和与合计/总计不符 → 必须修（DG-03-02），是已证实的算术错误；
-- 指定账本里列出、但在所扫文档里完全没出现的键 → 需确认（DG-03-03）。
+- 指定账本里列出、但在所扫文档里完全没出现的键 → 需确认（DG-03-03）；
+- --auto-discover 是实验模式：自动把表格首列当候选键，结果标「候选键，非结论」。
 
 支持 .md / .txt / .docx（标准库解析）。文档里可直接读取的事实来源：
   1) 表格行：第一格为键，第二格为值（Markdown 表格与 Word 表格均可）；
@@ -13,16 +16,20 @@
   3) 源文本里的自定义正则（ledger.patterns）。
 
 用法:
-  python check_consistency.py <文件或目录...> [--ledger facts.json] [--report report.md] [--json report.json]
+  python check_consistency.py <文件或目录...> [--ledger facts.json] [--auto-discover] [--report report.md] [--json report.json]
 
 ledger 示例（fact-ledger.json）:
   {
-    "keys": ["SSH 端口", "PRD 应用版本"],
+    "keys": [
+      "SSH 端口",
+      {"name": "PRD 应用版本", "aliases": ["PRD版本"], "pattern": "应用版本[：:]\\s*(v?[\\d.]+)",
+       "unit": "", "range": "", "authority": "test-report.docx", "confirmed_version": "v1.2.0", "confirmed_by": "项目负责人"}
+    ],
     "aliases": {"SSH 端口": ["SSH端口"]},
     "patterns": {"接口前缀": "接口前缀[：:]\\s*([^\\s|]+)"}
   }
 
-退出码: 0 = 无已证实错误（可含需确认冲突）; 1 = 存在必须修/阻断; 2 = 参数/文件错误
+退出码: 0 = 无已证实错误（可含需确认）；1 = 存在必须修/阻断（权威源不符或求和错误）; 2 = 参数/文件错误
 """
 import argparse
 import json
@@ -157,13 +164,34 @@ def load_ledger(path):
     with open(path, "r", encoding="utf-8-sig") as f:
         led = json.load(f)
     canon = {}
-    for k in led.get("keys", []):
-        canon[norm_key(k)] = k
+    specs = {}
+
+    def reg(name, aliases=None, spec=None):
+        canon[norm_key(name)] = name
+        specs[name] = spec or {}
+        for a in aliases or []:
+            canon[norm_key(a)] = name
+
+    for item in led.get("keys", []):
+        if isinstance(item, dict):
+            name = item.get("name") or item.get("key")
+            if not name:
+                continue
+            reg(name, item.get("aliases") or [], item)
+            if item.get("pattern"):
+                led.setdefault("patterns", {})[name] = item["pattern"]
+        else:
+            reg(str(item))
     for k, aliases in (led.get("aliases") or {}).items():
         canon[norm_key(k)] = k
+        specs.setdefault(k, {})
         for a in aliases:
             canon[norm_key(a)] = k
+    for key in (led.get("patterns") or {}):
+        if norm_key(key) not in canon:
+            reg(key)
     led["_canon"] = canon
+    led["_specs"] = specs
     return led
 
 
@@ -176,7 +204,8 @@ def parse_number(s):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="跨文档事实对账（DG-03）")
     ap.add_argument("paths", nargs="+", help="文件或目录（.md/.txt/.docx）")
-    ap.add_argument("--ledger", help="事实账本 JSON（keys / aliases / patterns）")
+    ap.add_argument("--ledger", help="事实账本 JSON（keys 可为字符串或含 name/aliases/pattern/unit/range/authority/confirmed_version/confirmed_by 的对象；另有 aliases / patterns）")
+    ap.add_argument("--auto-discover", action="store_true", help="实验模式：未给账本时把表格键值自动当候选比较；结果标「候选键，非结论」")
     ap.add_argument("--report", help="Markdown 报告输出路径")
     ap.add_argument("--json", dest="json_out", help="JSON 输出路径")
     args = ap.parse_args(argv)
@@ -239,11 +268,14 @@ def main(argv=None):
                 if k not in canon:
                     continue
                 canonical = canon[k]
-            else:
-                # 未给账本：仅用表格行（documented 行为），避免把普通句子当事实
+            elif args.auto_discover:
+                # 实验模式：仅当显式 --auto-discover 才比较通用表头；结果标候选非结论
                 if pr.get("inline"):
                     continue
                 canonical = pr["key"].strip()
+            else:
+                # 默认：不给账本不做跨文档比较（只做下方求和算术核对）
+                continue
             v = norm_val(pr["value"])
             if not is_short_fact(v):
                 continue
@@ -273,6 +305,24 @@ def main(argv=None):
             values.setdefault(norm_val(e["value"]), []).append("%s @ %s" % (os.path.basename(e["file"]), e["loc"]))
         if len(values) > 1:
             detail = "；".join("%s（%s）" % (v, "、".join(where)) for v, where in sorted(values.items()))
+            if ledger is None:
+                add("DG-03-01", "需确认", "", "", key, "候选键，非结论：跨文档取值差异（%d 种）" % len(values), detail,
+                    "这是自动发现的候选键，不是结论；请建立 facts.json 明确键、别名、权威来源后再判断")
+                continue
+            spec = (ledger.get("_specs") or {}).get(key) or {}
+            auth = spec.get("authority") or spec.get("authoritative_source") or spec.get("source")
+            if isinstance(auth, dict):
+                auth = auth.get("doc") or auth.get("file")
+            if auth:
+                auth_base = os.path.basename(str(auth)).lower()
+                matches = [v for v, where in values.items() if any(auth_base in w.lower() for w in where)]
+                if len(matches) == 1:
+                    auth_val = matches[0]
+                    detail = detail + "；权威源（%s）= %s" % (os.path.basename(str(auth)), auth_val)
+                    add("DG-03-01", "必须修", "", "", key, "与权威来源不符（%d 种取值）" % len(values), detail,
+                        "以权威来源为准；确认版本 %s / 确认人 %s；同步更新其余文档" % (
+                            spec.get("confirmed_version") or "未填", spec.get("confirmed_by") or "未填"))
+                    continue
             add("DG-03-01", "需确认", "", "", key, "跨文档取值冲突（%d 种）" % len(values), detail,
                 "按事实账本确认权威来源与适用版本；一次采集同时更新所有文档，不代改数字")
 

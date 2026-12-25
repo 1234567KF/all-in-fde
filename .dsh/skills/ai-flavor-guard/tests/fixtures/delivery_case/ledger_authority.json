@@ -1,0 +1,8 @@
+{
+  "keys": [
+    {"name": "SSH 端口", "authority": "doc_a.md", "confirmed_version": "v1", "confirmed_by": "项目负责人"},
+    "PRD 应用版本",
+    "接口前缀"
+  ],
+  "aliases": {"SSH 端口": ["SSH端口"]}
+}

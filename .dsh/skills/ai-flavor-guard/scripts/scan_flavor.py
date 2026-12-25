@@ -313,6 +313,11 @@ class Doc:
                 self.in_fence.append(True)
             else:
                 self.in_fence.append(fence)
+        # 显式豁免行数：输出在报告/JSON 里，便于审查者发现整段假借引用跳过
+        self.nocheck_lines = sum(
+            1 for i, line in enumerate(self.lines)
+            if "<!-- nocheck -->" in line and not self.in_fence[i]
+        )
 
     def checked_lines(self):
         for i, line in enumerate(self.lines):
@@ -352,6 +357,33 @@ class Findings:
         return sum(1 for f in self.items if f["severity"] == severity)
 
 
+# 领域短语白名单（只用于密度计数前遮罩，不改正文；避免技术术语/指标被当空转词）
+D_CONTEXT_WHITELIST = [
+    r"[\u4e00-\u9fa5A-Za-z0-9_]{1,16}系统",   # 具体系统名/名词短语，如「量子加密溯源系统」
+    r"持续\s*\d+(?:\.\d+)?\s*(?:分钟|小时|秒|天|周|个月|年)",
+    r"有效期|有效版本|现行有效|合法有效|安全有效|真实有效|同等有效",
+    r"全面移交|全面覆盖|全面排查|全面检查|全面梳理|全面验收|全面测试",
+    r"深入调研|深入研究|深入开展|深入实施|深入学习",
+]
+A1_CONTEXT_WHITELIST = [
+    r"缓存穿透|内网穿透|穿透测试|穿透查询|穿透扫描",  # 安全/缓存术语，不是管理腔
+]
+METRIC_OBJECT = re.compile(
+    r"通过率|准确率|成功率|覆盖率|完好率|达成率|合格率|可用率|召回率|命中率|占比|完成率|恢复率"
+)
+
+
+def masked_for_density(text, level):
+    """按级别遮罩领域术语后再计数（不修改交付文本）。"""
+    if level == "D":
+        for pat in D_CONTEXT_WHITELIST:
+            text = re.sub(pat, " ", text)
+    elif level == "A1":
+        for pat in A1_CONTEXT_WHITELIST:
+            text = re.sub(pat, " ", text)
+    return text
+
+
 def hit_words(text, words):
     """返回 [(词, 出现次数)]。长词优先匹配并从文本中挖掉，避免"全链路"被"链路"重复计数。"""
     hits = []
@@ -378,7 +410,7 @@ def check_density(doc, profile, gate, f):
         cap = budget[level]
         if cap is None:
             continue  # 术语不限
-        hits = hit_words(full, LEXICON[level])
+        hits = hit_words(masked_for_density(full, level), LEXICON[level])
         n = sum(c for _, c in hits)
         density = n if short else n * 1000.0 / total
         if density > cap:
@@ -462,6 +494,9 @@ def check_style(doc, profile, gate, f):
     if cap is None:
         return
     full = strip_quoted("\n".join(t for _, t in doc.paragraphs()))
+    # 行内代码、数值区间里的波浪号是语法/数学符号，不按口吻处理
+    full = re.sub(r"`[^`\n]+`", " ", full)
+    full = re.sub(r"\d[\d.]*\s*%?\s*[～~]\s*\d[\d.]*\s*%?", " ", full)
     total = count_words(full)
     if total == 0:
         return
@@ -550,9 +585,14 @@ def check_plainness(doc, profile, gate, f):
                     break
 
         for pattern, label in EXAGGERATION:
-            if re.search(pattern, t):
-                f.add("AF-15", sev, start, f"{label}：换成可核对的数字，或删掉", t)
-                break
+            if not re.search(pattern, t):
+                continue
+            # 带指标对象（通过率/准确率/覆盖率…）的百分比是实测数值，不按绝对化处理；
+            # 100% 通过率（58/58）、1.4%～4.1%、if (!Pattern...) 属误报保留。
+            if label == "绝对化「百分之百」" and METRIC_OBJECT.search(t):
+                continue
+            f.add("AF-15", sev, start, f"{label}：换成可核对的数字，或删掉", t)
+            break
 
         for pattern, label in PADDING:
             if re.search(pattern, t):
@@ -588,7 +628,8 @@ def run_scan(path, profile, gate, report_paths, json_path):
     verdict = "FAIL" if errors else "PASS"
     out = [f"# 词汇剂量扫描报告 — {path}",
            f"- 预算档: {profile} | 校验级别: {gate} | 正文字数: {total} | "
-           f"结论: **{verdict}**（ERROR {errors} / WARN {warns}）", ""]
+           f"结论: **{verdict}**（ERROR {errors} / WARN {warns}）",
+           f"- 显式豁免（<!-- nocheck -->）行数: {doc.nocheck_lines}（假借引用整段跳过请人工复核）", ""]
     if PROFILES[profile] is None:
         out.append("（translation 档：密度跟随源文，只检查 AF-09 元话语）")
         out.append("")
@@ -616,7 +657,8 @@ def run_scan(path, profile, gate, report_paths, json_path):
         Path(json_path).write_text(json.dumps(
             {"file": str(path), "profile": profile, "gate": gate,
              "word_count": total, "verdict": verdict,
-             "errors": errors, "warnings": warns, "findings": f.items},
+             "errors": errors, "warnings": warns, "nocheck_lines": doc.nocheck_lines,
+             "findings": f.items},
             ensure_ascii=False, indent=2), encoding="utf-8")
     return 1 if errors else 0
 

@@ -74,7 +74,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 | 技能 | 版本 | 许可证 | 上游 |
 | --- | --- | --- | --- |
 | `all-in-fde` | 0.13.1 | MIT | 自研（入口技能） |
-| `ai-flavor-guard` | 0.3.1 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查） |
+| `ai-flavor-guard` | 0.4.0 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查 E0–E5 / DG-01…DG-10） |
 | `kf-research-router` | 1.0.2 | MIT | 本地自研（调研路由与证据账本） |
 | `kf-pdf-reader` | 1.0.1 | MIT | 本地自研（PDF 图文解析，本地 MinerU 4.x；解析不等于读懂，图片需视觉模型或人核对） |
 | `kf-markdown-to-docx` | 1.0.1 | MIT | 本地自研（Markdown→Word/PDF，含 Word 批注） |
@@ -182,18 +182,20 @@ python .dsh\skills\ai-flavor-guard\scripts\scan_flavor.py <文档.md> --profile 
 
 ### 交付物完整性审查（delivery 档）
 
-软件工程交付、验收、标准、申报等正式文档包，在去味扫描之外再加一层，查词汇管不到的缺陷（叠字、漏括号、URL 截断、裸 Markdown、字面转义、空单元格占位、标题跳号、章内自指、跨文档数字冲突、明细求和、凭据回显等）。两层结果分栏，不互相抵消；词汇零 ERROR 不能放过空章、断链或证据缺口。
+软件工程交付、验收、标准、申报等正式文档包，在去味扫描之外再加一层。除原有字面/结构/安全/求和缺陷外，v0.4.0 加入：事实依据等级 E0–E5（合同/原始证据/批准设计/可研/草稿；资格与状态声明必须有同级证据）、DG-07 时态错位（方案写已完成实测、报告结果列写设计值）、DG-08 资质与环境声明缺证据、DG-09 汇总报告与权威文档一致、DG-10 内部假设登记（内部处置目标标明「对外以合同为准」，不得用常规值代填姓名/电话/印章/报告编号）。
+
+**正文与批注边界**：正文不得留黄色高亮、【待补】、待定、TODO、孤立的 `/`；拿不准的、要问人的、待核实的内容写成 Word 原生批注（Markdown `{{批注: ...}}` → `kf-markdown-to-docx` 转批注），正文只留确定内容；无证据的据实写边界或删除，不编造、不补签、不合成截图。
 
 ```powershell
-# DG-01/02/04/06：字面与结构（.md / .txt / .docx）
+# DG-01/02/04/06/07/08：字面、结构、时态与资质候选（.md / .txt / .docx；--allow-yellow 仅草稿模式）
 python .dsh\skills\ai-flavor-guard\scripts\audit_deliverable.py <文件或目录> --report report.md --json report.json
-# DG-03：跨文档事实对账（表格键值；可带事实账本）
+# DG-03：默认只做求和；跨文档对账必须给 facts.json（账本里的 authority 权威源不符=必须修；--auto-discover 仅候选）
 python .dsh\skills\ai-flavor-guard\scripts\check_consistency.py <文件或目录> [--ledger facts.json] --report report.md --json report.json
 # 回归测试
 python .dsh\skills\ai-flavor-guard\tests\run_delivery_regression.py
 ```
 
-严重度：`阻断` / `必须修` / `需确认` / `可选润色` / `误报保留`。脚本只做确定性检查与候选标记：事实冲突只报「需确认」，不猜基准；证据、签章、生产参数由责任人看原件裁决。红线：不擦除生成工具指纹冒充人工，不伪造截图/签章，不代填未发生的「已完成」。详见 [references/delivery-integrity.md](.dsh/skills/ai-flavor-guard/references/delivery-integrity.md) 与 [references/evidence-triage.md](.dsh/skills/ai-flavor-guard/references/evidence-triage.md)。
+严重度：`阻断` / `必须修` / `需确认` / `可选润色` / `误报保留`。脚本只做确定性检查与候选标记：无账本不跨文档比对，事实冲突只报「需确认」；证据、签章、生产参数由责任人看原件裁决。红线：不擦除生成工具指纹冒充人工，不伪造截图/签章，不代填未发生的「已完成」。报告分语言/字面/事实/证据四块看板，不给总分。详见 [delivery-integrity.md](.dsh/skills/ai-flavor-guard/references/delivery-integrity.md)、[evidence-triage.md](.dsh/skills/ai-flavor-guard/references/evidence-triage.md) 与作者向的 [author-guide.md](.dsh/skills/ai-flavor-guard/references/author-guide.md)。
 
 ## 开发者命令
 

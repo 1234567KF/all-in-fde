@@ -2,7 +2,7 @@
 name: ai-flavor-guard
 description: 按文体、语境与口吻控制 AI 味。生成或改写中文长文本（方案、白皮书、报告、标书、专利、申报书、知识库文章、公众号长文）与对话回复时加载：先判体裁选预算档，初稿就按预算写，交付前跑 scripts/scan_flavor.py 扫描词汇剂量、口吻语气、套路句式与冗余自述。非专业语境避免"赋能、抓手、闭环、颗粒度、对齐、拉通、沉淀、复用、链路、打法、心智、飞轮、护城河、底层逻辑、方法论、口径、门控、台账、核销"等黑话与生造词，也避免句尾语气词、感叹号、称呼读者、设问自答、"不是…而是…""更重要的是"式对举、豆包体助手腔；技术、法律、医疗、公文、标书、专利、标准等专业语境保留必要术语但禁止空洞修饰。也用于用户反馈"太像 AI / 太官方 / 太空泛 / 太豆包 / 别用黑话 / 太模板 / 别啰嗦 / 少写免责声明 / 别解释为什么这么写"，或编写禁用词、prompt 约束、文案审查清单。正文里不得汇报自己遵守了什么规则、罗列自己没做什么、解释自己的写作理由。可被 all-in-md 在 Stage0/3/5 调用。
 metadata:
-  version: "0.3.1"
+  version: "0.4.0"
 ---
 
 # AI Flavor Guard
@@ -87,27 +87,40 @@ python <skill-dir>/scripts/scan_flavor.py <文本.md> --profile <档ID> \
 
 软件工程交付、验收、标准、申报等**正式文档包**，在词汇/口吻扫描之外，额外加载 [references/delivery-integrity.md](references/delivery-integrity.md)。对话、社媒、营销不加载本档。语言层（AF-*）与交付缺陷（DG-*）分栏出结果，不互相抵消：词汇零 ERROR 不能放过空章、断链、假截图。
 
-六类检查：**DG-01 字面完整性**、**DG-02 结构与引用**、**DG-03 事实一致性**、**DG-04 依据与口吻**、**DG-05 证据真实性**、**DG-06 控制与安全**。严重度用 `阻断` / `必须修` / `需确认` / `可选润色` / `误报保留`，不沿用 AF 字母。
+**证据等级（E0–E5）**：E0 禁止编造（无来源/模型记忆/猜测）；E1 合同与授权文件；E2 原始证据（测试原始记录、日志、源码、DDL、制品）；E3 正式批准设计（只能支持“设计为、计划采用”）；E4 可研/投标承诺/厂商说明（只作背景线索）；E5 草稿/聊天/模型整理（不能进正式正文）。**资格与状态声明必须有同级证据**（至少 E1/E2）；不得把设计目标写成已完成，不得只加免责声明保留宣传。
+
+十类检查：**DG-01 字面完整性**、**DG-02 结构与引用**、**DG-03 事实一致性**、**DG-04 依据与口吻**、**DG-05 证据真实性**、**DG-06 控制与安全**、**DG-07 文体与时态一致**、**DG-08 状态、资质与环境声明**、**DG-09 汇总文档与被汇总文档一致性**、**DG-10 人工假设登记与边界**。严重度用 `阻断` / `必须修` / `需确认` / `可选润色` / `误报保留`，不沿用 AF 字母。
+
+核心判据：
+- **方案/预案/承诺书写要求与证据项**，写“已完成、已实测、运行正常”没有原始证据 → 需确认，不得当既有事实；**报告结果列**写设计目标、估算、待补 → 必须修。需求写可验收规则，不把源码类名/文件数当需求。
+- **资质/状态/环境**（信创适配、等保通过、密码应用合规、第三方检测、兼容性通过、试运行、上线成功、通过验收、生产实测）无证据要素（报告编号、签发机构、日期、原始版本、原始记录）→ 需确认，不建议写入正文；不确定的环境名称不写或写“以实际核验为准”。
+- **汇总报告是交付文档的摘要**（DG-09）：每个数字、功能、组件、流程、结论要能映射到权威文件；不能比被汇总的文档更“先进/完整/确定”；删除某声明要同步清掉缩略语、目录、引用与相关小节残留。
+- **内部目标不是事实或对外 SLA**（DG-10）：只有用户明确授权才可写常规内部目标，记入 `assumptions.json` 并标“内部处置目标，对外以合同为准”；姓名、电话、印章、原始测试数据、合同金额、报告编号不得用常规值代填。
 
 确定性检查由脚本执行：
 
 | 命令 | 管什么 | 退出码 |
 |---|---|---|
-| `python scripts/audit_deliverable.py <文件或目录> --report <报告.md> --json <报告.json>` | DG-01/02/04/06；支持 .md/.txt/.docx（DOCX 用标准库解析） | 0 无阻断/必须修（可有需确认）；1 有阻断或必须修；2 参数/文件错误 |
-| `python scripts/check_consistency.py <文件或目录> [--ledger facts.json] --report ... --json ...` | DG-03 跨文档取值冲突、明细求和与合计核对 | 0 无已证实错误（可有需确认冲突）；1 有必须修；2 错误 |
+| `python scripts/audit_deliverable.py <文件或目录> --report <报告.md> --json <报告.json>` | DG-01/02/04/06/07/08（.md/.txt/.docx，标准库解析）；`--allow-yellow` 仅草稿模式，把黄色高亮/【待补】降为需确认 | 0 无阻断/必须修（可有需确认）；1 有阻断或必须修；2 参数/文件错误 |
+| `python scripts/check_consistency.py <文件或目录> [--ledger facts.json] [--auto-discover] --report ... --json ...` | DG-03：默认只做明细求和；跨文档对账必须给 `facts.json`（键、别名、pattern、单位、范围、authority、确认版本/人）；`--auto-discover` 仅输出“候选键，非结论” | 0 无已证实错误（可有需确认冲突）；1 有必须修（权威源不符或求和错）；2 错误 |
+
+**正文与批注的边界（硬规则）**：
+- **正文只留确定内容**：不得出现黄色高亮、【待补：…】、待定、TODO、孤立的 `/` 或未替换模板字段；`--allow-yellow` 只在草稿模式使用。
+- **拿不准的写批注，不进正文**：要问人的问题、待核实项、审阅建议写成 Word 原生批注（Markdown `{{批注: ...}}`，由 `kf-markdown-to-docx` 转成 comments.xml）；`audit_deliverable.py` 只读正文 `word/document.xml`，不读 comments.xml，批注内容不会触发 DG 规则，也不在正文留痕。批注也平实具体，不暴露 AI 身份。
+- **占位三种处理**：有可靠来源的据实填写；经明确授权的常规内部值标注内部目标；缺证据/授权/没发生的删除或如实写边界（“现有归档未包含第三方检测报告，不列通过结论”），不编造，不用补签/合成截图“消除待补”。
 
 **边界与红线（硬规则）**：
 
 - 不把「像 AI 写的」当事实结论；元数据 `python-docx` 只是线索，不清洗冒充人工。禁止补签名/印章/截图、代填生产参数或「已完成」、编造缺失事实。
-- 真值未定只报「需确认」，不猜基准；按事实账本由单一来源责任人裁决后再写回全部文档。
-- 命中合法 `${...}`、`～`、有来源的实测通过率、标准术语、真实代码 → 判「误报保留」，不得为过检查改坏内容。
-- 安全类发现只报位置并遮蔽值，报告不得回显口令/令牌；不把扫描报告当整改表直接批量改写。
-- 拿到整改表先按 [references/evidence-triage.md](references/evidence-triage.md) 分诊：**A** 字面可直改、**B** 需核实/人工办理、**C** 不应按 AI 味改写。
+- 真值未定只报「需确认」，不猜基准；按事实账本由单一来源责任人裁决后再写回全部文档；带 `authority` 的与权威源不符 → 必须修。
+- 命中合法 `${...}`、`@Wps`、`～`、`if (!...)`、有对象与来源的实测通过率（100%）、领域短语（项目名里的“系统”、持续 5 分钟、有效期、现行有效版本）→ 判「误报保留」，不得为过检查改坏内容；容器路径 `/home/admin/app/app.jar` 与外部可研 § 引用也不判内部断链。
+- 安全类发现只报位置并遮蔽值，内网 IP 按文档聚合、不回显值，报告不得回显口令/令牌；不把扫描报告当整改表直接批量改写。
+- 拿到整改表先按 [references/evidence-triage.md](references/evidence-triage.md) 分诊：**A** 字面可直改、**B** 需核实/人工办理、**C** 不应按 AI 味改写。整改表只是线索，不是定责结论。
 - **遇到 PDF 先自动读（硬规则）**：交付包、附件或本地资料里有需要审查的 `.pdf` 时，先自动调用 `kf-pdf-reader`（本地 MinerU）解析成 Markdown + 结构化 JSON + 图片，再读内容；不用等用户点名。`audit_deliverable.py` 不直接读 PDF，可对解析出的 `markdown.md` 跑 DG-01/02 字面结构检查；版式、页码、签章与渲染指纹仍归人工看原件（DG-05 边界），解析结果不等于原件。
 
-工作流补充：Stage0 建版本/事实账本；Stage3 三层独立检查（`scan_flavor.py` 管语言、`audit_deliverable.py` 管字面结构、`check_consistency.py` 管跨文档对账）；Stage5 改后由实际渲染器更新目录和页码再提取全文复核。目录缓存页码与页数用 Word/LibreOffice 实测，脚本不判。
+工作流六步：① 定体裁和范围（合同名/项目名/交付范围分开）→ ② 建事实账本与声明清单（无证据的资质/状态不写）→ ③ 先查再改（语言/字面结构/对账并行，整改表 A/B/C 分诊）→ ④ 拟改并标注依赖（B 类写“需谁提供什么”，授权内部值入 assumptions）→ ⑤ 语义复核（不删限定条件，不把未交报告改成已完成）→ ⑥ 渲染、对齐、归档（实际 Word/LibreOffice 更新目录页码；散件/压缩包同一版本并记 SHA-256）。报告顶部四块看板分开：语言层 AF、字面结构 DG、事实一致 DG、证据与资质；不给总分，结论用「可提交 / 有阻断裂项 / 事实待确认」。每条发现附证据等级 E1–E5、责任归属与状态。
 
-回归集：`python tests/run_delivery_regression.py`（只用标准库；DOCX 正例随仓库保存）。样例已脱敏，仅用虚构路径/凭据。
+回归集：`python tests/run_delivery_regression.py`（只用标准库；DOCX 正例随仓库保存）。样例已脱敏，仅用虚构路径/凭据。作者向的写前/写中/交付前清单与提示词模板见 [references/author-guide.md](references/author-guide.md)。
 
 ## 词语分级（速查）
 
@@ -266,10 +279,11 @@ all-in-md 的 `../all-in-md/assets/文风范例.md` 是句式与信息组织基�
 - [references/lexicon.md](references/lexicon.md)：AF-A1…AF-G 完整词库、替换对照、误伤清单。
 - [references/style.md](references/style.md)：口吻、语法、豆包体画像、冗余自述的判定线与改写对照。
 - [references/examples.md](references/examples.md)：改写示例与反面案例（过度矫正、元话语泄漏、豆包体、正式文档冗赘）。
-- [scripts/scan_flavor.py](scripts/scan_flavor.py)：确定性扫描器（密度/四字格/空引用/元话语/结尾升华/口吻句式/句式重复/范围自辩）。
-- [references/delivery-integrity.md](references/delivery-integrity.md)：交付物完整性审查（DG-01…DG-06）、严重度、判定边界、Stage0–5 改造、红线、报告要求。
+- [scripts/scan_flavor.py](scripts/scan_flavor.py)：确定性扫描器（密度/四字格/空引用/元话语/结尾升华/口吻句式/句式重复/范围自辩）；含领域短语与指标 100% 降噪、nocheck 豁免行数统计。
+- [references/delivery-integrity.md](references/delivery-integrity.md)：事实依据优先级 E0–E5、十类检查 DG-01…DG-10、严重度、判定边界、正文/批注边界、六步工作流、红线、报告要求。
 - [references/evidence-triage.md](references/evidence-triage.md)：整改分诊——A 字面可改 / B 需核实不能代填 / C 不应按 AI 味改写；每条写清需谁提供什么。
-- [scripts/audit_deliverable.py](scripts/audit_deliverable.py)：DG-01/02/04/06 确定性检查（md/txt/docx；凭据只报位置并遮蔽值）。
-- [scripts/check_consistency.py](scripts/check_consistency.py)：DG-03 跨文档事实对账；区分「冲突待确认」与「已证实错误（求和）」。
+- [references/author-guide.md](references/author-guide.md)：作者向写前/写中/交付前清单、四种常见错位、给 AI 的提示词模板（事实编辑不是代笔）。
+- [scripts/audit_deliverable.py](scripts/audit_deliverable.py)：DG-01/02/04/06/07/08 检查（md/txt/docx；凭据遮蔽值；黄色高亮/【待补】只查正文不查批注；`--allow-yellow` 仅草稿）。
+- [scripts/check_consistency.py](scripts/check_consistency.py)：DG-03 求和（默认）与账本驱动跨文档对账（`--ledger`；`authority` 判定权威源）；`--auto-discover` 仅候选。
 - [tests/run_delivery_regression.py](tests/run_delivery_regression.py)：脱敏正反例回归测试（fixtures 在 tests/fixtures/delivery_case/）。
 - [AI味词汇规避规则.md](AI味词汇规避规则.md)：可整份粘贴到别处当系统提示的**派生快照**，数值以 references/contexts.md 为准。

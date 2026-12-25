@@ -6,26 +6,30 @@
 支持 .md / .txt / .docx（docx 用标准库 zipfile + XML 解析，不依赖 python-docx）。
 
 用法:
-  python audit_deliverable.py <文件或目录> [--report report.md] [--json report.json]
+  python audit_deliverable.py <文件或目录> [--report report.md] [--json report.json] [--allow-yellow]
 
 退出码: 0 = 无「阻断」「必须修」（可有需确认）; 1 = 存在阻断或必须修; 2 = 参数/文件错误
 
 规则（与 references/delivery-integrity.md 一致；语言层 AF-* 由 scan_flavor.py 管，本脚本不重复）:
   DG-01-01 叠词/虚词重复（必须修）
   DG-01-02 括号未闭合（必须修）
-  DG-01-03 裸 Markdown 残留 / 批注标记泄漏（必须修；仅 DOCX 正文）
+  DG-01-03 裸 Markdown 残留 / 批注标记泄漏（必须修；仅 DOCX 正文；合法配置表达式保留）
   DG-01-04 字面转义 \\r\\n（必须修）/ \\n、\\t（需确认）
   DG-01-05 URL 截断或占位（必须修）
   DG-01-06 异常 Unicode：U+FFFD、零宽字符（必须修/需确认）
   DG-01-07 表格空单元格占位（必须修/需确认）
+  DG-01-08 正文黄色高亮 / 【待补…】模板占位（默认必须修；--allow-yellow 草稿模式降需确认）
+            只查正文（word/document.xml），不读 comments.xml：拿不准的反馈应放 Word 批注
   DG-02-01 标题层级跳号（必须修）
   DG-02-02 空节候选（需确认）
   DG-02-03 章内自指引用（必须修）
-  DG-02-04 引用目标未找到（需确认；目录缓存页码请用 Word/LibreOffice 实测）
+  DG-02-04 引用目标未找到（需确认；外部可研/标准 § 只记未核原文，不判内部断链；目录缓存页码人工实测）
   DG-04-01 疑似以 grep / 文件数 / 行数当依据（需确认）
-  DG-06-01 本机绝对路径（必须修）
-  DG-06-02 内网 IP（需确认）
+  DG-06-01 本机绝对路径：Windows 盘符与 /Users 必须修；容器/部署上下文的 /home 误报保留
+  DG-06-02 内网 IP（需确认；按文档聚合计数、不回显值）
   DG-06-03 凭据/口令回显（阻断；报告只报位置，值已遮蔽）
+  DG-07    文体与时态候选：方案/预案/承诺写已完成/实测（需确认）；报告结果列混设计值（必须修）
+  DG-08    状态/资质/环境声明缺证据要素（需确认；至少需 E1/E2 证据）
 """
 import argparse
 import json
@@ -50,6 +54,12 @@ REPEAT_WORD = re.compile(r"([\u4e00-\u9fa5]{2})\1")
 REPEAT_FUNC = re.compile(r"([的了和与及在是为对把被就都也而且或])\1")
 PLACEHOLDER_HARD = {"/", "TODO", "TBD", "待补"}
 PLACEHOLDER_SOFT = {"待定", "暂无"}
+RISK_CLAIM = re.compile(
+    r"(?:已完成?信创适配|信创适配(?:完成|通过)|等保(?:三级|四级)?(?:测评|评估)?通过|"
+    r"通过等保(?:三级|四级)?|等保(?:三级|四级)(?:建成|测评通过)|达到等保(?:三级|四级)?|"
+    r"密码应用合规|国密认证|第三方检测报告通过|兼容性通过|试运行完成|已完成试运行|"
+    r"上线成功|投运|通过验收|生产实测)"
+)
 
 BRACKET_PAIRS = [("（", "）"), ("(", ")"), ("【", "】"), ("《", "》"), ("〈", "〉")]
 
@@ -78,6 +88,19 @@ def heading_level(style, outline):
     if s.isdigit() and 1 <= int(s) <= 9:
         return int(s)
     return None
+
+
+def has_yellow_highlight(elem):
+    """DOCX 段落/单元格是否含黄色高亮或黄色底纹（交付前需处理）。"""
+    for h in elem.iter(W + "highlight"):
+        v = (h.get(W + "val") or "").lower()
+        if v in ("yellow", "darkyellow"):
+            return True
+    for s in elem.iter(W + "shd"):
+        f = (s.get(W + "fill") or "").upper()
+        if f in ("FFFF00", "FFEB9C", "FFE699", "FFD966"):
+            return True
+    return False
 
 
 def read_docx(path):
@@ -121,6 +144,7 @@ def read_docx(path):
                         "level": lvl,
                         "text": text,
                         "loc": "p%d" % p_idx,
+                        "highlight": has_yellow_highlight(child),
                     })
                 elif child.tag == W + "tbl":
                     t_idx += 1
@@ -135,6 +159,7 @@ def read_docx(path):
                                     "level": None,
                                     "text": text,
                                     "loc": "t%d[%d,%d]" % (t_idx, ri, ci),
+                                    "highlight": has_yellow_highlight(tc),
                                 })
         if "docProps/core.xml" in names:
             try:
@@ -209,7 +234,7 @@ def read_text(path):
     return units, False, 0, "", ""
 
 
-def audit_units(fname, units, kind):
+def audit_units(fname, units, kind, allow_yellow=False):
     findings = []
     notes = []
 
@@ -250,6 +275,13 @@ def audit_units(fname, units, kind):
 
     cur_section = None
     prev_level = None
+    ip_count = 0
+    external_unverified = 0
+    heading_text = " ".join(u["text"] for u in units if u["kind"] == "heading")
+    doc_label = os.path.basename(fname) + " " + heading_text
+    plan_like = bool(re.search(r"方案|计划|预案|承诺书|规划", doc_label)) and not re.search(r"报告|记录", doc_label)
+    report_like = bool(re.search(r"报告|记录", doc_label))
+    yellow_sev = "需确认" if allow_yellow else "必须修"
     for i, u in enumerate(units):
         text = u["text"]
         loc = u["loc"]
@@ -301,14 +333,40 @@ def audit_units(fname, units, kind):
                         "同一段内左右括号数量不一致", "补齐缺失括号或删除多余括号")
                     break
 
+        # 模板占位与黄色高亮（DG-01-08；草稿模式 --allow-yellow 降需确认）
+        ph = re.search(r"【[^】\n]{0,40}(?:待补|待确认|待办|待定|实际|建议)[^】\n]{0,40}】", text)
+        if ph and dedupe("DG-01-08-ph", loc):
+            add("DG-01-08", yellow_sev, loc, ph.group(0)[:60],
+                "模板占位符未处理（【待补…】等）",
+                "正文不留待补：把要问人的问题、待核实项写成批注（{{批注: ...}} → Word 原生批注），不混进正文；无可靠来源的据实写边界或删除，不编造",
+                "补可靠依据或删除，拿不准的放批注；草稿模式可用 --allow-yellow 降为需确认")
+        if u.get("highlight") and dedupe("DG-01-08-hl", loc):
+            add("DG-01-08", yellow_sev, loc, text.strip()[:60],
+                "黄色高亮残留（待补标记）",
+                "正文不得用黄色高亮表示拿不准；交给人看的疑问/建议写成 Word 批注或 {{批注: ...}}，正文只留确定内容",
+                "去除正文高亮；把待确认项移到批注；无证据的删除或如实写边界；草稿模式可用 --allow-yellow 降为需确认")
+
         if kind == "docx":
-            # 裸 Markdown / 批注标记泄漏
-            if "`" in text or "{{批注:" in text or "{{批注：" in text:
+            # 裸 Markdown / 批注标记泄漏：保留 ${...}、@Wps、路径、参数默认值等合法表达式
+            if "{{批注:" in text or "{{批注：" in text:
                 if dedupe("DG-01-03", loc):
                     add("DG-01-03", "必须修", loc, text.strip()[:60],
-                        "DOCX 正文残留裸 Markdown 反引号或 {{批注: ...}} 标记",
-                        "交付 DOCX 正文不应出现 Markdown 语法或未转换的批注标记",
-                        "去掉反引号保留内容；批注请走 Word 批注转换")
+                        "DOCX 正文残留 {{批注: ...}} 标记",
+                        "批注应已转为 Word 原生批注或删除", "走 kf-markdown-to-docx 的批注转换")
+            bad_backtick = False
+            for spans in re.findall(r"`([^`\n]+)`", text):
+                han = bool(re.search(r"[\u4e00-\u9fa5]", spans))
+                config_like = bool(re.search(r"[=$\{\}\\@/%]|^[A-Za-z]:[\\/]|^\S+\.(?:json|ya?ml|xml|jar|sh|ps1|md|txt|conf)$", spans))
+                if han and not config_like:
+                    bad_backtick = True
+            residual = re.sub(r"`[^`\n]+`", "", text)
+            if "`" in residual:
+                bad_backtick = True
+            if bad_backtick and dedupe("DG-01-03", loc):
+                add("DG-01-03", "必须修", loc, text.strip()[:60],
+                    "DOCX 正文残留 Markdown 反引号（成对/不成对）",
+                    "凡包住中文正文的反引号按 Markdown 残留处理；${...}、@Wps、路径、参数默认值等合法表达式保留",
+                    "去掉反引号保留内容；合法配置表达式不要为过检查改坏")
 
         # 字面转义
         m = re.search(r"\\r\\n", text)
@@ -367,18 +425,30 @@ def audit_units(fname, units, kind):
             if heading_nums:
                 for m in re.finditer(r"第\s*(\d+(?:\.\d+)*)\s*[章节]", text):
                     target = m.group(1)
+                    ctx = text[max(0, m.start() - 18):m.end() + 4]
+                    if re.search(r"可研|可行|标准|规范|合同|招标|批复|白皮书|指南|指引|制度|手册|《|》", ctx):
+                        continue  # 外部依据的节号不是本文内部交叉引用
                     if target != cur_section and target not in heading_nums and dedupe("DG-02-04", loc):
                         add("DG-02-04", "需确认", loc, excerpt(text, m.start(), m.end()),
                             "引用目标未找到：第 %s 节" % target, "文档标题中未见编号 %s" % target,
                             "核对章节编号；确属其他文档则注明「见另册」")
                 for m in re.finditer(r"§\s*(\d+(?:\.\d+)*)", text):
                     target = m.group(1)
-                    if target not in heading_nums and dedupe("DG-02-04", loc):
+                    if target in heading_nums:
+                        continue
+                    ctx = text[max(0, m.start() - 22):m.end() + 4]
+                    if re.search(r"可研|可行|标准|规范|合同|招标|批复|白皮书|指南|指引|制度|手册|《|》", ctx):
+                        external_unverified += 1
+                        continue  # 外部文件节号：未提供原文，只记「未核原文」，不判内部断链
+                    if dedupe("DG-02-04", loc):
                         add("DG-02-04", "需确认", loc, excerpt(text, m.start(), m.end()),
                             "引用目标未找到：§%s" % target, "文档标题中未见编号 %s" % target,
                             "核对章节编号或补交被引用文件")
                 for m in re.finditer(r"(?:详见|参见|见)\s*(\d+(?:\.\d+)+)(?!\s*[章节])", text):
                     target = m.group(1)
+                    ctx = text[max(0, m.start() - 18):m.end() + 4]
+                    if re.search(r"可研|可行|标准|规范|合同|招标|批复|白皮书|指南|指引|制度|手册|《|》", ctx):
+                        continue
                     if target not in heading_nums and dedupe("DG-02-04", loc):
                         add("DG-02-04", "需确认", loc, excerpt(text, m.start(), m.end()),
                             "引用目标未找到：%s" % target, "文档标题中未见编号 %s" % target,
@@ -416,15 +486,22 @@ def audit_units(fname, units, kind):
         for m in re.finditer(r"(?<![A-Za-z])[A-Za-z]:\\[^\s\"'<>|]+", text):
             if dedupe("DG-06-01", loc):
                 add("DG-06-01", "必须修", loc, excerpt(text, m.start(), m.end()),
-                    "本机绝对路径", "文档泄露本机目录结构，换机器不可用", "改为模块名/相对路径/占位符")
-        for m in re.finditer(r"/(?:Users|home)/[A-Za-z0-9_.-]+/[^\s\"'<>|]*", text):
+                    "本机绝对路径（Windows 盘符）", "文档泄露开发机目录结构，换机器不可用", "改为模块名/相对路径/占位符")
+        for m in re.finditer(r"/Users/[A-Za-z0-9_.-]+/[^\s\"'<>|]*", text):
             if dedupe("DG-06-01", loc):
                 add("DG-06-01", "必须修", loc, excerpt(text, m.start(), m.end()),
-                    "本机绝对路径（Unix）", "文档泄露本机目录结构", "改为模块名/相对路径/占位符")
+                    "本机绝对路径（macOS /Users）", "文档泄露个人目录", "改为模块名/相对路径/占位符")
+        for m in re.finditer(r"/home/[A-Za-z0-9_.-]+/[^\s\"'<>|]*", text):
+            # /home 可能是容器/服务运行路径（如 /home/admin/app/app.jar），属合法部署写法；
+            # 只有脱离容器/部署上下文时才提示核对。
+            if re.search(r"容器|镜像|compose|docker|kubernetes|k8s|Dockerfile|部署路径|运行目录|helm", text, re.I):
+                continue
+            if dedupe("DG-06-01", loc):
+                add("DG-06-01", "需确认", loc, excerpt(text, m.start(), m.end()),
+                    "Unix /home 路径", "可能是服务运行目录，也可能是个人本机目录",
+                    "容器/部署上下文保留；确属本机目录则改模块名/相对路径")
         for m in re.finditer(r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b", text):
-            if dedupe("DG-06-02", loc):
-                add("DG-06-02", "需确认", loc, excerpt(text, m.start(), m.end()),
-                    "内网 IP 地址", "文档含内网地址，交付前确认是否属可公开内容", "替换为占位符或删去；确属配置说明则保留并做交付边界确认")
+            ip_count += 1  # 按文档聚合，不逐 IP 刷屏、不回显值
 
         cred = (
             re.search(r"(?i)\b(?:password|passwd|pwd|secret|token|api[_-]?key)\s*[=:]\s*([^\s'\"，。；;]+)", text)
@@ -439,8 +516,47 @@ def audit_units(fname, units, kind):
             add("DG-06-03", "阻断", loc, ex,
                 "疑似凭据/口令回显", "匹配到凭据或令牌模式（报告不复述值）", "立即移除明文凭据；轮换已泄露凭证；改由密钥管理提供")
 
+    # ---- DG-07 文体与时态一致（候选：需人工确认；报告结果列混入设计值=必须修）----
+    for u in units:
+        if u["kind"] not in ("paragraph", "table_cell"):
+            continue
+        text = u["text"]
+        loc = u["loc"]
+        if plan_like:
+            m = re.search(r"实测(?:结果|值)?|已完成|已通过|运行正常|已按要求执行|工程实测显示|已就绪|已准备完成", text)
+            if m and dedupe("DG-07-plan", loc):
+                add("DG-07", "需确认", loc, excerpt(text, m.start(), m.end()),
+                    "事前文档（方案/计划/预案/承诺）出现完成/实测措辞：%s" % m.group(0),
+                    "方案写要求、报告写结果；缺原始证据不得把计划写成既有事实",
+                    "改为要求、门槛、计划或证据项；有对应原始证据时注明出处、日期与范围")
+        if report_like:
+            m = re.search(r"(?:实测(?:结果|值)?|验收结果|测试结果)[^。\n]{0,40}(?:设计目标|目标值|设计值|估算|待补|预计|规划值)", text) \
+                or re.search(r"(?:设计目标|目标值|设计值|估算|待补|预计|规划值)[^。\n]{0,40}(?:实测(?:结果|值)?|验收结果|测试结果)", text)
+            if m and dedupe("DG-07-result", loc):
+                add("DG-07", "必须修", loc, excerpt(text, m.start(), m.end()),
+                    "报告/结果列出现设计目标、估算或待补，不能当实测结果",
+                    "报告只写已发生的结果，需有环境、日期、范围与原始记录",
+                    "改为真实实测值；未测的如实说未测，或移出结果列")
+
+        # ---- DG-08 高风险状态/资质/环境声明缺证据要素（需确认）----
+        m8 = RISK_CLAIM.search(text)
+        if m8:
+            evidence = re.search(r"报告编号|证书编号|编号[：:]|签发|日期[：:]|20\d{2}[-/年]|版本|环境|签章|盖章|原始记录|附件", text)
+            if not evidence and dedupe("DG-08", loc):
+                add("DG-08", "需确认", loc, excerpt(text, m8.start(), m8.end()),
+                    "高风险状态/资质/环境声明缺证据要素：%s" % m8.group(0),
+                    "状态/资格声明至少需 E1/E2 证据（报告编号、签发机构、日期、原始记录等）；设计目标不得写成已完成",
+                    "无证据不写；删去或如实写边界（如现有归档未包含第三方检测报告，不列通过结论），需责任人确认")
+
+    if ip_count:
+        add("DG-06-02", "需确认", "全文", "内网 IP %d 处（值不回显）" % ip_count,
+            "文档含内网地址", "配置基线/IP规划/部署手册可能属正当内容；交付前确认公开范围",
+            "按文档类型确认是否可公开；需脱敏时整篇统一处理，不逐 IP 报错")
+    if external_unverified:
+        notes.append("%s：§ 引用指向外部依据（可研/标准等）%d 处，未核原文，不判内部断链；有原文时请对照。" % (fname, external_unverified))
     if has_toc_placeholder(units):
         notes.append("%s：检测到目录标记/域；目录缓存页码须用 Word 或 LibreOffice 无界面渲染实测，本脚本不判页码。" % fname)
+    notes.append("%s：脚本只读正文（DOCX 的 word/document.xml）；Word 原生批注（comments.xml）不参与正文检查——拿不准的反馈请放批注，不要放正文。" % fname)
     return findings, notes
 
 
@@ -508,6 +624,7 @@ def render_md(report):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="交付物字面与结构确定性检查（DG-01/02/04/06）")
     ap.add_argument("paths", nargs="+", help="文件或目录（.md/.txt/.docx）")
+    ap.add_argument("--allow-yellow", action="store_true", help="仅草稿模式：黄色高亮/【待补】从必须修改为需确认；最终交付不要加")
     ap.add_argument("--report", help="Markdown 报告输出路径")
     ap.add_argument("--json", dest="json_out", help="JSON 输出路径")
     args = ap.parse_args(argv)
@@ -537,7 +654,7 @@ def main(argv=None):
             print("ERROR 无法读取 %s：%s" % (path, e), file=sys.stderr)
             return 2
         inputs.append(path)
-        fs, ns = audit_units(path, units, kind)
+        fs, ns = audit_units(path, units, kind, allow_yellow=args.allow_yellow)
         findings.extend(fs)
         notes.extend(ns)
         if kind == "docx":
