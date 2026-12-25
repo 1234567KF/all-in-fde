@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "totalSkills": 6,
-  "totalFiles": 121,
-  "totalBytes": 1098121,
+  "totalSkills": 7,
+  "totalFiles": 129,
+  "totalBytes": 1151948,
   "skills": [
     {
       "name": "ai-flavor-guard",
@@ -12,21 +12,33 @@
       "description": "按文体、语境与口吻控制 AI 味。生成或改写中文长文本（方案、白皮书、报告、标书、专利、申报书、知识库文章、公众号长文）与对话回复时加载：先判体裁选预算档，初稿就按预算写，交付前跑 scripts/scan_flavor.py 扫描词汇剂量、口吻语气、套路句式与冗余自述。非专业语境避免黑话与生造词，也避免句尾语气词、感叹号、称呼读者、设问自答、对举句式、豆包体助手腔；技术、法律、医疗、公文、标书、专利、标准等专业语境保留必要术语但禁止空洞修饰。",
       "entry": "SKILL.md",
       "upstream": null,
-      "files": 11,
-      "bytes": 139940,
-      "sha256": "34f26c80f39f5e21fe30ea26c7b85b0aa72a375b526290704fe97183c258072f"
+      "files": 12,
+      "bytes": 178836,
+      "sha256": "6a4e0d84ae1e7944170bd1255291d64b972dd2ffd2dbe9692e69173742d5337c"
     },
     {
       "name": "all-in-fde",
-      "version": "0.12.8",
+      "version": "0.12.9",
       "license": "MIT",
       "redistributable": true,
       "description": "把一段需求推进到可验收的小型 IT 系统：理解卡 → 提案卡 → 采集表(核验戳,含S16反向操作) → PRD(分卷) → 原型 → 全局契约封版(含能力矩阵/关系矩阵) → 切片分工 → 模块spec壳封版 → 领票详设实现体+实现自测(spec-sync回写,状态机派生+可进入性) → E2.6能力矩阵双向差集 → 验收(串跑全绿+职责链首末动作) → 交付。验收参照系是用户指南而非实现者的票；契约壳先封、分工先行、实现体贴着实现写、spec 与代码收口对齐。",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 40,
-      "bytes": 383568,
-      "sha256": "8857186e7adbe072c2a4874b1d00c377eeb45a19a74ff9779270598bc43352f6"
+      "bytes": 384287,
+      "sha256": "760603bdbf4bef501abdb6241cfa7966d82529f54e52d0818e393aa697707d7b"
+    },
+    {
+      "name": "kf-kb-envoy",
+      "version": "1.0.0",
+      "license": "MIT",
+      "redistributable": true,
+      "description": "Karpathy LLM Wiki 知识库：把 raw/ 原件摄入为 wiki/ 结构化知识，提供 9 项 lint、审查标准、术语规则与门禁条件，并与 all-in-md 双向联动。用于资料入库、知识问答、知识库健康检查和文档审查前的规则查询。",
+      "entry": "SKILL.md",
+      "upstream": null,
+      "files": 7,
+      "bytes": 14212,
+      "sha256": "9a6070d27cfd26688ea26769054b97d8a83a920db4b41575f61b2eedb77ca86a"
     },
     {
       "name": "kf-markdown-to-docx",

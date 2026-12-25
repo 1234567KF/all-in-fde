@@ -2,13 +2,14 @@
 
 一个技能一个目录，位于 `.dsh/skills/`。版本号以各目录的 `META.json` 为准，根目录的 `skills.json` 是脚本生成的机器可读副本。
 
-## 随仓库分发（6 个）
+## 随仓库分发（7 个）
 
 | 技能 | 版本 | 许可证 | 上游 | 说明 |
 | --- | --- | --- | --- | --- |
-| [all-in-fde](.dsh/skills/all-in-fde/) | 0.12.8 | MIT | 自研 | 把一段需求推进到可验收的小型 IT 系统 |
+| [all-in-fde](.dsh/skills/all-in-fde/) | 0.12.9 | MIT | 自研 | 把一段需求推进到可验收的小型 IT 系统 |
 | [ai-flavor-guard](.dsh/skills/ai-flavor-guard/) | 0.2.1 | MIT | 本地自研 | 控制中文文本的 AI 味：词汇剂量 + 口吻句式；文档默认格式与批注约定 |
 | [kf-research-router](.dsh/skills/kf-research-router/) | 1.0.0 | MIT | 本地自研 | 调研路由：按场景与深度检索、三角验证、证据账本 |
+| [kf-kb-envoy](.dsh/skills/kf-kb-envoy/) | 1.0.0 | MIT | 本地自研 | 知识库：raw→wiki 沉淀、查询、9 项 lint（只含框架，不含本机知识库数据） |
 | [kf-markdown-to-docx](.dsh/skills/kf-markdown-to-docx/) | 1.0.1 | MIT | 本地自研 | Markdown 转 DOCX/PDF（Pandoc 模板、公式、Mermaid、Word 批注） |
 | [token-budget](.dsh/skills/token-budget/) | 0.4.3 | MIT | 自研 | Token 预算：plan / brief / squeeze / verify / stat |
 | [ponytail](.dsh/skills/ponytail/) | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | 写代码时的最小完整改动，先复用再新写 |

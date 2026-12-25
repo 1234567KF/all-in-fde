@@ -198,7 +198,7 @@ function numBox(s, { x, y, d = 0.36, text, color = C.primary, fs = 13 }) {
     { x: 7.0, y: -1.9, w: 4.2, color: C.tertiary, transparency: 95 },
     { x: -1.2, y: 2.9, w: 3.0, color: C.primary, transparency: 96 },
   ]);
-  head(s, { kicker: "CONTENTS", title: "今天讲六件事" });
+  head(s, { kicker: "CONTENTS", title: "今天讲七件事" });
 
   const items = [
     ["01", "为什么是 FDE", "一人交付软件的门槛在下降"],
@@ -207,22 +207,23 @@ function numBox(s, { x, y, d = 0.36, text, color = C.primary, fs = 13 }) {
     ["04", "十二步开发流程", "一步一件事，每步都有出口"],
     ["05", "关卡与人的边界", "谁在什么时候签字"],
     ["06", "工程保障", "测试体系、规格文档、前端风格"],
+    ["07", "调研、知识库与文档", "搜索调研、知识沉淀、严谨文档输出"],
   ];
-  const startY = 1.46, h = 0.50, gap = 0.075;
+  const startY = 1.40, h = 0.44, gap = 0.062;
   items.forEach((it, i) => {
     const y = startY + i * (h + gap);
     glass(s, { x: ML, y, w: CW, h, high: i === 0 });
     s.addText(it[0], {
-      x: ML + 0.22, y: y + 0.13, w: 0.55, h: 0.32,
-      fontFace: F.m, fontSize: 17, bold: true, color: C.primary, valign: "middle",
+      x: ML + 0.22, y: y + 0.07, w: 0.55, h: 0.30,
+      fontFace: F.m, fontSize: 15, bold: true, color: C.primary, valign: "middle",
     });
     s.addText(it[1], {
-      x: ML + 0.90, y: y + 0.13, w: 3.6, h: 0.32,
-      fontFace: F.h, fontSize: 16, bold: true, color: C.text, valign: "middle",
+      x: ML + 0.90, y: y + 0.07, w: 3.9, h: 0.30,
+      fontFace: F.h, fontSize: 14, bold: true, color: C.text, valign: "middle",
     });
     s.addText(it[2], {
-      x: ML + 4.55, y: y + 0.15, w: 3.7, h: 0.28,
-      fontFace: F.b, fontSize: 11, color: C.textMuted, align: "right", valign: "middle",
+      x: ML + 4.55, y: y + 0.09, w: 3.9, h: 0.26,
+      fontFace: F.b, fontSize: 10, color: C.textMuted, align: "right", valign: "middle",
     });
   });
   footer(s, 2, "人人都是 FDE");
@@ -1372,7 +1373,78 @@ divider(6, "工程保障", "测试有据可查、规格测试同源、风格可�
   footer(s, 0, "06 · 工程保障");
 }
 
-/* ================= 31. 一句话记住 ================= */
+/* ================= 31. Divider 07 · 调研、知识库与文档 ================= */
+divider(7, "调研、知识库与文档", "查得准、沉淀得住、交得出规范的文档", ["搜索与调研", "知识库沉淀", "严谨文档输出"], 0);
+
+/* ================= 32. 搜索与充分调研 ================= */
+{
+  const s = pres.addSlide();
+  bg(s, [{ x: 7.4, y: -1.7, w: 4.0, color: C.tertiary, transparency: 95 }]);
+  head(s, { kicker: "07 · 搜索与调研", title: "先查清楚，再下判断", sub: "一个入口按场景与深度路由；结论带证据账本，冲突摆出来。" });
+  const cards = [
+    ["按场景与深度路由", "通用议题 / 学术论文 / 专利 / 法律合规 / 金融 / 社媒舆情 / 事实核查 / 混合；quick / standard / deep / exhaustive 按深度定预算。"],
+    ["证据账本与引用", "每条结论带来源编号；核心论断独立来源数：standard ≥2、deep ≥3；转载不算独立来源；交付前抽引用回溯原文。"],
+    ["冲突与未决", "先分类再裁决：定义 / 时间 / 方法 / 样本 / 事实矛盾 / 利益相关。裁不了的并列主张与所需补证，单列未决问题。"],
+  ];
+  const w = (CW - 0.4) / 3;
+  cards.forEach((c, i) => {
+    const x = ML + i * (w + 0.2);
+    glass(s, { x, y: 1.55, w, h: 2.72, high: i === 0 });
+    pill(s, { x: x + 0.2, y: 1.75, w: 0.62, text: "0" + (i + 1), fs: 9 });
+    s.addText(c[0], { x: x + 0.2, y: 2.14, w: w - 0.4, h: 0.34, fontFace: F.h, fontSize: 15, bold: true, color: C.text, valign: "top" });
+    s.addText(c[1], { x: x + 0.2, y: 2.54, w: w - 0.4, h: 1.75, fontFace: F.b, fontSize: 10.5, color: C.textDim, lineSpacing: 15, valign: "top" });
+  });
+  s.addText("默认引擎 AnySearch；已装 paper-search、浏览器抓取等后端自动升级路径。1–2 次搜索能答的事实查询不走流水线。", { x: ML, y: 4.42, w: CW, h: 0.4, fontFace: F.b, fontSize: 10, color: C.textMuted, valign: "top" });
+  footer(s, 0, "07 · 调研、知识库与文档");
+}
+
+/* ================= 33. 知识库沉淀 ================= */
+{
+  const s = pres.addSlide();
+  bg(s, [{ x: -1.3, y: -1.6, w: 4.4, color: C.primary, transparency: 96 }]);
+  head(s, { kicker: "07 · 知识库沉淀", title: "raw 进、wiki 出，知识留在项目里", sub: "技能目录只有框架，知识库数据放在每个项目自己的 kb/。" });
+  const cards = [
+    ["摄入与沉淀", "raw/ 原件只增不改 → 级联更新 wiki/ 概念、实体、流程、规则、来源摘要 → 更新 index 与 log。"],
+    ["冲突处理", "同一概念来源不一致：记录到 conflicts.md，按来源时间较新优先并保留「待人工审核」；时间不可信时并列。"],
+    ["9 项 lint", "死链、孤立页、待审核冲突、过期断言、缺失来源、缺失概念、置信度衰退、index 同步、格式合规。"],
+  ];
+  const w = (CW - 0.4) / 3;
+  cards.forEach((c, i) => {
+    const x = ML + i * (w + 0.2);
+    glass(s, { x, y: 1.55, w, h: 2.72, high: i === 0 });
+    pill(s, { x: x + 0.2, y: 1.75, w: 0.62, text: "0" + (i + 1), fs: 9 });
+    s.addText(c[0], { x: x + 0.2, y: 2.14, w: w - 0.4, h: 0.34, fontFace: F.h, fontSize: 15, bold: true, color: C.text, valign: "top" });
+    s.addText(c[1], { x: x + 0.2, y: 2.54, w: w - 0.4, h: 1.75, fontFace: F.b, fontSize: 10.5, color: C.textDim, lineSpacing: 15, valign: "top" });
+  });
+  s.addText("知识库数据留在项目自己的 kb/ 目录，不进技能仓库；技能只分发清爽框架（SKILL.md / AGENTS.md / README.md）。", { x: ML, y: 4.42, w: CW, h: 0.4, fontFace: F.b, fontSize: 10, color: C.textMuted, valign: "top" });
+  footer(s, 0, "07 · 调研、知识库与文档");
+}
+
+/* ================= 34. 基于知识库的严谨文档输出 ================= */
+{
+  const s = pres.addSlide();
+  bg(s, [{ x: 7.0, y: -1.6, w: 4.2, color: C.secondary, transparency: 95 }]);
+  head(s, { kicker: "07 · 严谨文档输出", title: "查得到来源，交得出规范", sub: "知识库给了标准、术语和规则；文档按格式导出，反馈走批注。" });
+  const cards = [
+    ["引用知识库", "审核或写作时先查 wiki/ + raw/：审查标准、术语规则、门禁条件带来源出处，不凭印象。"],
+    ["多种输出形态", "Word（docx）/ PDF 规范文档；网页、原型页面；需要时导出表格（xlsx）。"],
+    ["格式规则", "没特殊说明用标准文档模板（不自动编号）；给定模板、版式、规范或样例时严格遵循。"],
+    ["批注与平实直叙", "给人类的反馈写成 Word 批注（{{批注: ...}}），像同事写的旁注；定稿前跑 ai-flavor-guard 去味，零 ERROR 才交付。"],
+  ];
+  const w = (CW - 0.2) / 2, h = 1.32;
+  cards.forEach((c, i) => {
+    const x = ML + (i % 2) * (w + 0.2);
+    const y = 1.55 + Math.floor(i / 2) * (h + 0.16);
+    glass(s, { x, y, w, h });
+    numBox(s, { x: x + 0.18, y: y + 0.18, d: 0.32, text: String(i + 1), fs: 11 });
+    s.addText(c[0], { x: x + 0.62, y: y + 0.16, w: w - 0.8, h: 0.3, fontFace: F.h, fontSize: 14, bold: true, color: C.text, valign: "middle" });
+    s.addText(c[1], { x: x + 0.62, y: y + 0.5, w: w - 0.82, h: 0.74, fontFace: F.b, fontSize: 10, color: C.textDim, lineSpacing: 14, valign: "top" });
+  });
+  s.addText("all-in-fde 在合适时机自动调用这些技能；也可以单独显式调用：/kf-research-router、/kf-kb-envoy、/kf-markdown-to-docx、/ai-flavor-guard。", { x: ML, y: 4.42, w: CW, h: 0.4, fontFace: F.b, fontSize: 10, color: C.textMuted, valign: "top" });
+  footer(s, 0, "07 · 调研、知识库与文档");
+}
+
+/* ================= 35. 一句话记住 ================= */
 {
   const s = pres.addSlide();
   bg(s, [
