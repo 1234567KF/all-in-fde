@@ -126,6 +126,16 @@ page.on('pageerror', (e) => errors.push(e.message));
 
 gap sweep 不是可选项——复盘③ 的 7 条漏项全靠客户发现，就是因为没有主动逐页扫。差异表落 `.fde/reports/gap-sweep-<轮次>.md`，漏项进票（按 R26 回填 PRD）。
 
+## 独立验收 harness（P0 试点，作为 E6 证据附件，不新增门 ID）
+
+按 [harness.md](harness.md) 在工程根建 `harness/` 薄层，复用已有 `e2e/` 与脚本，不复制业务代码：
+
+- 从能力矩阵挑核心流写成 lane（登录/权限、支付/金额、审批状态、主数据、导出等；小项目 1–3 条起步，普通 3–5 条）。每条 lane 有唯一 `id`、`capability_ref`、`test`、`expected`、`owner`。
+- 人确认行为无误后运行 `node <技能>/scripts/harness-check.mjs --harness harness --seal <id> --by "<批准人>"` 冻结基线；再跑 `harness-check`（不带 `--seal`）确认退出 0。
+- 实际测试按 `manifest.run`/`e2e` 命令跑，并保存报告（可落 `e2e-report/` 或 `harness/reports/`）；P0 的 `harness-check` 只做清单/哈希静态检查，不等于测试通过。
+- 把 `harness/manifest.json`、`harness-check` 输出与运行报告附到现有 E6 证据（如 `.fde/evidence/E6-harness-*.md/json`，不改 `verify-evidence.mjs` 的 ID 全集）。
+- 后续加功能或修复：旧 lane 的 `expected` 与测试文件不得由 AI 擅自改；新功能只追加 lane；有意改变旧行为须人批准后 `--seal ... --reason`，并同步更新相关规格/能力矩阵。
+
 ## 人测开始判据（复盘② §4，七条同时满足才请人上手）
 
 1. 主线有头场景 + 中间态场景全绿，截图可查；
@@ -148,6 +158,7 @@ gap sweep 不是可选项——复盘③ 的 7 条漏项全靠客户发现，就
 - **覆盖表格已生成**（`e2e:coverage`，落 `e2e-report/`）：含能力矩阵行/四态/角色/页面列，四态空缺可见，与串跑日志一起作 E6-11 artifact；
 - **场景全集三方闭合**（复盘⑤ R37）：注册表、场景脚本目录、`--all` 一致；未登记脚本为 FAIL，退役脚本有显式登记；
 - **覆盖范围写明**（复盘⑤ R38）：覆盖表同时有「矩阵内能力行」与「矩阵外流程清单」，能力覆盖数字不冒充流程范围；
+- **独立 harness 基线合法**（P0）：`harness/manifest.json` 存在，active lane 已由人批准 `--seal` 封装，`node <技能>/scripts/harness-check.mjs --harness harness` 退出 0；harness-check 报告与一次真实运行报告（按 `manifest.run`/e2e 命令）附在 E6 证据里；旧 lane 哈希不变，新功能只追加 lane，有意变更在 `changes[]` 留痕并有批准人/理由；
 - **整轮断言场景自持**（复盘⑤ R39）：无把整页文本当作场景证据的断言、无写死 id / 固定手机号 / 「列表为空」这类全局断言；确需全页断言时文案必须本场景独有；
 - **驱动自测**（复盘⑤ R41）：驱动缓冲/就绪/导航有单测；断言失败先排除驱动再归因产品；
 - **入口选项同源 + 非法入口用例**（复盘⑤ R42）：非法入口选项前端不提供、直调接口 400，存量非法数据已登记修复；

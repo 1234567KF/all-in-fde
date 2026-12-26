@@ -11,6 +11,7 @@
 1. **计费看板（必做）**：`node <token-budget>/scripts/stat.mjs`，present 生成的 dashboard.html。**没出看板不许交付**——人需要知道这次花了多少。
 2. **A/B 成本对比（条件触发）**：如果本项目 `.fde/tickets/` 下 ≥3 张票带了 `#task=` 标签，且 `tools/dsh-cost/bench/judgments.json` 的 `judgments` 非空，跑一次 `node <token-budget>/scripts/verify.mjs --task "<票号>"` 看成本趋势。不满足条件时跳过，不报错。
 3. **交付三件套**：README（装与起）、部署说明、回滚说明。打包压缩的临时件放 `.fde-tmp/`，交付物本身放交付目录。只照 README 能起来才算，不靠「我记得」。
+   - **harness 交接**（P0，见 [harness.md](harness.md)）：`harness/` 随交付保留，不删；`harness/README.md` 写明人怎么跑（命令、依赖、端口/数据库）、红灯怎么判断（回滚还是修复）、怎么新增 lane；手册里给出 `node <技能>/scripts/harness-check.mjs --harness harness` 与真实测试命令。不要只交一堆测试代码不写怎么跑。
    - **README 必须是项目自己的**：脚手架生成的 README 通常叫模板名（如 `my-project-spike`），不能当交付说明；要改成项目名 + 装/起/端口/账号/回滚五段。
    - **交付文档导出**：README、部署说明、回滚说明、交付报告要交 Word/PDF 时用 `kf-markdown-to-docx`（默认标准模板；用户给定模板或版式就严格遵循）。定稿前跑 `ai-flavor-guard` 的 `scan_flavor.py` 零 ERROR；给人留的反馈写成 `{{批注: 内容}}`（Word 原生批注，不混进正文）。未装就跳过并注明。
 4. **干净目录复跑**（E7）：用脚本复制到**项目外**的新目录，**不带依赖、不带数据库、不带 .git**：
@@ -24,6 +25,7 @@ node scripts/e7-fresh-copy.mjs --src . --run
    > 副本刻意不放 `.fde-tmp/`：`fs.cpSync` 不允许把目录复制进自身子树，脚本会拒绝项目内的 `--out`。副本路径写进 E7 证据，归档前可删。
 
    然后按 README 在副本里起服务 → 冒烟 → 验证回滚。任何一步失败即 E7 红，退路是补 README。
+   副本里同时跑一次 `harness-check`（要求退出 0、基线哈希一致）并按 `harness/README.md` 跑核心看门狗；结果附 E7 证据。`harness/` 必须随副本保留（不在 `.fde-tmp/` 里）。
    E7-1 的 `observed` 要写副本路径与「不含 node_modules/data/.git」，E7-2 写 install/check 退出码。
 5. **内网坐标扫描**：交付物里无内网地址、账号、令牌路径。用现成扫描器或自写小脚本；没有脚本就人工按 `192.168.`、`10.`、`localhost:`、`token` 逐项搜。三态退出码，SKIP 不等于通过。扫描要排除注释与测试夹具（否则会被示例 IP 误报），但**命中真实配置即红**。
 6. **临时产物不入库**：核对 `git ls-files .fde-tmp` 为空；不为空就 `git rm -r --cached .fde-tmp`，排除规则只写在 `.git/info/exclude`（由 `ensure-tmp.mjs` 写）。
@@ -75,6 +77,7 @@ node scripts/e7-fresh-copy.mjs --src . --run
 - schema 变更后演示库已重置且已告知客户（demo-reset 登记可查）；
 - 验收服务已 detached 启动，start/health/stop 可独立执行（复盘⑤ R43）；
 - 覆盖表/串跑报告自校验通过，轮次与范围口径只配一处（复盘⑤ R44）；
+- **独立 harness 已交接并能被人独立运行**（P0）：`harness/` 随交付保留；E7 干净副本里 `harness-check` 退出 0、基线哈希一致；`harness/README.md` 写清真实运行命令、最近一次报告位置与红灯处置（回滚/修复）；旧 lane 未被改动；
 - 计费看板已 present（步骤 1）；
 - 干净目录 README 复跑成功（副本路径可追）；
 - 回滚可复现；

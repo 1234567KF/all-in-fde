@@ -2,7 +2,7 @@
 name: all-in-fde
 description: 把一段需求推进到可验收的小型 IT 系统时使用。触发：用户说「我要做个 XX 系统 / 功能 / 页面」「帮我把这个需求变成能用的东西」「我不会写代码但想要个能管 XX 的工具」「继续上次那个项目」。流程：填需求采集表让人审定 → 出 PRD → 全局契约封版 → 切片分工 → 模块 spec 壳封版 → 领票详设实现体 + 实现自测（spec-sync 回写）→ 冷启动验收 → 交付。按时机自动调用配套技能：kf-research-router（外部事实、标准、法规、选型调研，带证据账本）、kf-kb-envoy（知识库沉淀、查询与 9 项 lint）、kf-markdown-to-docx（PRD、验收手册、交付文档导出 Word/PDF，支持 Word 批注）、ai-flavor-guard（正式文档定稿前去 AI 味）、kf-pdf-reader（遇到 PDF 自动本地解析文字/表格/公式/图片，含扫描件）；也可单独显式调用。不用于：纯咨询与文档写作（不交付系统）、给已有项目加单个字段（走脚手架领域技能）、多模块要流水线并行的大项目。
 metadata:
-  version: "0.13.1"
+  version: "0.14.0"
 ---
 
 # all-in-fde
@@ -80,6 +80,8 @@ PRD 已审定、无原型                       → 校准·出原型（referenc
 - **E6-9（验收卡）只能由 `scripts/card-evidence.mjs` 从人填好的卡片产出**，带 `signature`。脚本产出的 E6 里 E6-9 只能是 SKIP 或 FAIL——「AI 跑通了同一条链路」不等于「人确认了」。
 - 交付前跑 `node scripts/verify-evidence.mjs .fde/evidence --strict`，退出 0 才算过。
 - **对外汇报逐门报状态**（`E0 PASS / E5 PASS / E6 FAIL（待人点选）/ E7 PASS`），不写「四门全绿」这种总括词——总括词会把「待人确认」吞掉。
+
+**独立验收 harness（P0 试点，不新增门 ID）**：验收前按 `references/harness.md` 在工程根建 `harness/` 薄层（复用已有 `e2e/`，不复制业务代码），登记关键业务 lane（能力矩阵 CAP-ID → 测试文件 → expected）；人确认后 `node scripts/harness-check.mjs --harness harness --seal <lane-id> --by "<批准人>"` 冻结基线。E6/E7 现有证据附上 harness-check 结果与一次真实运行报告。旧 lane 的期望与测试不得由 AI 擅自改绿；新功能只追加新 lane，合法改变旧行为必须人批准后 `--seal ... --reason`。详见 `references/harness.md`。
 
 ## 票
 
@@ -174,6 +176,7 @@ node <技能目录>/scripts/ensure-tmp.mjs
 | --- | --- | --- |
 | 按「先读现场」判断出动作 | 只加载那一个动作的 reference | `references/{understand,intake,spec,slice,scaffold,implement,verify,delivery}.md` |
 | 写证据、跑门禁、判通过 | 加载门禁手册 | `references/checklist.md` |
+| **进验收、交付或交付后的维护迭代** | 加读独立验收 harness 规则（`harness/` 薄层、冻结基线、旁路测试；P0 试点作为 E6/E7 证据附件，不新增门 ID） | `references/harness.md`；校验脚本 `scripts/harness-check.mjs` |
 | 开工 / 收尾 / 用户说统计 | 加载预算与统计 | `token-budget`（`plan` / `stat`） |
 | 进逐单、要写代码 | 额外加载 `ponytail`，档位随推理档联动 | off→lite / low,high→full / max→ultra；没装就跳过并在自测报告写「未装」 |
 | **需要外部事实**：收活·理解、收活·提案，或需求涉及行业规范、标准、法规、技术选型对比 | 加载调研路由，产出带证据账本与冲突处理的报告当输入 | `kf-research-router` |

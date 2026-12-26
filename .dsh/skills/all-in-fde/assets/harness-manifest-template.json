@@ -1,0 +1,24 @@
+{
+  "schema": "fde.harness/v1",
+  "project": "项目名（改成你的项目）",
+  "run": "bun run test:e2e",
+  "lanes": [
+    {
+      "id": "auth-login-required",
+      "name": "不登录进不了工作台",
+      "capability_ref": "CAP-AUTH-01",
+      "spec_ref": "spec/auth.md#登录",
+      "test": "e2e/harness-login-required.spec.ts",
+      "case": "未登录访问工作台被拦截",
+      "expected": [
+        "未登录访问 /workspace 跳转 /login",
+        "不渲染工作台菜单"
+      ],
+      "owner": "项目负责人",
+      "run": "bun run test:e2e -- harness-login-required",
+      "status": "active",
+      "baseline": null
+    }
+  ],
+  "changes": []
+}

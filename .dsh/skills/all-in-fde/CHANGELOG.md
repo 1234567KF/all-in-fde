@@ -1,5 +1,15 @@
 # 变更记录
 
+## [0.14.0] - 2026-12-26
+
+**P0：新增独立验收 harness 与旁路测试规则（不改门编号，先试点）**
+
+- 新增 `references/harness.md`：工程根 `harness/` 薄层（复用已有 `e2e/`，不复制业务代码、不新建测试框架）；`manifest.json` 的 lane（capability_ref → test → expected → owner）+ 人批准 `--seal` 冻结基线；旧 lane 不可由 AI 改绿，合法变更 `--seal --by --reason` 记入 `changes[]`，新功能只追加 lane；旁路隔离、人怎么跑、E6/E7 证据附件关系。
+- 新增 `scripts/harness-check.mjs`：校验 manifest 必填字段/唯一 id/能力矩阵 CAP-ID/测试文件存在/active lane 基线与哈希匹配；`--seal` 封装/更新基线；`--report`/`--json` 输出红绿灯；退出码 0/1/2。P0 只做静态检查，不执行测试。
+- 新增 `assets/harness-manifest-template.json` 与 `tests/harness-check.test.mjs`（未封装失败、封装后过、改测试/期望变红、无理由重封被拒、带理由重封留痕等回归）。
+- `SKILL.md` 加载规则/什么算完接入 harness；`verify.md` 把 harness 结果作为 E6 证据附件并加验收判据；`delivery.md` 交接说明与 E7 副本复跑要求；`implement.md` 交付后维护票改前/改后跑基线、旧 lane 不变、新行为追加；`scripts/README.md` 登记脚本。
+- 决策按用户确认：harness 放独立薄目录；不新开门 ID（P0 证据附件）；严格冻结核心基线；先试点再进 starter（P1）。
+
 ## [0.13.1] - 2026-12-25
 
 ### Changed

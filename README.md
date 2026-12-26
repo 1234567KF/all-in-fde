@@ -73,7 +73,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 | 技能 | 版本 | 许可证 | 上游 |
 | --- | --- | --- | --- |
-| `all-in-fde` | 0.13.1 | MIT | 自研（入口技能） |
+| `all-in-fde` | 0.14.0 | MIT | 自研（入口技能；含 P0 独立验收 harness 基线） |
 | `ai-flavor-guard` | 0.4.0 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查 E0–E5 / DG-01…DG-10） |
 | `kf-research-router` | 1.0.2 | MIT | 本地自研（调研路由与证据账本） |
 | `kf-pdf-reader` | 1.0.1 | MIT | 本地自研（PDF 图文解析，本地 MinerU 4.x；解析不等于读懂，图片需视觉模型或人核对） |
@@ -90,7 +90,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 all-in-fde/                              # 仓库根 = .dsh 上级，giget 下载即用
 ├── .dsh/
 │   ├── skills/                          # 技能本体（运行时唯一一份）
-│   │   ├── all-in-fde/                  # 入口技能 v0.13.1
+│   │   ├── all-in-fde/                  # 入口技能 v0.14.0
 │   │   │   ├── SKILL.md                 # 路由：角色、先读现场、七动作
 │   │   │   ├── META.json                # 版本/许可/上游的唯一真源
 │   │   │   ├── references/              # 九个动作细则，用到才加载
@@ -165,6 +165,15 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 | 表格交付 | `kf-markdown-to-xlsx` | 交表格（功能清单、验收记录等） | 按需加载 |
 
 配套的文档约定：**批注作者**默认「审阅人」，用环境变量 `DOCX_COMMENT_AUTHOR` 指定真实审阅人；批注挂在原文段落旁，正文不出现标记。
+
+## 独立验收 harness（P0 试点）
+
+给已经交付、以后还会继续改的系统加一套“核心业务红绿灯”：不靠模型自己判断，人在普通终端也能跑。规则见 [references/harness.md](.dsh/skills/all-in-fde/references/harness.md)。
+
+- 在项目根建 `harness/`：`README.md`（人怎么跑）+ `manifest.json`（关键业务 lane：`capability_ref` → `test` → `expected` → `owner`）。测试复用已有 `e2e/` 或接口脚本，**不复制业务代码、不新建测试框架**；一条 lane 尽量独立测试文件。
+- 模板：[assets/harness-manifest-template.json](.dsh/skills/all-in-fde/assets/harness-manifest-template.json)。人确认后封装基线：`node .dsh/skills/all-in-fde/scripts/harness-check.mjs --harness harness --seal <lane-id> --by "<批准人>"`；之后检查：`node .dsh/skills/all-in-fde/scripts/harness-check.mjs --harness harness --report harness/reports/check.md`。
+- 冻结与追加：旧 lane 的 `expected` 和测试文件不允许由 AI 擅自改绿；新功能只追加新 lane。确需改变旧行为：人明确批准后 `--seal <id> --by "<批准人>" --reason "<为什么改>"`，同时更新相关规格/能力矩阵。P0 不新增门 ID，检查报告作为 E6/E7 证据附件；`harness-check` 只做静态清单/哈希校验，实际测试要按 `manifest.run` 或项目 e2e 命令跑。
+- 演练/测试脚本：`node .dsh/skills/all-in-fde/tests/harness-check.test.mjs`（在技能目录跑）。
 
 ## 文档定稿与去味（ai-flavor-guard）
 

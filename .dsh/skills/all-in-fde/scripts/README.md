@@ -6,6 +6,7 @@
 | `prd-impact.mjs` | 可用 | PRD 变更影响分析：grep spec/tickets 中的章节或编号，输出受影响文件清单 |
 | `check-review-stamp.mjs` | 可用 | 核验戳检查：校验采集表 xlsx 指定 sheet 的「客户核验」列是否全部已核验 |
 | `spec-coverage.mjs` | 可用 | spec 覆盖率核验：AC/BR/REQ/页面 双向差集报告，差集非空不许封版 |
+| `harness-check.mjs` | 可用（P0 试点） | 独立验收 harness 清单校验与基线封装：校验 `harness/manifest.json` 必填字段/id 唯一/CAP-ID/测试文件/冻结哈希；`--seal <id> --by "<批准人>" [--reason "<为什么改>"]` 由人封装或记录变更；`--report`/`--json` 输出红绿灯。只做静态检查，不执行测试。见 `references/harness.md` |
 | `verify-evidence.mjs` | 可用 | 校验证据 shape、ID 全集、门级一致性；`--strict` 把重复证据、E6-9 越权判 PASS、E5-2 日志超 20 分钟、E5-9 复核记录缺失、E2.5/E2.6/E3 无签名、E6-10 无浏览器 artifact、E6-11 无串跑日志、E5-11 无状态机/可进入性记录变错误 |
 | `capability-diff.mjs` | 可用 | E2.6 能力矩阵双向差集：清单六要素+来源、已实现行锚点存在、反向操作覆盖、关系矩阵落地、反向盘点有人签；产出 `E2.6-capability-<module>.json`，PASS 须 `--by` 确认人。差集空才进 E6 |
 | `card-evidence.mjs` | 可用 | 验收卡 → E6 证据：人点选后带签名落盘；未点选拒绝封卡，有问题写 FAIL |
