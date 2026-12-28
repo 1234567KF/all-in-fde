@@ -88,6 +88,7 @@ G 级管"口气和句式"，不查具体词：语气词、感叹、称呼、口�
 - **G1 硬规则**：上表六个正式档（含 `academic`）命中任意一项 G1 即判超标，不看密度；`official` 按密度判。
 - **设问**：`bid`/`application`/`patent`/`standard`/`compliance`/`official` 非引用问句 ≥2 处即判超标。
 - **句式重复**：同一条 G2 句式全文 ≥3 次即判超标，不论文体；`personal`/`social` 降为 WARN。
+- **豆包体标志口癖（AF-17）**：掰开揉碎、我太懂你了、极值排比（最直白、最不绕弯…）、核心结论先放前面、主打一个、助手式收尾；专业档（tech/report/kb/bid/application/patent/standard/compliance/academic/official 等）命中即 gate 级 ERROR，`personal`/`social`/`marketing`/`chat` 降 WARN。不按密度折算；顾全语境，引号内反例/原文不判（见 lexicon §11.8、doubao-style.md）。
 - 短文与折算规则同第 4 节。
 
 ### 3c. 写法预算（AF-14/15/16，不折算，命中即判）

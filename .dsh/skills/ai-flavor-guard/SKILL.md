@@ -1,8 +1,8 @@
 ---
 name: ai-flavor-guard
-description: 按文体、语境与口吻控制 AI 味。生成或改写中文长文本（方案、白皮书、报告、标书、专利、申报书、知识库文章、公众号长文）与对话回复时加载：先判体裁选预算档，初稿就按预算写，交付前跑 scripts/scan_flavor.py 扫描词汇剂量、口吻语气、套路句式与冗余自述。非专业语境避免"赋能、抓手、闭环、颗粒度、对齐、拉通、沉淀、复用、链路、打法、心智、飞轮、护城河、底层逻辑、方法论、口径、门控、台账、核销"等黑话与生造词，也避免句尾语气词、感叹号、称呼读者、设问自答、"不是…而是…""更重要的是"式对举、豆包体助手腔；技术、法律、医疗、公文、标书、专利、标准等专业语境保留必要术语但禁止空洞修饰。也用于用户反馈"太像 AI / 太官方 / 太空泛 / 太豆包 / 别用黑话 / 太模板 / 别啰嗦 / 少写免责声明 / 别解释为什么这么写"，或编写禁用词、prompt 约束、文案审查清单。正文里不得汇报自己遵守了什么规则、罗列自己没做什么、解释自己的写作理由。可被 all-in-md 在 Stage0/3/5 调用。
+description: 按文体、语境与口吻控制 AI 味。生成或改写中文长文本（方案、白皮书、报告、标书、专利、申报书、知识库文章、公众号长文）与对话回复时加载：先判体裁选预算档，初稿就按预算写，交付前跑 scripts/scan_flavor.py 扫描词汇剂量、口吻语气、套路句式与冗余自述。非专业语境避免"赋能、抓手、闭环、颗粒度、对齐、拉通、沉淀、复用、链路、打法、心智、飞轮、护城河、底层逻辑、方法论、口径、门控、台账、核销"等黑话与生造词，也避免句尾语气词、感叹号、称呼读者、设问自答、"不是…而是…""更重要的是"式对举、豆包体助手腔；技术、法律、医疗、公文、标书、专利、标准等专业语境保留必要术语但禁止空洞修饰。也用于用户反馈"太像 AI / 太官方 / 太空泛 / 太豆包 / 别用黑话 / 太模板 / 别啰嗦 / 少写免责声明 / 别解释为什么这么写"，或编写禁用词、prompt 约束、文案审查清单。正文里不得汇报自己遵守了什么规则、罗列自己没做什么、解释自己的写作理由。可被 all-in-md 在 Stage0/3/5 调用。2026-12 增补豆包体标志口癖（掰开揉碎、我太懂你了、极值排比等，AF-17）与多输出面扫描（docx/HTML/字幕/画面/音视频文案：scripts/scan_surface.py），用于专业文本输出到 Word、网页、画面、图像、视频、音频字幕时避免 AI 口癖与套路。
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # AI Flavor Guard
@@ -53,6 +53,8 @@ python <skill-dir>/scripts/scan_flavor.py <文本.md> --profile <档ID> \
 
 **正式交付文档包**（软件工程交付、验收、标准、申报）在此之外加跑 delivery 档：`audit_deliverable.py`（DG-01/02/04/06 字面与结构）+ `check_consistency.py`（DG-03 跨文档对账）；两层分栏，见下节「交付物完整性审查」。
 
+**非 Markdown 输出面**（`.docx`、`.html/.htm`、`.srt/.vtt/.ass`）用 `python scripts/scan_surface.py <文件或目录> --profile <档ID> --gate error` 提取可见文本后复用同一套规则（图像/画面先 OCR 成 `.txt`，音视频用字幕/转写稿）；规则字体/边界见「多输出面与豆包体口癖」与 [references/surfaces.md](references/surfaces.md)。
+
 解释器：扫描器只用标准库，任何可用的 Python 3 都行。Windows 上 PATH 里的 `python` 可能是应用商店占位程序（静默退出 49），
 改用 `python3.12`，或共用环境 `%USERPROFILE%\.qoder\skills\kf-markdown-to-docx\.venv\Scripts\python.exe`
 （设了 `ALL_IN_MD_OFFICE_VENV` 就用它指向的目录）。
@@ -82,6 +84,22 @@ python <skill-dir>/scripts/scan_flavor.py <文本.md> --profile <档ID> \
 - **反馈走批注**：写进文档、要给人的反馈、提问、待确认项，写成文档批注，不混进正文。Markdown 里用 `{{批注: 内容}}`，由 `kf-markdown-to-docx` 转成 Word 原生批注。
 - **批注像人写的**：一句话说清问题或建议，平实、具体、可执行。不写「作为 AI」「本段由 AI 生成」「希望这对您有帮助」这类句子，不写客套话和免责声明。批注作者用真实审阅人身份（环境变量 `DOCX_COMMENT_AUTHOR`），默认「审阅人」。
 - **平实直叙**：句子从事实、动作、数字、判断写起；不铺垫背景，不先否定再立正，不用「不是……而是……」抬高，不重复同一句意思，不用程度词代替数字。绕弯的说法一律删。
+
+## 多输出面与豆包体口癖（2026-12 调研）
+
+依据 [references/doubao-style.md](references/doubao-style.md)（2026-12-28 调研：16 来源 / 31 证据，deep 档核心论断 ≥3 独立来源）与 [references/surfaces.md](references/surfaces.md)。专业文本输出面包括 **docx / PDF、HTML / 网页 / 原型、画面 / 截图 / 图像、视频口播与字幕、音频 / 播客字幕**；“豆包体”是网络吐槽用名，不是模型正式分类，也不是判定作者身份的检测器。
+
+- **豆包体标志口癖（AF-17，硬规则）**：掰开揉碎、我太懂你了/太懂你这种感觉、极值排比（“最直白、最清晰、最不绕弯…”）、核心结论先放前面、主打一个、哪里没看懂随时说/我再直白简化一遍。专业档（tech/report/kb/official/bid/application/patent/standard/compliance/academic 等）命中即 gate 级 ERROR，`personal`/`social`/`marketing`/`chat` 降 WARN；不按密度折算。G1/G2 同时新增“并非…而是…、不仅仅是…而是…、看似…实则…、表面上…实际上…、与其…不如…、这意味着…、上一秒…下一秒…”与极值排比“最X、最Y…”模式（AF-11/AF-12）。
+- **“口径”分语境**：数据/统计/指标/计量/财务/核算/营收口径等是正规术语（统计标准、指标计算规则），保留不按 A2 计数；非数据语境用“统一口径/对外口径”代替“说法/结论/标准”才按 A2。
+- **不猎巫、不矫枉过正**：破折号、感叹号、省略号不单独当判据（中文实测中破折号占比差异不显著，已有人因两个破折号被误判）；`100% 通过率（58/58）`、`1.4%～4.1%`、`最大值/最小值/平均值`、`if (!...)`、代码/公式、专业术语均保留；引号内原文/反例不判。不得为过扫描改坏数字、单位、限定条件或责任主体；规则只检查写法，不作“AI 写的”法律/问责结论。
+- **边界**：不教规避平台/法规要求的 AI 生成标识，不删元数据，不改截图、签名、印章、报告编号或伪造证据；遇到拿不准的写 Word 批注（`{{批注: ...}}`），不进正文。
+- **多输出面扫描**：
+
+  ```bash
+  python scripts/scan_surface.py <文件或目录...> --profile <档ID> --gate error --report <报告.md> --json <结果.json>
+  ```
+
+  支持 `.docx`（正文/表格/页眉页脚/脚注尾注；**不读 `comments.xml` 批注**）、`.html/.htm`（可见文本 + title/meta description/og + alt/aria-label/placeholder/title + 按钮 value；跳过 script/style/template/noscript/code/pre）、`.srt/.vtt/.ass` 字幕、`.md/.txt`。退出码 0 无 ERROR / 1 有 ERROR / 2 参数或文件错误。**图像、画面/视频画面内文字先用 OCR 导出 .txt；音频/视频口播用字幕或转写稿（.srt/.vtt/.txt）再扫**；本脚本不做 OCR/ASR，不能把“没检查”写成通过。数值、日期、专名回看原件/回听，人工语义复核仍要做。
 
 ## 交付物完整性审查（delivery 档）
 
@@ -193,8 +211,9 @@ AI 味不只用词，也来自"AI 在输出里谈论自己"。禁止在交付文
 17. 禁止否定铺垫（AF-14）：不以"不是 B""并非 B""不等于 B"起手，再给出正面说法；B 是读者没提出的错误，打倒它只占字数。术语界定确有读者误解时，先说正面定义，再补一句边界。
 18. 禁止无据夸张与绝对化（AF-15）：绝不、百分之百、一步到位、一劳永逸、万能、极致、史上最、遥遥领先、颠覆性、革命性、质的飞跃。要证明程度就给数字、比例或时限。
 19. 禁止铺垫与注水（AF-16）："在当今…时代""随着…的不断发展""众所周知"式开场；破折号补白、"换言之…就是…"式同义重复；同一判断写两遍。
+20. 禁止豆包体标志口癖（AF-17）：掰开揉碎、我太懂你了、极值排比（“最直白、最不绕弯…”）、核心结论先放前面、主打一个、助手式收尾（“哪里没看懂随时说…”）。专业文本直接陈述事实与结论，不用伪直白/假共情开场；误伤例外（统计口径、指标 100%、数值区间、代码、引用原文）保留。
 
-第 1/3/4/7/8/9/10/11/12/13/14/17/18/19 条由 `scan_flavor.py` 判定；第 2/5/6 条与 15/16 的语义部分由自检清单或审查者负责。
+第 1/3/4/7/8/9/10/11/12/13/14/17/18/19/20 条由 `scan_flavor.py` 判定（非 md/txt 输出面用 `scan_surface.py` 提取后复用同一规则）；第 2/5/6 条与 15/16 的语义部分由自检清单或审查者负责。
 
 ## 例外（保留原词，不判 AI 味）
 
@@ -279,7 +298,11 @@ all-in-md 的 `../all-in-md/assets/文风范例.md` 是句式与信息组织基�
 - [references/lexicon.md](references/lexicon.md)：AF-A1…AF-G 完整词库、替换对照、误伤清单。
 - [references/style.md](references/style.md)：口吻、语法、豆包体画像、冗余自述的判定线与改写对照。
 - [references/examples.md](references/examples.md)：改写示例与反面案例（过度矫正、元话语泄漏、豆包体、正式文档冗赘）。
-- [scripts/scan_flavor.py](scripts/scan_flavor.py)：确定性扫描器（密度/四字格/空引用/元话语/结尾升华/口吻句式/句式重复/范围自辩）；含领域短语与指标 100% 降噪、nocheck 豁免行数统计。
+- [scripts/scan_flavor.py](scripts/scan_flavor.py)：确定性扫描器（密度/四字格/空引用/元话语/结尾升华/口吻句式/句式重复/范围自辩）；含领域短语与指标 100% 降噪、nocheck 豁免行数统计；2026-12 增补豆包体口癖 AF-17、G1/G2 新词、统计口径白名单。
+- [references/doubao-style.md](references/doubao-style.md)：豆包体与中文 AI 口癖画像（极值排比/掰开揉碎/假共情/对举反衬/口径分语境/误伤边界/改写顺序）；来源 research/doubao-style-20261228 调研。
+- [references/surfaces.md](references/surfaces.md)：多输出面去味（docx/HTML/画面图像/视频/音频字幕），各面检查对象、写法、一致性与边界。
+- [scripts/scan_surface.py](scripts/scan_surface.py)：docx/HTML/SRT/VTT/ASS/文本 可见文本提取并复用 scan_flavor 规则；不扫批注、不判代码块；图像/音视频先 OCR/字幕。
+- [tests/run_surface_regression.py](tests/run_surface_regression.py)：多输出面与豆包体规则正反例回归（fixtures 在 tests/fixtures/surface_case/）。
 - [references/delivery-integrity.md](references/delivery-integrity.md)：事实依据优先级 E0–E5、十类检查 DG-01…DG-10、严重度、判定边界、正文/批注边界、六步工作流、红线、报告要求。
 - [references/evidence-triage.md](references/evidence-triage.md)：整改分诊——A 字面可改 / B 需核实不能代填 / C 不应按 AI 味改写；每条写清需谁提供什么。
 - [references/author-guide.md](references/author-guide.md)：作者向写前/写中/交付前清单、四种常见错位、给 AI 的提示词模板（事实编辑不是代笔）。

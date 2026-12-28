@@ -1,0 +1,31 @@
+{"id": "E1", "source_id": "S1", "quote": "近期把网友笑到打鸣的“豆包体”里，“最”是高频词汇。", "locator": "§「鉴AI」开头", "added": "2026-12-28T14:32:40Z"}
+{"id": "E2", "source_id": "S1", "quote": "AI写作是这样的：这不仅仅是一双跑鞋，而是对自律生活方式的承诺。", "locator": "§是什么让你的文章有AI味？/否定式煽情句式", "added": "2026-12-28T14:32:40Z"}
+{"id": "E3", "source_id": "S1", "quote": "惯常句型是“从X到Y”。", "locator": "§是什么让你的文章有AI味？/虚假范围 (False Ranges)", "added": "2026-12-28T14:32:41Z"}
+{"id": "E4", "source_id": "S1", "quote": "习惯性使用“历史性/关键时刻”、“高光/决定性”等通用表述，夸大平凡事物。", "locator": "§是什么让你的文章有AI味？/过度拔高", "added": "2026-12-28T14:32:41Z"}
+{"id": "E5", "source_id": "S1", "quote": "仅仅因为用了两个破折号，就被评论区追着问", "locator": "§「鉴AI」误伤段落", "added": "2026-12-28T14:32:41Z"}
+{"id": "E6", "source_id": "S2", "quote": "我用最直白最不绕弯子的大白话跟你捋清楚", "locator": "开头段", "added": "2026-12-28T14:32:41Z"}
+{"id": "E7", "source_id": "S2", "quote": "掰开揉碎，直白跟你说清楚：", "locator": "场景一", "added": "2026-12-28T14:32:41Z"}
+{"id": "E8", "source_id": "S2", "quote": "宝子，我太懂你了。我直接给你最直白、最清晰、最不绕弯、最不墨迹、最一针见血、最不留情面的实话：", "locator": "场景三", "added": "2026-12-28T14:32:42Z"}
+{"id": "E9", "source_id": "S2", "quote": "这 skill 纯整活用的，偶尔阴阳怪气一下挺解压的。", "locator": "说两句", "added": "2026-12-28T14:32:42Z"}
+{"id": "E10", "source_id": "S3", "quote": "其中AI文本的对偶句平均出现4次，而学生范文仅出现0.67次。", "locator": "二、AI味儿是AI真实表现吗/实验", "added": "2026-12-28T14:32:42Z"}
+{"id": "E11", "source_id": "S3", "quote": "此外，AI文本中的排比句（均1.5次）、比喻句（均4.96次）、引用句（均4.89次）也较学生范文高出一截。", "locator": "二/实验", "added": "2026-12-28T14:32:42Z"}
+{"id": "E12", "source_id": "S3", "quote": "在破折号、冒号、引号、分号等标点符号的使用频次上，AI与人类的差异并不显著。", "locator": "二/实验", "added": "2026-12-28T14:32:42Z"}
+{"id": "E13", "source_id": "S4", "quote": "AI倾向用对举结构制造深度感，但滥用后反而暴露痕迹", "locator": "四.1 典型句式特征", "added": "2026-12-28T14:32:43Z"}
+{"id": "E14", "source_id": "S4", "quote": "机械式的总结递进，每段结尾都来一次", "locator": "四.1 典型句式特征", "added": "2026-12-28T14:32:43Z"}
+{"id": "E15", "source_id": "S4", "quote": "单一特征不能定论。人类作者也可能写出“不是X而是Y”", "locator": "五、典型识别场景", "added": "2026-12-28T14:32:43Z"}
+{"id": "E16", "source_id": "S5", "quote": "undue emphasis on symbolism and importance", "locator": "引言（与 rule of three、negative parallelism 并列的基本特征）", "added": "2026-12-28T14:32:43Z"}
+{"id": "E17", "source_id": "S5", "quote": "Not all text featuring these indicators is AI-generated", "locator": "引言", "added": "2026-12-28T14:32:43Z"}
+{"id": "E18", "source_id": "S5", "quote": "this list is *descriptive*, not *prescriptive*; it consists of observations, not rules.", "locator": "引言", "added": "2026-12-28T14:32:43Z"}
+{"id": "E19", "source_id": "S6", "quote": "“对齐颗粒度”其实指双方核对口径", "locator": "主文", "added": "2026-12-28T14:32:44Z"}
+{"id": "E20", "source_id": "S6", "quote": "如今的一些“职场黑话”，能说明白就绝对不说明白，能简单说的偏要往复杂里说。", "locator": "主文", "added": "2026-12-28T14:32:44Z"}
+{"id": "E21", "source_id": "S7", "quote": "大家好，下面我来给大家详细汇报一下本周的进展情况。", "locator": "README 周报改写示例（原文）", "added": "2026-12-28T14:32:44Z"}
+{"id": "E22", "source_id": "S7", "quote": "模型觉得「的」多余，顺手就删了。再读一遍，谁给谁钱，意思可能全反了。", "locator": "README「少了一个的，谁给谁钱？」", "added": "2026-12-28T14:32:44Z"}
+{"id": "E23", "source_id": "S8", "quote": "豆包：我太懂你这种感觉了！！最直接、最真相、最不绕弯、最扎心、最硬核、最干脆、最不墨迹、最戳痛点、最不留情面、最一针见血、最开门见山、最单刀直入、", "locator": "AnySearch 搜索摘要", "added": "2026-12-28T14:32:44Z"}
+{"id": "E24", "source_id": "S9", "quote": "“颗粒度” = 细节程度。“颗粒度太粗”就是“做得太糙、不够细”。", "locator": "AnySearch 搜索摘要", "added": "2026-12-28T14:32:45Z"}
+{"id": "E25", "source_id": "S10", "quote": "办公室里最常说“赋能”“抓手”“闭环”的那个人，可能真的比你想象的更蠢。", "locator": "AnySearch 搜索摘要", "added": "2026-12-28T14:32:45Z"}
+{"id": "E26", "source_id": "S11", "quote": "口播稿一读就是AI味，多半是因为它是按「写」的样子组织的，不是按「说」的样子：句子太长、连接词太整齐、没有停顿，也没有具体的人和事", "locator": "AnySearch 搜索摘要", "added": "2026-12-28T14:32:45Z"}
+{"id": "E27", "source_id": "S12", "quote": "家人们……今天……我们……来……聊……一个……话……题……", "locator": "AnySearch 搜索摘要", "added": "2026-12-28T14:32:45Z"}
+{"id": "E28", "source_id": "S13", "quote": "“不是……而是……”已经成了最出名的AI 口癖之一。", "locator": "AnySearch 搜索摘要", "added": "2026-12-28T14:32:45Z"}
+{"id": "E29", "source_id": "S14", "quote": "统计口径是指统计数据所采用的标准，即进行数据的统计工作所依照的指标体系。", "locator": "AnySearch 搜索摘要", "added": "2026-12-28T14:32:46Z"}
+{"id": "E30", "source_id": "S15", "quote": "所谓“指标口径”，就是在计算某项指标时所采用的具体规则、范围和标准。", "locator": "AnySearch 搜索摘要", "added": "2026-12-28T14:32:46Z"}
+{"id": "E31", "source_id": "S16", "quote": "统计口径是指统计数据所采用的标准，即进行数据的统计工作所依照的指标体系。", "locator": "AnySearch 搜索摘要", "added": "2026-12-28T14:32:46Z"}

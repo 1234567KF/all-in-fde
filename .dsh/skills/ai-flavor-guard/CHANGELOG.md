@@ -2,6 +2,25 @@
 
 本文件只记录本仓库对该技能快照的改动，上游自身的变更不在此列。
 
+## [0.5.0] - 2026-12-28
+
+**调研驱动：豆包体/中文 AI 口癖 + 多输出面去味**（依据 `research/doubao-style-20261228/`，16 来源 / 31 证据 / 8 论断，deep 核验通过）
+
+### Added
+
+- `references/doubao-style.md`：豆包体画像（极值排比“最直白、最清晰、最不绕弯…”；掰开揉碎/大白话；宝子我太懂你了；核心结论先放前面；主打一个；助手式收尾；对举/反衬、三段式、虚假范围、大词）；“口径”在统计/数据语境是正规术语；误伤清单与改写顺序。
+- `references/surfaces.md`：docx / HTML / 画面图像 / 视频 / 音频字幕 多输出面文本纪律与一致性的检查；各面写什么、不写什么、OCR/字幕/转写稿的边界。
+- `scripts/scan_surface.py`：从 docx（正文/表格/页眉页脚/脚注尾注，不读 comments.xml）、HTML（可见文本 + title/meta/alt/aria-label/placeholder/按钮 value，跳过 script/style/template/noscript/code/pre）、SRT/VTT/ASS 字幕提取可见文本并复用 scan_flavor；输出 surface/location、JSON/MD 报告、退出码 0/1/2。图像/视频画面先 OCR，音视频用字幕/转写稿（脚本不做 ASR/OCR）。
+- `tests/run_surface_regression.py` + `tests/fixtures/surface_case/`（sample.docx、page.html、clean.html、captions.srt、clean.vtt）：多面命中、页眉/属性命中、script/pre 不误报、统计口径/指标 100%/数值范围/代码不误伤。
+
+### Changed
+
+- `scan_flavor.py`：新增 **AF-17 豆包体标志口癖**（掰开揉碎、我太懂你了、极值排比、核心结论先放前面、主打一个、助手式收尾…）——专业档命中即 gate 级 ERROR，personal/social/marketing/chat 降 WARN；G1/G2 扩充对举/反衬与极值排比模式（并非…而是、不仅仅是…而是、看似…实则、表面上…实际上、与其…不如、这意味着、上一秒…下一秒、最X最Y…）。
+- `scan_flavor.py`：A2 白名单保留“数据/统计/指标/计量/财务/核算等口径”；单段堆叠检查同样应用 A1/A2/D 白名单（修正常见误伤）；保留 100% 指标、数值区间波浪号、行内代码豁免。
+- SKILL.md：增「多输出面与豆包体口癖（2026-12 调研）」章节、硬性禁令第 20 条、工作流第 3 步多输出面入口与 AF-17 说明；description/metadata.version 0.5.0。
+- lexicon/style/contexts：补 AF-17 与口径边界、豆包体口癖、误伤清单。
+- 调研账本与报告在 `research/doubao-style-20261228/`（随库留档）。
+
 ## [0.4.0] - 2026-12-25
 
 依据《ai-flavor-guard 技能优化方案（基于兰花溯源复盘）》与《给刚开始用 AI 写文档的人：兰花溯源项目复盘与避坑手册》进一步优化。

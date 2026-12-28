@@ -1,0 +1,26 @@
+{
+ "topic": "豆包体常用语句、语法、语气与词汇调研，及多输出面专业文本去 AI 痕迹",
+ "tier": "deep",
+ "created": "2026-12-28T14:32:37Z",
+ "scenario": "通用议题 + 社媒/写作风格调研（中文）",
+ "routes": [
+  "AnySearch batch_search 四组",
+  "AnySearch extract 长文精读",
+  "搜索摘要来源交叉验证",
+  "对照本仓库 ai-flavor-guard 现有规则"
+ ],
+ "backends": {
+  "AnySearch": "available (CLI)",
+  "web_fetch": "available",
+  "extract": "partial (CSDN/36kr blocked, snippets used)",
+  "ledger": "local stdlib"
+ },
+ "assumptions": [
+  "豆包体泛指网络吐槽/戏仿的AI腔，不是正式模型技术定义",
+  "多来源含媒体/百科/写作经验/搜索摘要，非受控实验",
+  "多输出面建议为工程推断（C8 unverified）"
+ ],
+ "rounds": 4,
+ "stop_reason": "核心画像与规则映射已有多来源交叉，继续检索边际收益低；未对豆包 API 做受控采样，已在限制中标注",
+ "request": "深度全面调研豆包体常用语句语法语气词汇（如口径、掰开、排比、反衬等），在 ai-flavor-guard 优化，使其写专业文本输出到 docx/html/画面/图像/视频/音频字幕时不出现AI痕迹"
+}

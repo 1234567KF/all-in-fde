@@ -33,6 +33,8 @@ PROFILES / LEXICON，否则扫描结果与规则不一致。
   AF-14 否定铺垫（立靶）：先打倒没人提的说法  gate 控制（marketing/social/personal 降 WARN）
   AF-15 夸张与绝对化修饰                    gate 控制（marketing/social/personal 降 WARN）
   AF-16 铺垫开头与同义补白（注水）           gate 控制
+  AF-17 豆包体标志口癖（掰开揉碎/我太懂你了/极值排比/助手式收尾）  专业档 gate 控制；personal/social/marketing/chat 降 WARN
+  （第二版豆包体调研增补见 references/doubao-style.md：G1/G2 扩词、A2 数据口径白名单、数值/指标/行内代码降噪）
 
 设计取舍（三处刻意收窄，避免误伤正式文档）:
   1. AF-07 不查"任意连续四字格"，只查"含至少一个 AF-C 级词的连用"。
@@ -162,6 +164,12 @@ G1_PATTERNS = [
     (r"咱们", "称呼「咱们」"),
     (r"(?:宝子|家人们|小伙伴们|朋友们|亲爱的|亲们|姐妹们|兄弟们)", "称呼读者"),
     (r"(?:超级|简直|绝了|拿捏|yyds|保姆级|一键搞定|轻松搞定|必看|码住|安排上|上头)", "口语强化"),
+    # 豆包体/假直白口癖（调研见 references/doubao-style.md；更强硬的特征另见 SIGNATURE_PATTERNS / AF-17）
+    (r"掰开(?:了)?揉碎|揉碎(?:了)?再?掰开", "豆包体伪直白「掰开揉碎」"),
+    (r"我太懂(?:你|您)了|太懂(?:你|您)(?:这种|的)?感觉", "假共情「我太懂你了」"),
+    (r"主打(?:一个)?(?:直接|不绕弯|真实|实在|接地气|真诚|干货)", "口语强化「主打一个」"),
+    (r"谁懂啊", "网络语「谁懂啊」"),
+    (r"(?:哪里|哪儿)没看懂(?:随时|可以|就)?说|我再(?:直白)?简化一遍", "助手式收尾"),
 ]
 G2_PATTERNS = [
     (r"不是[^。！？；\n]{1,40}?而是", "对举「不是…而是…」"),
@@ -175,6 +183,15 @@ G2_PATTERNS = [
     (r"(?:你|我们|大家)会发现", "假互动「你会发现」"),
     (r"一个(?:很|非常)?(?:重要|关键|有意思)的(?:点|事实)(?:是|在于)", "强调套句"),
     (r"总结一下", "助手式收尾"),
+    # 第二轮豆包体/AI味调研补充（references/doubao-style.md）
+    (r"并非[^。！？；\n]{1,40}?而是", "对举「并非…而是…」"),
+    (r"(?:不仅仅是|不仅仅|不仅)[^。！？；\n]{1,40}?而是", "对举「不仅…而是…」"),
+    (r"看似[^。！？；\n]{1,24}?(?:实则|其实|实际上)", "反衬「看似…实则…」"),
+    (r"表面上[^。！？；\n]{1,24}?实际上", "反衬「表面上…实际上…」"),
+    (r"与其[^。！？\n]{1,24}?不如", "对举「与其…不如…」"),
+    (r"这意味着", "机械总结「这意味着」"),
+    (r"上一秒[^。！？\n]{1,30}?下一秒", "对切「上一秒…下一秒…」"),
+    (r"(?:最(?:直白|直接|真相|不绕弯子?|扎心|硬核|干脆|不墨迹|戳痛点|不留情面|一针见血|开门见山|单刀直入|不铺垫|坦诚))(?:\s*[、，,]\s*最(?:直白|直接|真相|不绕弯子?|扎心|硬核|干脆|不墨迹|戳痛点|不留情面|一针见血|开门见山|单刀直入|不铺垫|坦诚)){1,}", "豆包体排比「最X、最Y、最Z…」"),
 ]
 G3_PATTERNS = [
     (r"为什么[^。！？\n]{0,40}[？?]", "设问「为什么…？」"),
@@ -186,6 +203,21 @@ G3_PATTERNS = [
 G_PATTERNS = ([(p, "G1", label) for p, label in G1_PATTERNS] +
               [(p, "G2", label) for p, label in G2_PATTERNS] +
               [(p, "G3", label) for p, label in G3_PATTERNS])
+
+# 豆包体标志性口癖（AF-17）：不按密度折算，命中即报；宽松档（personal/social/marketing/chat）降 WARN。
+# 依据 research/doubao-style-20261228：极值排比“最直白、最不绕弯…”、掰开揉碎、宝子我太懂你了、
+# 核心结论先放前面、主打一个、助手式收尾。具体词/句法归于 G1/G2 的口语与对举之外单列，便于硬拦截。
+SIGNATURE_PATTERNS = [
+    (r"掰开(?:了)?揉碎", "伪直白「掰开揉碎」"),
+    (r"我太懂(?:你|您)了|太懂(?:你|您)(?:这种|的)?感觉", "假共情「我太懂你了」"),
+    (r"核心结论先放前面", "表演式提示「核心结论先放前面」"),
+    (r"(?:哪里|哪儿)没看懂(?:随时|可以|就)?说|我再(?:直白)?简化一遍", "助手式收尾"),
+    (r"主打(?:一个)?(?:直接|不绕弯|真实|实在|接地气|真诚|干货)", "口语强化「主打一个」"),
+    (r"先划重点[，,]?\s*不铺垫废话", "表演式提示「先划重点不铺垫废话」"),
+    (r"最(?:直白|直接|清晰|坦诚)[^。！？\n]{0,14}?不绕弯", "伪直白「最直白…不绕弯」"),
+    (r"最(?:直白|直接)[、，,\s]*(?:最)?(?:清晰|真相|坦诚|扎心)", "极值排比「最X、最Y…」"),
+    (r"(?:大白话|直白)(?:地)?跟你(?:说清楚|捋清楚|讲清楚)", "伪直白「大白话跟你说清楚」"),
+]
 
 # 范围自辩与负向铺陈（AF-13，恒 WARN）
 SELF_DEFENSE = [
@@ -368,6 +400,10 @@ D_CONTEXT_WHITELIST = [
 A1_CONTEXT_WHITELIST = [
     r"缓存穿透|内网穿透|穿透测试|穿透查询|穿透扫描",  # 安全/缓存术语，不是管理腔
 ]
+A2_CONTEXT_WHITELIST = [
+    # 统计/数据工作里的“口径”是正规术语（统计口径=统计标准；指标口径=计算规则），不按黑话计数
+    r"(?:数据|统计|指标|计量|财务|业务|考核|核算|营收|费用|客户|用户)口径",
+]
 METRIC_OBJECT = re.compile(
     r"通过率|准确率|成功率|覆盖率|完好率|达成率|合格率|可用率|召回率|命中率|占比|完成率|恢复率"
 )
@@ -380,6 +416,9 @@ def masked_for_density(text, level):
             text = re.sub(pat, " ", text)
     elif level == "A1":
         for pat in A1_CONTEXT_WHITELIST:
+            text = re.sub(pat, " ", text)
+    elif level == "A2":
+        for pat in A2_CONTEXT_WHITELIST:
             text = re.sub(pat, " ", text)
     return text
 
@@ -428,8 +467,8 @@ def check_density(doc, profile, gate, f):
     # 纯 A2 堆叠在专业档降为 WARN：这些词在该语境可能有定义，脚本判不了，交审查者。
     if budget["A1"] is not None or budget["A2"] is not None:
         for start, text in paras:
-            a1n = sum(c for _, c in hit_words(text, LEXICON["A1"]))
-            a2n = sum(c for _, c in hit_words(text, LEXICON["A2"]))
+            a1n = sum(c for _, c in hit_words(masked_for_density(text, "A1"), LEXICON["A1"]))
+            a2n = sum(c for _, c in hit_words(masked_for_density(text, "A2"), LEXICON["A2"]))
             if a1n + a2n >= 3:
                 rule = "AF-01" if a1n else "AF-02"
                 sev = WARN if (rule == "AF-02" and profile in PROFESSIONAL) else gate
@@ -533,6 +572,22 @@ def check_style(doc, profile, gate, f):
                   f"非引用问句 {len(qmarks)} 处：正式文档设问 ≥2 处即判超预算", "？")
 
 
+def check_signature_style(doc, profile, gate, f):
+    """AF-17：豆包体标志口癖（伪直白/假共情/极值排比/助手收尾）。专业档命中即 ERROR，宽松档降 WARN。"""
+    loose = {"personal", "social", "marketing", "chat"}
+    sev = WARN if profile in loose else gate
+    for start, text in doc.paragraphs():
+        t = strip_quoted(text)
+        t = re.sub(r"`[^`\n]+`", " ", t)  # 行内代码不判口吻
+        for pattern, label in SIGNATURE_PATTERNS:
+            m = re.search(pattern, t)
+            if m:
+                f.add("AF-17", sev, start,
+                      f"豆包体标志口癖：{label}。专业文本直接写结论与事实，不用伪直白、假共情或极值排比开场",
+                      t)
+                break
+
+
 def check_template_repeat(doc, profile, gate, f):
     """AF-12：同一条对举/强调句式全文 ≥3 次即判套路。"""
     if PROFILES[profile] is None:
@@ -619,6 +674,7 @@ def run_scan(path, profile, gate, report_paths, json_path):
         check_citation(doc, gate, f)
         check_ending(doc, gate, f)
         check_style(doc, profile, gate, f)
+        check_signature_style(doc, profile, gate, f)
         check_template_repeat(doc, profile, gate, f)
         check_self_defense(doc, f)
         check_plainness(doc, profile, gate, f)
