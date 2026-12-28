@@ -141,3 +141,24 @@ node <技能目录>/scripts/harness-check.mjs --harness harness [--project <项�
 - 清单模板：[assets/harness-manifest-template.json](../assets/harness-manifest-template.json)
 - 校验/封装脚本：[scripts/harness-check.mjs](../scripts/harness-check.mjs)
 - 脚本回归测试：`node tests/harness-check.test.mjs`（在技能目录跑）
+
+## 11. 旧项目补装（上一版已交付完成的系统）
+
+上一版技能已经开发完、甚至已经验收交付的项目，**不用重做，也不用改已签字的旧证据**；按“补录基线”的方式把 harness 接上即可。从“当前已经验收通过的行为”开始冻结，不追溯否定旧记录。
+
+1. **在原项目工作区开工**：加载新版 all-in-fde 的 `references/harness.md`。可以直接对 AI 说：
+   > 这个项目是上一版 all-in-fde 已交付完成的。请不要改业务代码；按新版 references/harness.md 给现有项目补 P0 独立验收 harness：先读 .fde/ 与 e2e/，挑 3–5 条最核心且已验收的业务流；没有能力矩阵就先用 --matrix 指现有验收文档，或补一份最小 CAP 清单；新建 harness/ 与独立测试文件，跑当前系统确认全绿；把候选 lane 与结果给我审，等我明确批准后再 --seal。
+2. **盘点现有资产**：
+   - 能力矩阵 `.fde/spec/capability-*.md`；旧项目没有时，从已交付的功能/验收手册里整理一份最小 `.md`，给每条核心能力一个 `CAP-…` 编号即可；也可用 `--matrix <自己的文档>` 指定一个含 `CAP-…` 编号的文件；
+   - 已有测试 `e2e/` 或接口/CLI 冒烟；先按原 README 把项目跑起来，确认你挑的这几条**现在确实是绿的**；
+   - 旧 `.fde/evidence/` 里的 E6/E7 证据保持原样，不重签、不改哈希，只追加 harness 附件。
+3. **只挑 3–5 条核心流**：登录/权限、支付/金额、核心增改、审批/状态流转、对外导出等。选“现在确认正确、以后不想被改坏”的行为；不要一次补全量。
+4. **建 `harness/`**：复制模板为 `harness/manifest.json`，每条 lane 尽量**新建独立测试文件**（如 `e2e/harness-login-required.spec.ts` 或 `harness/tests/` 下），不要改旧的 `smoke.spec.ts`/共享 spec；不复制业务代码。`expected` 写可观察行为（如“未登录访问 /orders 返回 401 或跳登录页”），不写内部实现。`harness/README.md` 写清怎么装、怎么启动、怎么跑、报告在哪。
+5. **先检查，再让人封装**：
+   - `node <技能目录>/scripts/harness-check.mjs --harness harness --project .` → 正常看到“尚未封装”；按提示修字段/测试路径；
+   - 人看一遍 `expected`，确认是当前已验收行为后，逐条运行 `--seal <lane-id> --by "<批准人>"`；再跑检查应 PASS；
+   - 按 `manifest.run`/项目 E2E 命令**真实跑一次**并保存报告（`harness-check` 只是静态检查）。
+6. **留档**：`harness/` 随项目保留；把 harness-check 结果与真实运行报告附到 `.fde/evidence/`（如 `E6-harness-report.md`、`harness-check.json`）；交付 README 补一节 harness 怎么跑。旧签字证据不动。
+7. **之后维护**：改前先跑基线确认绿 → 改动 → 再跑；旧 lane 变红先修复/回滚，不得改旧期望或测试变绿；新验收的核心行为追加为新 lane；确需改变旧行为经人批准后 `--seal <id> --by "<人>" --reason "<为什么改>"`，并同步规格/能力矩阵。
+
+**旧项目常见情况**：没有 UI/E2E → 先用已有 API/CLI 写 1–2 条最小冒烟（如登录成功 200、未登录 401、关键查询返回预期行数）；没有能力矩阵 → 先用 `--matrix` 指现有验收文档或补最小 CAP 清单；完全没有可运行测试 → 先补最小旁路问题，不要写假 PASS 或只留 TODO。旧项目若原本有坏测试/飘测试，先修稳或换成更核心稳定的流，别把不稳定当基线。

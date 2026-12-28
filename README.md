@@ -73,7 +73,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 | 技能 | 版本 | 许可证 | 上游 |
 | --- | --- | --- | --- |
-| `all-in-fde` | 0.14.0 | MIT | 自研（入口技能；含 P0 独立验收 harness 基线） |
+| `all-in-fde` | 0.14.1 | MIT | 自研（入口技能；含 P0 独立验收 harness 基线） |
 | `ai-flavor-guard` | 0.4.0 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查 E0–E5 / DG-01…DG-10） |
 | `kf-research-router` | 1.0.2 | MIT | 本地自研（调研路由与证据账本） |
 | `kf-pdf-reader` | 1.0.1 | MIT | 本地自研（PDF 图文解析，本地 MinerU 4.x；解析不等于读懂，图片需视觉模型或人核对） |
@@ -90,7 +90,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 all-in-fde/                              # 仓库根 = .dsh 上级，giget 下载即用
 ├── .dsh/
 │   ├── skills/                          # 技能本体（运行时唯一一份）
-│   │   ├── all-in-fde/                  # 入口技能 v0.14.0
+│   │   ├── all-in-fde/                  # 入口技能 v0.14.1
 │   │   │   ├── SKILL.md                 # 路由：角色、先读现场、七动作
 │   │   │   ├── META.json                # 版本/许可/上游的唯一真源
 │   │   │   ├── references/              # 九个动作细则，用到才加载
@@ -174,6 +174,7 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 - 模板：[assets/harness-manifest-template.json](.dsh/skills/all-in-fde/assets/harness-manifest-template.json)。人确认后封装基线：`node .dsh/skills/all-in-fde/scripts/harness-check.mjs --harness harness --seal <lane-id> --by "<批准人>"`；之后检查：`node .dsh/skills/all-in-fde/scripts/harness-check.mjs --harness harness --report harness/reports/check.md`。
 - 冻结与追加：旧 lane 的 `expected` 和测试文件不允许由 AI 擅自改绿；新功能只追加新 lane。确需改变旧行为：人明确批准后 `--seal <id> --by "<批准人>" --reason "<为什么改>"`，同时更新相关规格/能力矩阵。P0 不新增门 ID，检查报告作为 E6/E7 证据附件；`harness-check` 只做静态清单/哈希校验，实际测试要按 `manifest.run` 或项目 e2e 命令跑。
 - 演练/测试脚本：`node .dsh/skills/all-in-fde/tests/harness-check.test.mjs`（在技能目录跑）。
+- **旧项目补装**：上一版已开发/交付完的项目不用重做：先挑 3–5 条当前已验收核心流，新建独立测试文件并补齐清单，人审后 `--seal` 封基线；详见 [harness.md](.dsh/skills/all-in-fde/references/harness.md) §11「旧项目补装」。
 
 ## 文档定稿与去味（ai-flavor-guard）
 
