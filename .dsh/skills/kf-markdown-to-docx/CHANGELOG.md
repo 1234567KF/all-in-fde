@@ -1,5 +1,12 @@
 # 变更记录
 
+## [1.0.2] - 2026-12-30
+
+### Changed
+
+- 上下文优化：description 从 509 字符降到 386 字符，保留 DOCX/PDF、Pandoc 模板、Mermaid、Word 批注等触发词与用途；`META.json` 描述同步。
+- `SKILL.md` 从 10,602 字符降到 3,473 字符（约 −67%）：把首次安装、依赖、Mermaid CLI/Chrome 与跨环境部署抽到 `references/setup.md`；把排障、自动修复清单与脚本内置处理抽到 `references/troubleshooting.md`；正文只留运行环境入口、DOCX/批注/PDF 命令、模板选择规则与交付前质量检查清单，并删掉重复的 Full Pipeline 命令段。转换脚本与流程行为未变。
+
 ## [1.0.1] - 2026-12-25
 
 ### Added

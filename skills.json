@@ -1,32 +1,32 @@
 {
   "schemaVersion": 1,
   "totalSkills": 8,
-  "totalFiles": 171,
-  "totalBytes": 1582158,
+  "totalFiles": 174,
+  "totalBytes": 1573533,
   "skills": [
     {
       "name": "ai-flavor-guard",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "license": "MIT",
       "redistributable": true,
-      "description": "按文体、语境与口吻控制 AI 味。生成或改写中文长文本（方案、白皮书、报告、标书、专利、申报书、知识库文章、公众号长文）与对话回复时加载：先判体裁选预算档，初稿就按预算写，交付前跑 scripts/scan_flavor.py 扫描词汇剂量、口吻语气、套路句式与冗余自述。非专业语境避免黑话与生造词，也避免句尾语气词、感叹号、称呼读者、设问自答、对举句式、豆包体助手腔；技术、法律、医疗、公文、标书、专利、标准等专业语境保留必要术语但禁止空洞修饰。正式交付文档包另走 delivery 档：E0–E5 证据等级（资格与状态声明必须有同级证据）；audit_deliverable.py 查字面、结构、时态与资质候选（DG-01…DG-08），check_consistency.py 做求和与账本驱动事实对账（DG-03，权威源不符必须修）；正文不留黄色高亮/【待补】，拿不准的写批注（Word 原生批注），不伪造证据，不清洗指纹，不代填事实。2026-12 增补豆包体标志口癖（AF-17：掰开揉碎、我太懂你了、极值排比等）与多输出面扫描（docx/HTML/字幕等，scripts/scan_surface.py）。",
-      "entry": "SKILL.md",
-      "upstream": null,
-      "files": 43,
-      "bytes": 537999,
-      "sha256": "4f26968202ee1bda095f3269c4cf3f791c3534d281a02eb514adbb8679fc6099"
-    },
-    {
-      "name": "all-in-fde",
-      "version": "0.14.1",
-      "license": "MIT",
-      "redistributable": true,
-      "description": "把一段需求推进到可验收的小型 IT 系统：理解卡 → 提案卡 → 采集表(核验戳,含S16反向操作) → PRD(分卷) → 原型 → 全局契约封版(含能力矩阵/关系矩阵) → 切片分工 → 模块spec壳封版 → 领票详设实现体+实现自测(spec-sync回写,状态机派生+可进入性) → E2.6能力矩阵双向差集 → 验收(串跑全绿+职责链首末动作) → 交付。验收参照系是用户指南而非实现者的票；契约壳先封、分工先行、实现体贴着实现写、spec 与代码收口对齐。",
+      "description": "按文体与语境控制中文 AI 味，并检查交付物与多输出面。生成/改写正式文档、对外文案、网页或对话时加载；用户说“太像 AI / 太官方 / 太模板 / 豆包体 / 去 AI 味 / 别用黑话”或要编写禁用词、文案审查清单也触发。先按档写，交付前跑 scan_flavor.py（md/txt）或 scan_surface.py（docx/HTML/字幕）；含黑话、对举排比、豆包体口癖（AF-17）与交付完整性检查，保留术语、数字和代码。",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 44,
-      "bytes": 428804,
-      "sha256": "6fdb2912d0a72bae0f1b14a3d5b398b740964a393e0f72af93ab377febe228c8"
+      "bytes": 528435,
+      "sha256": "627c4626243027a4ef97ffea7995b554ed3056e13ae7eca6f92bb98e5804c9a2"
+    },
+    {
+      "name": "all-in-fde",
+      "version": "0.14.2",
+      "license": "MIT",
+      "redistributable": true,
+      "description": "把一段需求推进到可验收的小型 IT 系统时使用。触发：用户说「我要做个 XX 系统 / 功能 / 页面」「帮我把这个需求变成能用的东西」「我不会写代码但想要个能管 XX 的工具」「继续上次那个项目」。流程：需求采集表审定 → PRD → 全局契约封版 → 切片分工 → 模块 spec → 逐单实现与自测 → 冷启动验收 → 交付；按需自动调用调研、PDF 解析、Word/PDF 导出、去 AI 味、知识库等配套技能。不用于：纯咨询与文档写作（不交付系统）、已有项目加单个字段、多模块流水线并行的大项目。",
+      "entry": "SKILL.md",
+      "upstream": null,
+      "files": 44,
+      "bytes": 429148,
+      "sha256": "ff0b6da7bbe61db19796a295cf3b3bbda0d90ca692a849c8b43e405faa938de7"
     },
     {
       "name": "kf-kb-envoy",
@@ -42,15 +42,15 @@
     },
     {
       "name": "kf-markdown-to-docx",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "license": "MIT",
       "redistributable": true,
-      "description": "Convert Markdown files to high-quality DOCX documents using Pandoc with template-driven styling, or export to PDF with KaTeX formula rendering. Supports Mermaid diagrams, tables, Word template integration. Use for papers, standards, technical documentation and formal deliveries.",
+      "description": "Convert Markdown to high-quality DOCX with Pandoc templates, Word template integration, Mermaid diagrams, tables, and inline Word comments (`{{批注: ...}}`), or export to PDF via KaTeX + headless browser. Use when the user needs to export Markdown to Word or PDF—especially papers, standards, and technical documentation with formulas, flowcharts, tables, or formal delivery requirements.",
       "entry": "SKILL.md",
       "upstream": null,
-      "files": 15,
-      "bytes": 289375,
-      "sha256": "10d01b5399714c3cb22e999a9bea79a59d68bbed5cee37274f4e982f2582af81"
+      "files": 17,
+      "bytes": 289698,
+      "sha256": "dd54570c2ea0b28c0b9f767947a65985fc0ed43217c75e37a4ce22ac47fba402"
     },
     {
       "name": "kf-pdf-reader",
@@ -66,15 +66,15 @@
     },
     {
       "name": "kf-research-router",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "license": "MIT",
       "redistributable": true,
-      "description": "一键调研路由：按场景与深度把调研请求经过 分解→并行检索→三角验证→综合→批判→成稿 流水线，产出带证据账本（sources/evidence/claims.jsonl）与冲突处理的引用报告。默认引擎 AnySearch（含 academic/ip/legal 纵向域），检测到已装后端时自动升级路径。",
+      "description": "按场景与深度做调研、查新与事实核查：AnySearch 检索（含 academic/ip/legal 等纵向域）→ 精读原文 → 三角验证 → 冲突处理 → 成稿；产出带证据账本（sources/evidence/claims.jsonl）与引用报告的结论。用于“调研/深度调研/研究/文献综述/查新/事实核查/对比分析/舆情”或显式调用；检测到 paper-search、浏览器抓取、ARS 等后端会自动升级路径。Triggers: deep research, research, literature review, patent search, fact-check。1–2 次搜索可答的简单事实查询不走本流水线。",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 9,
-      "bytes": 47379,
-      "sha256": "5dc9a4dc2a6be45c79d224732b79e93c2e7b2c2435a3746c411766d49bf97b57"
+      "bytes": 47651,
+      "sha256": "d925e3998cc9b947d0f527e6b57df6c92f56b0a25224a8808c27f6b86c38b536"
     },
     {
       "name": "ponytail",

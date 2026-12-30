@@ -2,24 +2,37 @@
 
 本文件只记录本仓库对该技能快照的改动，上游自身的变更不在此列。
 
+## [0.5.1] - 2026-12-30
+
+### Changed
+
+- 上下文优化：`SKILL.md` 从 17,243 字符降到 7,420 字符（约 −57%），改为路由卡：保留核心原则、四步工作流（命令与退出码）、关键红线、文档格式与批注、delivery 档摘要、参考资源加载表；完整 20 条硬性禁令、例外、改写方向、自检清单、与 all-in-md 的接口、与其他文风技能的关系下沉到 `references/checklists.md`（按需加载，约 5.0K 字符）。
+- description 从 604 字符降到 219 字符，删去长词表与重复说明，保留“太像 AI / 太官方 / 太模板 / 豆包体 / 去 AI 味 / 别用黑话”等触发词；`META.json` description 同步缩短。
+- 规则引用示例所在行加 `<!-- nocheck -->` 豁免；业务规则、脚本行为与回归夹具未变。
+- `references/style.md`：规则/误伤示例段落补 `<!-- nocheck -->` 豁免；修复一处指向未随库分发的 all-in-md 资源的死链（改为说明文字，本技能不依赖外部文件）。
+
+### Tests
+
+- 无行为变化；delivery 37 PASS、surface 16 PASS 复跑通过；新 `SKILL.md` 与 `checklists.md` 扫描 PASS。
+
 ## [0.5.0] - 2026-12-28
 
 **调研驱动：豆包体/中文 AI 口癖 + 多输出面去味**（依据 `research/doubao-style-20261228/`，16 来源 / 31 证据 / 8 论断，deep 核验通过）
 
 ### Added
 
-- `references/doubao-style.md`：豆包体画像（极值排比“最直白、最清晰、最不绕弯…”；掰开揉碎/大白话；宝子我太懂你了；核心结论先放前面；主打一个；助手式收尾；对举/反衬、三段式、虚假范围、大词）；“口径”在统计/数据语境是正规术语；误伤清单与改写顺序。
-- `references/surfaces.md`：docx / HTML / 画面图像 / 视频 / 音频字幕 多输出面文本纪律与一致性的检查；各面写什么、不写什么、OCR/字幕/转写稿的边界。
-- `scripts/scan_surface.py`：从 docx（正文/表格/页眉页脚/脚注尾注，不读 comments.xml）、HTML（可见文本 + title/meta/alt/aria-label/placeholder/按钮 value，跳过 script/style/template/noscript/code/pre）、SRT/VTT/ASS 字幕提取可见文本并复用 scan_flavor；输出 surface/location、JSON/MD 报告、退出码 0/1/2。图像/视频画面先 OCR，音视频用字幕/转写稿（脚本不做 ASR/OCR）。
-- `tests/run_surface_regression.py` + `tests/fixtures/surface_case/`（sample.docx、page.html、clean.html、captions.srt、clean.vtt）：多面命中、页眉/属性命中、script/pre 不误报、统计口径/指标 100%/数值范围/代码不误伤。
+- `references/doubao-style.md`：豆包体画像（极值排比“最直白、最清晰、最不绕弯…”；掰开揉碎/大白话；宝子我太懂你了；核心结论先放前面；主打一个；助手式收尾；对举/反衬、三段式、虚假范围、大词）；“口径”在统计/数据语境是正规术语；误伤清单与改写顺序。 <!-- nocheck -->
+- `references/surfaces.md`：docx / HTML / 画面图像 / 视频 / 音频字幕 多输出面文本纪律与一致性的检查；各面写什么、不写什么、OCR/字幕/转写稿的边界。 <!-- nocheck -->
+- `scripts/scan_surface.py`：从 docx（正文/表格/页眉页脚/脚注尾注，不读 comments.xml）、HTML（可见文本 + title/meta/alt/aria-label/placeholder/按钮 value，跳过 script/style/template/noscript/code/pre）、SRT/VTT/ASS 字幕提取可见文本并复用 scan_flavor；输出 surface/location、JSON/MD 报告、退出码 0/1/2。图像/视频画面先 OCR，音视频用字幕/转写稿（脚本不做 ASR/OCR）。 <!-- nocheck -->
+- `tests/run_surface_regression.py` + `tests/fixtures/surface_case/`（sample.docx、page.html、clean.html、captions.srt、clean.vtt）：多面命中、页眉/属性命中、script/pre 不误报、统计口径/指标 100%/数值范围/代码不误伤。 <!-- nocheck -->
 
 ### Changed
 
-- `scan_flavor.py`：新增 **AF-17 豆包体标志口癖**（掰开揉碎、我太懂你了、极值排比、核心结论先放前面、主打一个、助手式收尾…）——专业档命中即 gate 级 ERROR，personal/social/marketing/chat 降 WARN；G1/G2 扩充对举/反衬与极值排比模式（并非…而是、不仅仅是…而是、看似…实则、表面上…实际上、与其…不如、这意味着、上一秒…下一秒、最X最Y…）。
-- `scan_flavor.py`：A2 白名单保留“数据/统计/指标/计量/财务/核算等口径”；单段堆叠检查同样应用 A1/A2/D 白名单（修正常见误伤）；保留 100% 指标、数值区间波浪号、行内代码豁免。
-- SKILL.md：增「多输出面与豆包体口癖（2026-12 调研）」章节、硬性禁令第 20 条、工作流第 3 步多输出面入口与 AF-17 说明；description/metadata.version 0.5.0。
-- lexicon/style/contexts：补 AF-17 与口径边界、豆包体口癖、误伤清单。
-- 调研账本与报告在 `research/doubao-style-20261228/`（随库留档）。
+- `scan_flavor.py`：新增 **AF-17 豆包体标志口癖**（掰开揉碎、我太懂你了、极值排比、核心结论先放前面、主打一个、助手式收尾…）——专业档命中即 gate 级 ERROR，personal/social/marketing/chat 降 WARN；G1/G2 扩充对举/反衬与极值排比模式（并非…而是、不仅仅是…而是、看似…实则、表面上…实际上、与其…不如、这意味着、上一秒…下一秒、最X最Y…）。 <!-- nocheck -->
+- `scan_flavor.py`：A2 白名单保留“数据/统计/指标/计量/财务/核算等口径”；单段堆叠检查同样应用 A1/A2/D 白名单（修正常见误伤）；保留 100% 指标、数值区间波浪号、行内代码豁免。 <!-- nocheck -->
+- SKILL.md：增「多输出面与豆包体口癖（2026-12 调研）」章节、硬性禁令第 20 条、工作流第 3 步多输出面入口与 AF-17 说明；description/metadata.version 0.5.0。 <!-- nocheck -->
+- lexicon/style/contexts：补 AF-17 与口径边界、豆包体口癖、误伤清单。 <!-- nocheck -->
+- 调研账本与报告在 `research/doubao-style-20261228/`（随库留档）。 <!-- nocheck -->
 
 ## [0.4.0] - 2026-12-25
 
@@ -27,12 +40,12 @@
 
 ### Added
 
-- `references/delivery-integrity.md`：新增事实依据优先级 E0–E5、“资格与状态声明必须有同级证据”、DG-07 文体与时态一致、DG-08 状态/资质/环境声明、DG-09 汇总文档一致性、DG-10 人工假设登记（`assumptions.json`）；正文/批注边界硬规则；六步工作流；四块看板报告与证据等级/责任归属字段。
-- `references/author-guide.md`：作者向写前/写中/交付前检查清单、四种常见错位、占位/高亮处理方法、整改表只是线索、给 AI 的“事实编辑”提示词模板。
-- `scripts/audit_deliverable.py`：DG-01-08 黄色高亮与【待补】正文占位（Word 原生批注豁免，只读正文不读 comments.xml；`--allow-yellow` 仅草稿降需确认）；DG-06-01 容器/部署上下文中 `/home/...` 误报保留、`/Users/` 与 Windows 盘符仍报；DG-06-02 内网 IP 按文档聚合不回显值；Markdown 反引号仅报包住中文正文的成对/不成对，保留 `${...}`、`@Wps`、路径与参数默认值；§/第 X 节引用区分本文内部与可研/标准等外部依据（外部未核原文只记 notes）；DG-07 方案/报告时态候选用例；DG-08 资质/状态声明缺证据候选用例。
-- `scripts/check_consistency.py`：默认只做求和算术，不给 `--ledger` 不跨文档比较通用表头；`facts.json` 支持对象键（name/aliases/pattern/unit/range/authority/confirmed_version/confirmed_by）；与 `authority` 权威源不符 → 必须修，无 authority 的冲突仍为需确认；`--auto-discover` 仅输出“候选键，非结论”。
+- `references/delivery-integrity.md`：新增事实依据优先级 E0–E5、“资格与状态声明必须有同级证据”、DG-07 文体与时态一致、DG-08 状态/资质/环境声明、DG-09 汇总文档一致性、DG-10 人工假设登记（`assumptions.json`）；正文/批注边界硬规则；六步工作流；四块看板报告与证据等级/责任归属字段。 <!-- nocheck -->
+- `references/author-guide.md`：作者向写前/写中/交付前检查清单、四种常见错位、占位/高亮处理方法、整改表只是线索、给 AI 的“事实编辑”提示词模板。 <!-- nocheck -->
+- `scripts/audit_deliverable.py`：DG-01-08 黄色高亮与【待补】正文占位（Word 原生批注豁免，只读正文不读 comments.xml；`--allow-yellow` 仅草稿降需确认）；DG-06-01 容器/部署上下文中 `/home/...` 误报保留、`/Users/` 与 Windows 盘符仍报；DG-06-02 内网 IP 按文档聚合不回显值；Markdown 反引号仅报包住中文正文的成对/不成对，保留 `${...}`、`@Wps`、路径与参数默认值；§/第 X 节引用区分本文内部与可研/标准等外部依据（外部未核原文只记 notes）；DG-07 方案/报告时态候选用例；DG-08 资质/状态声明缺证据候选用例。 <!-- nocheck -->
+- `scripts/check_consistency.py`：默认只做求和算术，不给 `--ledger` 不跨文档比较通用表头；`facts.json` 支持对象键（name/aliases/pattern/unit/range/authority/confirmed_version/confirmed_by）；与 `authority` 权威源不符 → 必须修，无 authority 的冲突仍为需确认；`--auto-discover` 仅输出“候选键，非结论”。 <!-- nocheck -->
 - `scripts/scan_flavor.py`：领域短语白名单（系统名、持续 N 分钟、有效期、现行有效、全面移交等）与 A1 安全术语（缓存穿透/内网穿透）不按空转词计数；指标对象（通过率/准确率/覆盖率…）的 100% 不判绝对化；行内代码与数值区间的 ！～ 不判口吻；报告/JSON 输出 `<!-- nocheck -->` 豁免行数。
-- 回归夹具与断言扩至新规则：高亮/【待补】与批注豁免、方案/报告时态、资质声明、容器路径与外部 §、指标 100%/区间/代码、默认无账本不比较、auto-discover 候选、authority 权威源等。
+- 回归夹具与断言扩至新规则：高亮/【待补】与批注豁免、方案/报告时态、资质声明、容器路径与外部 §、指标 100%/区间/代码、默认无账本不比较、auto-discover 候选、authority 权威源等。 <!-- nocheck -->
 
 ### Changed
 
@@ -78,11 +91,11 @@
 
 ### Added
 
-- 新增 `references/style.md`（12.6 KB）：管词汇之外的三层——口吻（语气与语法）、句式（对举、设问、三段式）、表达（冗余自述），判定顺序口吻 → 句式 → 表达。
-- SKILL.md 新增 `## 对话回复（chat 档）` 整节：对话怎么说话（先给结果不铺垫、不复述问题、问一件答一件、不评价自己更自然、收尾不写"希望有帮助"）。
-- 新增预算档 `chat`：对话回复按此档判，不再借用文档档。
-- 词表新增 **AF-G 级「口吻与句式」**：句尾语气词、感叹号与波浪号、称呼读者、口语强化、对举、强调句、设问、"总结一下"。
-- 核心原则从 5 条扩到 8 条，新增「四层同管」「说 A 是 A」「平实直叙」。
+- 新增 `references/style.md`（12.6 KB）：管词汇之外的三层——口吻（语气与语法）、句式（对举、设问、三段式）、表达（冗余自述），判定顺序口吻 → 句式 → 表达。 <!-- nocheck -->
+- SKILL.md 新增 `## 对话回复（chat 档）` 整节：对话怎么说话（先给结果不铺垫、不复述问题、问一件答一件、不评价自己更自然、收尾不写"希望有帮助"）。 <!-- nocheck -->
+- 新增预算档 `chat`：对话回复按此档判，不再借用文档档。 <!-- nocheck -->
+- 词表新增 **AF-G 级「口吻与句式」**：句尾语气词、感叹号与波浪号、称呼读者、口语强化、对举、强调句、设问、"总结一下"。 <!-- nocheck -->
+- 核心原则从 5 条扩到 8 条，新增「四层同管」「说 A 是 A」「平实直叙」。 <!-- nocheck -->
 
 ### Changed
 

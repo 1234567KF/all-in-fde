@@ -1,8 +1,8 @@
 ---
 name: kf-research-router
-description: 一键调研路由。把"调研/深度调研/研究一下/帮我查/文献综述/系统综述/专利检索/查新/事实核查/对比分析/舆情"类请求按场景路由到检索与核验路径：先按需问 1–2 个问题定场景与深度，再执行 分解→并行检索→三角验证→综合→批判→成稿 流水线，产出带证据账本（sources/evidence/claims.jsonl）与冲突处理的引用报告。默认引擎 AnySearch（含 academic/ip/legal 纵向域），检测到已装的 paper-search、浏览器抓取、ARS 等后端时自动升级路径。Triggers：调研, 深度调研, 研究, 深挖, 综述, 文献, 专利, 查新, 事实核查, 核查, 对比调研, 舆情, deep research, research, investigate, literature review, patent search, fact-check。1–2 次搜索可答的简单事实查询不走本流水线。
+description: 按场景与深度做调研、查新与事实核查：AnySearch 检索（含 academic/ip/legal 等纵向域）→ 精读原文 → 三角验证 → 冲突处理 → 成稿；产出带证据账本（sources/evidence/claims.jsonl）与引用报告的结论。用于“调研/深度调研/研究/文献综述/查新/事实核查/对比分析/舆情”或显式调用；检测到 paper-search、浏览器抓取、ARS 等后端会自动升级路径。Triggers: deep research, research, literature review, patent search, fact-check。1–2 次搜索可答的简单事实查询不走本流水线。
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # kf-research-router
