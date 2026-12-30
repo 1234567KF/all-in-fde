@@ -1,5 +1,11 @@
 # 变更记录
 
+## [1.0.4] - 2026-12-30
+
+### Fixed
+
+- 修复 `SKILL.md` frontmatter：description 改为 `>-` 折叠块，避免 `Triggers: ...` 中的英文冒号加空格被 YAML 当成映射分隔符，导致 frontmatter 解析失败、DSH 技能目录不再发现本技能。技能流程与参考资料未变。
+
 ## [1.0.3] - 2026-12-30
 
 ### Changed
