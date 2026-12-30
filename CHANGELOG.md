@@ -8,6 +8,10 @@
 
 ### Added
 
+- `token-budget` **0.5.0**：并入上下文审计与规则存留能力——`scripts/context-audit.mjs`（常驻根指令/description/SKILL.md/references/docs 盘点，默认预算 description ≤400、SKILL.md ≤10,000、AGENTS/CLAUDE ≤6,000；`--check` 违例退出 1）、`references/context-audit.md`（六条工作原则、逐项分类、代码化、A/B/C 盲法消融、预注册门槛与不可删边界）、`scripts/context-audit.test.mjs`；根入口 `scripts/check-context-budget.mjs`。
+- `kf-kb-envoy` **1.2.0**：9 项 lint 中 6 项可机械判定的检查落成 `scripts/lint_kb.mjs`（死链、孤立页、缺失来源、缺失概念、index 同步、格式；冲突/过期/低置信度仍为人工提醒）；带 `scripts/lint_kb.test.mjs`。
+- `scripts/check-skills.mjs`：frontmatter 严格校验新增「顶层 plain scalar 含英文冒号+空格」拦截，复现 2026-12-30 `kf-research-router` 因 `Triggers: ...` 被 YAML 拒绝加载的事故。
+
 - `docs/all-in-fde-使用流程.md`：给人看的全流程使用说明（需求 → 设计评审 → 分工 → 执行 → 测试 → 人工核验 → 反馈修改）。含三个阶段动作（拍板 / 走查 / 封卡）、用 `.fde/` 文件判断停在哪、六道门里哪几关要人签字、反馈的三条通道（实现 bug / 对齐性回写 / 决策变更）、全程对照表与时间预算。
 - README 与 AGENTS.md 各加一条指向该文档：人问流程怎么走，AI 指过去而不是凭印象复述。
 - 明确 `ai-flavor-guard` 的触发时机：不在开工时加载，在文档成形、准备定稿时触发。README 新增「文档定稿与去味」一节，AGENTS.md 补同名小节，写清三种算定稿的情形、`scan_flavor.py --profile tech` 的跑法与「退出 0 才交付」。
@@ -15,6 +19,15 @@
 ### Removed
 
 - `.dsh/skills/ai-flavor-guard.rar` 移出仓库：技能本体已在 `.dsh/skills/ai-flavor-guard/`，归档与目录逐文件相同，留在版本库里是第二份真相。`.gitignore` 同时加一条兜底，`.dsh/skills/` 下的 `.rar`/`.zip`/`.7z` 一律不入库，避免同类归档再被手滑加进来。
+
+### Changed
+
+- **核心工作原则并入框架**（用户确认）：AGENTS.md 写入六条原则与底线；`all-in-fde` **0.15.0** 加入对齐卡（目标/问题/约束/歧义 + 每轮 3–5 条带推荐答案的决策问题）、领域术语核对、结果约束工单（目标/约束/验收证据/交付路径，不写死实现步骤）、brief 与术语表要求；硬门禁、契约、权限、安全、合规、不可逆与证据规则保持固定。
+- 配套技能同步：`kf-research-router` **1.0.5**（SCOPE 复述问题/约束/歧义与 5–10 个领域术语）、`ai-flavor-guard` **0.5.2**（新增规则须带扫描器规则/正反例/回归）、`kf-markdown-to-docx` **1.0.3**（交付前保留退出码/日志与实际成品检查）；README、`docs/all-in-fde-使用流程.md`（v0.15.0）、SKILLS.md、skills.json 已对齐。
+- `docs/所有技能实况台账表.md` 更新为 2026-12-30 现状：8 个技能、当前版本/文件数、all-in-fde 真实加载关系、安装观测与维护检查命令；旧 2026-11-18 快照中“all-in-fde 不存在/0 绑定”等过期结论已移除。
+- `AGENTS.md` 压缩重复的省流/去味/PDF 细节并入工作方式与预算纪律；保留既有未提交的文档指向与移除 graphify 例外改动。
+- `docs/all-in-fde-使用流程.md` 按 all-in-fde **v0.14.1** 重写。新增第 0 节分清 DSH 运行壳与项目验收 harness；新增第 2 节 DSH 侧准备（预设注册、起项目必须选 FDE 主控、会话内不能换预设）；新增第 10 节独立验收 harness（lane、`--seal` 冻结、`harness-check` 只是静态检查、旁路隔离、交付后维护、旧项目补装）；同步 E2.6 能力矩阵、S16 反向操作、壳/体分层、E6-11 串跑、场景注册表硬契约、detached 验收服务、配套技能自动加载。七道门、46 项检查。
+- README 与 AGENTS.md 的指向改为新章节号（全程表第 14 节、七道门第 15 节、harness 第 10 节）。
 
 ## [0.9.1] - 2026-11-23
 
@@ -130,10 +143,6 @@
 ### Removed
 
 - 删除 `scripts/sync-runtime.mjs`、`.githooks/post-commit`、`docs/runtime-sync.md`：两份副本合并成一份后，同步与钩子没有存在意义。
-
-### Notes
-
-- 运行时另行安装、不属于本仓库的技能（`graphify`）按名字列进 `.gitignore`，不随仓库分发。
 
 ## [0.3.0] - 2026-11-19
 

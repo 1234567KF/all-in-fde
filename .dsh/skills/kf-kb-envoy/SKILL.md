@@ -2,7 +2,7 @@
 name: kf-kb-envoy
 description: Karpathy LLM Wiki 知识库：把 raw/ 原件摄入为 wiki/ 结构化知识，提供 9 项 lint、审查标准、术语规则与门禁条件，并与 all-in-md 双向联动。用于资料入库、知识问答、知识库健康检查和文档审查前的规则查询。遇到 raw/ 或资料中的 PDF 时自动先用 kf-pdf-reader 解析再读。
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # kf-kb-envoy — Knowledge Base Envoy
@@ -67,7 +67,8 @@ kf-kb-envoy                        all-in-md
 <skill-dir>/
 ├── AGENTS.md  ← Schema 规则（含 9 项 lint）
 ├── SKILL.md   ← 技能定义
-└── README.md
+├── README.md
+└── scripts/lint_kb.mjs  ← 9 项 lint 的机械检查脚本
 ```
 
 > all-in-md 未安装时跳过 Phase 4 联动，知识库摄入、lint 与问答独立完成。
@@ -77,6 +78,14 @@ kf-kb-envoy                        all-in-md
 | 命令 | 行为 |
 |------|------|
 | "摄入文件" / "ingest" | 读 raw/ → 级联更新 wiki/ → 更新 index → 追加 log |
-| "lint" / "检查知识库" | 执行 9 项检查（死链/孤立页/矛盾/过期/置信度/格式等） |
+| "lint" / "检查知识库" | 先跑 `scripts/lint_kb.mjs` 做机械检查，再按提醒人工复核矛盾/过期/低置信度 |
 | "更新知识库" | 全量扫描 raw/ → ingest → lint → 报告 |
 | "审核这份文档" | Phase 4 联动 → 从 wiki 提取标准 → 调用 all-in-md review |
+
+## 9 项 lint 脚本
+
+```powershell
+node "<技能目录>/scripts/lint_kb.mjs" --root <项目根或 kb 目录> --now YYYY-MM-DD
+```
+
+机械项：1 死链、2 孤立页、5 缺失来源、6 缺失概念、8 index 同步、9 格式合规。3 待审核冲突、4 过期断言、7 低置信度输出提醒，交人工复核。`--json` / `--out <文件>` / `--strict` 可选；退出码 0 无 error，1 有 error（strict 下 warning 也算失败），2 参数或路径错误。脚本只按 schema 做确定性检查，不替代冲突裁决、来源可信度与知识正确性审阅。

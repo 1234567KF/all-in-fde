@@ -12,8 +12,6 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skillsDir = join(repoRoot, '.dsh', 'skills');
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'output', 'uploads']);
-// 运行时另行安装、不受本仓库管理的技能，按名字跳过（同步维护 .gitignore 里的同名条目）
-const SKIP_SKILLS = new Set(['graphify']);
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const REQUIRED = ['SKILL.md', 'META.json', 'PROVENANCE.md', 'CHANGELOG.md'];
 const META_FIELDS = ['name', 'version', 'entry', 'description', 'license', 'redistributable'];
@@ -49,6 +47,11 @@ function validateFrontmatter(text) {
       continue;
     }
     const key = kv[1];
+    const value = (kv[2] || '').trim();
+    // YAML plain scalar 中 `: ` 会被当作映射分隔符；引号/块标量（>/|）除外。
+    if (value && !/^(?:[|>][-+]?|["'])/.test(value) && /:(?:\s|$)/.test(value)) {
+      problems.push(`顶层标量含英文冒号加空格：${key}（YAML 会把它当映射分隔符，DSH 会跳过该技能）`);
+    }
     topKeys.set(key, (topKeys.get(key) || 0) + 1);
   }
   for (const [key, n] of topKeys) {
@@ -101,7 +104,7 @@ function walk(dir, acc = { files: 0, bytes: 0 }) {
 }
 
 const entries = readdirSync(skillsDir, { withFileTypes: true })
-  .filter((e) => e.isDirectory() && !SKIP_DIRS.has(e.name) && !SKIP_SKILLS.has(e.name))
+  .filter((e) => e.isDirectory() && !SKIP_DIRS.has(e.name))
   .map((e) => e.name)
   .sort();
 

@@ -1,8 +1,8 @@
 ---
 name: token-budget
-description: Token 预算与节省策略。用户说“统计 / 看计费 / 看板”，或提到 token-budget、省 token、预算、成本、节省，或 all-in-fde 任务开始/收尾时加载；先判断类型与峰谷，再执行；统计时生成当前工作空间的 dashboard。
+description: Token 预算与上下文治理策略。判断类型、峰谷与读取策略，提供 plan/brief/squeeze/verify/stat；按需做上下文审计、规则大扫除、技能文字瘦身与盲法消融（scripts/context-audit.mjs）；用户说“统计 / 看计费 / 看板”或提到 token-budget、省 token、预算、成本、节省、上下文审计时加载；统计时生成当前工作空间的 dashboard。
 metadata:
-  version: "0.4.3"
+  version: "0.5.0"
 ---
 
 # token-budget
@@ -19,7 +19,7 @@ node "<Base directory>/scripts/plan.mjs" --task "<用户原话>" --json
 
 按返回的 `type`、`playbook`、`model`、`effort`、`readStrategy`、`subagents` 执行。类型判断错了用 `--type doc|code|ppt|research` 覆盖。
 
-## 五个动作
+## 六个动作
 
 以下 `scripts/...` 都相对技能 Base directory。
 
@@ -30,6 +30,7 @@ node "<Base directory>/scripts/plan.mjs" --task "<用户原话>" --json
 | `squeeze` | `scripts/squeeze.mjs <日志/JSON> --out <压缩文件> --json` | 可逆压缩，`retrieve <id>` 取原文 |
 | `verify` | `scripts/verify.mjs --task "<#task>"` | 调 dsh-cost 做 A/B |
 | `stat` | `scripts/stat.mjs` | 生成当前工作空间看板 |
+| `audit` | `scripts/context-audit.mjs --root <仓库> --check` | 盘点常驻/按需文本与预算；只测量，不决定删留 |
 
 ## 统计 / 看板（任何工作空间）
 
@@ -51,6 +52,16 @@ node "<Base directory>/scripts/stat.mjs"
 - 看板含总账、按日、每条 H2A 指令、A2A 子代理下钻。
 
 脚本只读会话日志，不调用模型、不产生 token。统计结果要数字时，读看板或跑 `report`，不要重新生成 Markdown 长文。
+
+## 上下文审计 / 规则大扫除（按需）
+
+用户说“上下文审计 / 规则大扫除 / 技能文字瘦身 / 盲法消融 / 规则太多 / 换模型后重审”，或改过 AGENTS.md、SKILL.md、规则文档后：
+
+```powershell
+node "<Base directory>/scripts/context-audit.mjs" --root <仓库> --check
+```
+
+先盘点（常驻根指令、技能 description、SKILL.md、按需 references、文档）并检查预算，再读 [references/context-audit.md](references/context-audit.md) 做逐项分类、代码化与盲法消融。**硬门禁、安全、合规、权限、不可逆与操作护栏不参与删减或放权；先对齐再执行，只问能改变决策的问题；完成要附命令输出或评分卡证据。**
 
 ## 规则
 
@@ -92,6 +103,6 @@ node "<Base directory>/scripts/stat.mjs"
 
 ## 文件
 
-`references/policy.md`（决策表/压缩矩阵）、`references/playbook-{doc,code,ppt,research}.md`、`scripts/{plan,brief,squeeze,verify,stat,install,doctor,package,sync-vendor}.mjs`、`vendor/dsh-cost/`。细节按需读，不要整包塞进上下文。
+`references/policy.md`（决策表/压缩矩阵）、`references/context-audit.md`（上下文审计与规则存留）、`references/playbook-{doc,code,ppt,research}.md`、`scripts/{plan,brief,squeeze,verify,stat,context-audit,install,doctor,package,sync-vendor}.mjs`、`scripts/context-audit.test.mjs`、`vendor/dsh-cost/`。细节按需读，不要整包塞进上下文。
 
 绑定 dsh-cost；先跑 `scripts/doctor.mjs` 检查。

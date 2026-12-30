@@ -1,6 +1,6 @@
 {
   "name": "kf-research-router",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "entry": "SKILL.md",
   "description": "按场景与深度做调研、查新与事实核查：AnySearch 检索（含 academic/ip/legal 等纵向域）→ 精读原文 → 三角验证 → 冲突处理 → 成稿；产出带证据账本（sources/evidence/claims.jsonl）与引用报告的结论。用于“调研/深度调研/研究/文献综述/查新/事实核查/对比分析/舆情”或显式调用；检测到 paper-search、浏览器抓取、ARS 等后端会自动升级路径。Triggers: deep research, research, literature review, patent search, fact-check。1–2 次搜索可答的简单事实查询不走本流水线。",
   "license": "MIT",

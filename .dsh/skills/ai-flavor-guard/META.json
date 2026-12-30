@@ -1,6 +1,6 @@
 {
   "name": "ai-flavor-guard",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "entry": "SKILL.md",
   "description": "按文体与语境控制中文 AI 味，并检查交付物与多输出面。生成/改写正式文档、对外文案、网页或对话时加载；用户说“太像 AI / 太官方 / 太模板 / 豆包体 / 去 AI 味 / 别用黑话”或要编写禁用词、文案审查清单也触发。先按档写，交付前跑 scan_flavor.py（md/txt）或 scan_surface.py（docx/HTML/字幕）；含黑话、对举排比、豆包体口癖（AF-17）与交付完整性检查，保留术语、数字和代码。",
   "license": "MIT",

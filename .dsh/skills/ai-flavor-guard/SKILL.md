@@ -2,7 +2,7 @@
 name: ai-flavor-guard
 description: 按文体与语境控制中文 AI 味，并检查交付物与多输出面。生成/改写正式文档、对外文案、网页或对话时加载；用户说“太像 AI / 太官方 / 太模板 / 豆包体 / 去 AI 味 / 别用黑话”或要编写禁用词、文案审查清单也触发。先按档写，交付前跑 scan_flavor.py（md/txt）或 scan_surface.py（docx/HTML/字幕）；含黑话、对举排比、豆包体口癖（AF-17）与交付完整性检查，保留术语、数字和代码。
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 ---
 
 # AI Flavor Guard
@@ -64,6 +64,10 @@ metadata:
 - **正文与批注边界**：正文只留确定内容；拿不准的写批注（`{{批注: ...}}`）。`audit_deliverable.py` 只读正文 `word/document.xml`，不读 comments.xml；占位按“据实填 / 授权内部值 / 删除或写边界”处理，不编造，不用补签或合成截图“消除待补”。
 - **红线与分诊**：不把“像 AI 写的”当事实结论；`python-docx` 元数据只是线索，不清洗冒充人工；不补签名、印章、截图，不代填生产参数或“已完成”，不编造缺失事实。真值未定只报需确认，由单一来源责任人按事实账本裁决；带 `authority` 的与权威源不符 → 必须修。合法 `${...}`、`@Wps`、`～`、`if (!...)`、有对象与来源的实测通过率（100%）、领域短语、容器路径、外部可研引用 → 误报保留，不改内容。安全类发现只报位置并遮蔽值，不回显口令或令牌；扫描报告不当整改表批量改写。整改表按 [evidence-triage.md](references/evidence-triage.md) 分诊 **A 字面可直改 / B 需核实或人工办理 / C 不按 AI 味改写**。遇到需审查的 `.pdf` 先自动用 `kf-pdf-reader` 解析（本地 MinerU），不等待点名；解析结果不等于原件，版式、页码、签章与渲染指纹仍看原件。
 - **流程与报告**：① 定体裁范围（合同名、项目名、交付范围分开）→ ② 建事实账本与声明清单（无证据的资质、状态不写）→ ③ 先查再改（语言、结构、对账并行，A/B/C 分诊）→ ④ 拟改并标注依赖（B 类写“需谁提供什么”，授权内部值入 assumptions）→ ⑤ 语义复核（不删限定条件，不把未交报告改成已完成）→ ⑥ 渲染、对齐、归档（用实际 Word/LibreOffice 更新目录页码；散件与压缩包同版并记 SHA-256）。报告顶部四块看板分开：语言层 AF、字面结构 DG、事实一致 DG、证据与资质；不给总分，结论用“可提交 / 有阻断裂项 / 事实待确认”；每条发现附证据等级 E1–E5、责任归属与状态。完整判据在 delivery-integrity.md；作者向清单见 [author-guide.md](references/author-guide.md)；回归 `python tests/run_delivery_regression.py`。
+
+## 规则维护
+
+新增或修改规则时，必须同时更新对应扫描器的正则/词表、正反例夹具与回归测试（`tests/run_delivery_regression.py` 或 `tests/run_surface_regression.py`），并复跑 `scan_flavor.py` 自检；只加长说明不收。规则文字必须有明确执行载体（脚本/测试）；无法机械化的语义项才留在自检清单，交给审阅者逐项判断。上下文预算与文字存留实验按 `token-budget` 的 `references/context-audit.md` 执行；硬禁令、事实/数字边界与合规要求不参与删减实验。
 
 ## 参考资源（按需加载，不要全读）
 

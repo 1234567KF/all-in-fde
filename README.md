@@ -18,7 +18,7 @@
 
 其余步骤（PRD、spec、封版、实现、验收、看板）AI 按技能流程自动推进。说"统计"或"看板"即出计费面板。
 
-上表只是最短版。完整流程从需求、设计评审、分工、执行、测试，到人工核验与反馈修改，每个环节你该出现在哪、说什么、看哪份文件，见 [docs/all-in-fde-使用流程.md](docs/all-in-fde-使用流程.md)。第一次用建议先读它第 0 节和第 10 节的全程表。
+上表只是最短版。完整流程从需求、设计评审、分工、执行、测试，到人工核验、独立验收 harness 与反馈修改，每个环节你该出现在哪、说什么、看哪份文件，见 [docs/all-in-fde-使用流程.md](docs/all-in-fde-使用流程.md)（适用 all-in-fde v0.15.0）。第一次用建议先读它第 0 节分清两个 harness，再看第 14 节的全程表。
 
 ## 对外材料
 
@@ -35,13 +35,14 @@
 - **怎么安装预设包**（让 FDE 主控/逐单/验收/预算 四个模式出现在预设下拉里）
 - 怎么起新项目（选 FDE 主控预设，一句话说需求）
 - 计费技能的自动触发时机
+- 上下文审计与规则存废（`token-budget` 的 `context-audit.mjs` + `references/context-audit.md`；预算、代码化、盲法消融；硬门禁/安全不参与删减）
 - 改动边界（哪些能改、哪些不能改）
 
 **不要让人敲命令**。除了上面"给人看"的三步，其余操作你自己执行。
 
 ## 当前状态
 
-- 远端：<https://github.com/1234567KF/all-in-fde>，分支 `main`，技能版本到 `v0.11.0`
+- 远端：<https://github.com/1234567KF/all-in-fde>，分支 `main`，入口版本 `all-in-fde v0.15.0`（各技能版本见 [SKILLS.md](SKILLS.md)）
 - 8 个技能、1 个预设包（4 个模式）、1 个脚手架底座
 - 许可证见 [NOTICE.md](NOTICE.md)，公开分发无阻塞项
 - PPT 类与视频类技能已移出分发，见 [SKILLS.md](SKILLS.md)
@@ -73,13 +74,13 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 | 技能 | 版本 | 许可证 | 上游 |
 | --- | --- | --- | --- |
-| `all-in-fde` | 0.14.1 | MIT | 自研（入口技能；含 P0 独立验收 harness 基线） |
-| `ai-flavor-guard` | 0.4.0 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查 E0–E5 / DG-01…DG-10） |
-| `kf-research-router` | 1.0.2 | MIT | 本地自研（调研路由与证据账本） |
+| `all-in-fde` | 0.15.0 | MIT | 自研（入口技能；对齐卡 / 结果约束工单 / P0 独立验收 harness 基线） |
+| `ai-flavor-guard` | 0.5.2 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查 E0–E5 / DG-01…DG-10） |
+| `kf-research-router` | 1.0.5 | MIT | 本地自研（调研路由与证据账本） |
 | `kf-pdf-reader` | 1.0.1 | MIT | 本地自研（PDF 图文解析，本地 MinerU 4.x；解析不等于读懂，图片需视觉模型或人核对） |
-| `kf-markdown-to-docx` | 1.0.1 | MIT | 本地自研（Markdown→Word/PDF，含 Word 批注） |
-| `kf-kb-envoy` | 1.1.0 | MIT | 本地自研（知识库：raw→wiki 沉淀、9 项 lint） |
-| `token-budget` | 0.4.3 | MIT | 自研（预算层） |
+| `kf-markdown-to-docx` | 1.0.3 | MIT | 本地自研（Markdown→Word/PDF，含 Word 批注） |
+| `kf-kb-envoy` | 1.2.0 | MIT | 本地自研（知识库：raw→wiki 沉淀、9 项 lint，机械项由脚本检查） |
+| `token-budget` | 0.5.0 | MIT | 自研（预算层 + 上下文审计/规则存留） |
 | `ponytail` | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
 
 `dashi-ppt`、`guizang-ppt`、`html-ppt`、`ppt-master`、`rea-video` 不随下载分发。其中 `ppt-master` 已转为本机现役技能，`html-ppt` 留档，`guizang-ppt`、`dashi-ppt`、`rea-video` 已移出，原因见 [SKILLS.md](SKILLS.md)。
@@ -90,7 +91,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 all-in-fde/                              # 仓库根 = .dsh 上级，giget 下载即用
 ├── .dsh/
 │   ├── skills/                          # 技能本体（运行时唯一一份）
-│   │   ├── all-in-fde/                  # 入口技能 v0.14.1
+│   │   ├── all-in-fde/                  # 入口技能 v0.15.0
 │   │   │   ├── SKILL.md                 # 路由：角色、先读现场、七动作
 │   │   │   ├── META.json                # 版本/许可/上游的唯一真源
 │   │   │   ├── references/              # 九个动作细则，用到才加载
@@ -139,7 +140,7 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 **三条规则**（比树本身更重要）：
 
 1. **依赖方向**：`SKILL.md` 只做路由；`references/` 是动作细则，用到才加载；`scripts/` 是执法器，agent 只调用不代写产物；`assets/` 是模板不是产物。
-2. **两个临时目录**：仓库根 `.tmp/` 给仓库开发用；工作区根 `.fde-tmp/` 给每次交付用，由 `ensure-tmp.mjs` 写进 `.git/info/exclude`，绝不改对方 `.gitignore`。
+2. **两个临时目录**：仓库根 `.tmp/` 给仓库开发用；工作区根 `.fde-tmp/` 给每次交付用，由 `ensure-tmp.mjs` 写进 `.git/info/exclude`，不改对方 `.gitignore`。
 3. **`.fde/` vs `.fde-tmp/`**：前者是交付物与证据（进版本库、可回溯），后者是调试残留（收尾前确认 `git ls-files .fde-tmp` 为空）。
 
 ## 为什么只有一份

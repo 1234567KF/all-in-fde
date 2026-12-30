@@ -1,6 +1,6 @@
 {
   "name": "kf-markdown-to-docx",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "entry": "SKILL.md",
   "description": "Convert Markdown to high-quality DOCX with Pandoc templates, Word template integration, Mermaid diagrams, tables, and inline Word comments (`{{批注: ...}}`), or export to PDF via KaTeX + headless browser. Use when the user needs to export Markdown to Word or PDF—especially papers, standards, and technical documentation with formulas, flowcharts, tables, or formal delivery requirements.",
   "license": "MIT",

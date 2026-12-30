@@ -1,0 +1,29 @@
+{"id": "E1", "source_id": "S1", "quote": "your prompts should feel a little delusional", "locator": "01:54–01:58 画面 @poteto 帖文（OCR）", "added": "2026-12-30T02:34:28Z"}
+{"id": "E2", "source_id": "S1", "quote": "learn new words. you can only ask for what you can imagine", "locator": "02:28–02:32 画面（OCR）", "added": "2026-12-30T02:34:28Z"}
+{"id": "E3", "source_id": "S1", "quote": "用你自己的話講一遍", "locator": "01:58–02:06 口播转写", "added": "2026-12-30T02:34:28Z"}
+{"id": "E4", "source_id": "S1", "quote": "Ask me questions about how I make decisions, where I get my information, how I check the work, and when you should ask me for help.", "locator": "02:48–02:56 画面提示词（OCR）", "added": "2026-12-30T02:34:29Z"}
+{"id": "E5", "source_id": "S1", "quote": "用实证证明你做对了", "locator": "03:16–03:22 画面提示词（OCR）", "added": "2026-12-30T02:34:29Z"}
+{"id": "E6", "source_id": "S7", "quote": "让 AI 用自己的话复述一遍：你觉得我的目标是什么？我正在试图解决什么问题？", "locator": "§1 动手前先对齐目标", "added": "2026-12-30T02:34:29Z"}
+{"id": "E7", "source_id": "S7", "quote": "把需求目标说清、把验证机制搭好，然后大胆让 AI 放手去干", "locator": "§最后哔哔", "added": "2026-12-30T02:34:29Z"}
+{"id": "E8", "source_id": "S7", "quote": "能用代码和测试拦住的规则转成硬检查，剩下的分组盲测打分，没效果的一律删掉", "locator": "§4 大胆删掉多余的规则文档", "added": "2026-12-30T02:34:29Z"}
+{"id": "E9", "source_id": "S2", "quote": "并尽可能用可执行代码、类型、lint规则和测试替换它们。然后用实证证明哪些文本确实值得占用上下文窗口。", "locator": "00:02–00:06 画面提示词（OCR）", "added": "2026-12-30T02:34:29Z"}
+{"id": "E10", "source_id": "S2", "quote": "在保留任何剩余指令/技能之前，先进行盲法消融评估", "locator": "00:04–00:06 画面提示词（OCR）", "added": "2026-12-30T02:34:29Z"}
+{"id": "E11", "source_id": "S2", "quote": "预先登记精简规则（例如：除非较大的文本集的中位数得分至少比较小的文本集高出2分，否则丢弃较大的文本集）", "locator": "00:04–00:06 画面提示词（OCR）", "added": "2026-12-30T02:34:30Z"}
+{"id": "E12", "source_id": "S2", "quote": "仅领域相关指令", "locator": "00:04–00:06 画面条件 B（OCR）", "added": "2026-12-30T02:34:30Z"}
+{"id": "E13", "source_id": "S2", "quote": "转化为测试或lint规则，而不是新的文字。", "locator": "00:06–01:04 画面提示词（OCR）", "added": "2026-12-30T02:34:30Z"}
+{"id": "E14", "source_id": "S4", "quote": "pstack helps you write less, but higher quality code.", "locator": "README 开头", "added": "2026-12-30T02:34:30Z"}
+{"id": "E15", "source_id": "S4", "quote": "replaces enforceable claims with code, types, lints, or tests, deletes dead prose, and drops surviving text that fails blinded ablation.", "locator": "README §skills → /no-prose", "added": "2026-12-30T02:34:30Z"}
+{"id": "E16", "source_id": "S5", "quote": "Delete claims that restate code, types, package scripts, or rules an existing linter or compiler check already enforces.", "locator": "§2 Enforce first and delete dead prose / step 1", "added": "2026-12-30T02:34:30Z"}
+{"id": "E17", "source_id": "S5", "quote": "Never delete an operational, runtime, or security rule based on a speculative sketch for code you did not inspect or edit.", "locator": "§2 / step 3", "added": "2026-12-30T02:34:30Z"}
+{"id": "E18", "source_id": "S5", "quote": "Shrink always-on root files such as `AGENTS.md` and `CLAUDE.md` to concise survivors that checks cannot catch.", "locator": "§2 / step 4", "added": "2026-12-30T02:34:30Z"}
+{"id": "E19", "source_id": "S5", "quote": "Run 3 fresh isolated replicates per condition on clean commits that differ only in the text under test", "locator": "§3 Blinded ablation / item 3", "added": "2026-12-30T02:34:31Z"}
+{"id": "E20", "source_id": "S6", "quote": "Scale the design to the change: skip full evals for mechanical fixes, and use only the controls that can change the merge decision.", "locator": "Playbook/Eval 开头", "added": "2026-12-30T02:34:31Z"}
+{"id": "E21", "source_id": "S3", "quote": "逼它用自己的话复述一遍", "locator": "00:20–00:24 画面（OCR）", "added": "2026-12-30T02:34:31Z"}
+{"id": "E22", "source_id": "S3", "quote": "先问最关键的3到5个问题", "locator": "00:38–00:40 画面/口播（OCR）", "added": "2026-12-30T02:34:31Z"}
+{"id": "E23", "source_id": "S3", "quote": "03 | 只交代目标 | 说清你要什么结果", "locator": "00:50–00:52 画面（OCR）", "added": "2026-12-30T02:34:31Z"}
+{"id": "E24", "source_id": "S3", "quote": "自己能核验，才算完成", "locator": "01:06–01:08 画面（OCR）", "added": "2026-12-30T02:34:31Z"}
+{"id": "E25", "source_id": "S3", "quote": "05 | 定期删规则 | 清理过期的提示词", "locator": "01:14–01:18 画面（OCR）", "added": "2026-12-30T02:34:31Z"}
+{"id": "E26", "source_id": "S3", "quote": "复述 | 反问 | 定目标 | 交证据 | 删规则", "locator": "01:34–01:40 画面总结（OCR）", "added": "2026-12-30T02:34:32Z"}
+{"id": "E27", "source_id": "S1", "quote": "here's how i shipped 2,500 PRs last month to production", "locator": "00:22–00:24 画面标题（OCR）", "added": "2026-12-30T02:34:32Z"}
+{"id": "E28", "source_id": "S2", "quote": "总文本量已从65，418字节精简至324字节", "locator": "01:34–01:58 画面演示结果（OCR）", "added": "2026-12-30T02:34:32Z"}
+{"id": "E29", "source_id": "S4", "quote": "i've worked with millions of lines of code at Meta, Netflix, and Cursor. i'm also on the react core team where i help build and maintain react compiler.", "locator": "README 开头作者自述", "added": "2026-12-30T02:34:32Z"}

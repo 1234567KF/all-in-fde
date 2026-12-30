@@ -1,56 +1,56 @@
 {
   "schemaVersion": 1,
   "totalSkills": 8,
-  "totalFiles": 174,
-  "totalBytes": 1573839,
+  "totalFiles": 179,
+  "totalBytes": 1623429,
   "skills": [
     {
       "name": "ai-flavor-guard",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "license": "MIT",
       "redistributable": true,
       "description": "按文体与语境控制中文 AI 味，并检查交付物与多输出面。生成/改写正式文档、对外文案、网页或对话时加载；用户说“太像 AI / 太官方 / 太模板 / 豆包体 / 去 AI 味 / 别用黑话”或要编写禁用词、文案审查清单也触发。先按档写，交付前跑 scan_flavor.py（md/txt）或 scan_surface.py（docx/HTML/字幕）；含黑话、对举排比、豆包体口癖（AF-17）与交付完整性检查，保留术语、数字和代码。",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 44,
-      "bytes": 528435,
-      "sha256": "627c4626243027a4ef97ffea7995b554ed3056e13ae7eca6f92bb98e5804c9a2"
+      "bytes": 529338,
+      "sha256": "8c22356753a0e070aa6a341861dd7d51ca0839fb97a2e0cea10b316424a4656f"
     },
     {
       "name": "all-in-fde",
-      "version": "0.14.2",
+      "version": "0.15.0",
       "license": "MIT",
       "redistributable": true,
       "description": "把一段需求推进到可验收的小型 IT 系统时使用。触发：用户说「我要做个 XX 系统 / 功能 / 页面」「帮我把这个需求变成能用的东西」「我不会写代码但想要个能管 XX 的工具」「继续上次那个项目」。流程：需求采集表审定 → PRD → 全局契约封版 → 切片分工 → 模块 spec → 逐单实现与自测 → 冷启动验收 → 交付；按需自动调用调研、PDF 解析、Word/PDF 导出、去 AI 味、知识库等配套技能。不用于：纯咨询与文档写作（不交付系统）、已有项目加单个字段、多模块流水线并行的大项目。",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 44,
-      "bytes": 429148,
-      "sha256": "ff0b6da7bbe61db19796a295cf3b3bbda0d90ca692a849c8b43e405faa938de7"
+      "bytes": 433436,
+      "sha256": "63cbdddebd184854550013756de9a59fdf38eae738c6c45b6d70f78dc8530498"
     },
     {
       "name": "kf-kb-envoy",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "license": "MIT",
       "redistributable": true,
       "description": "Karpathy LLM Wiki 知识库：把 raw/ 原件摄入为 wiki/ 结构化知识，提供 9 项 lint、审查标准、术语规则与门禁条件，并与 all-in-md 双向联动。用于资料入库、知识问答、知识库健康检查和文档审查前的规则查询。遇到 raw/ 或资料中的 PDF 时自动先用 kf-pdf-reader 解析再读。",
       "entry": "SKILL.md",
       "upstream": null,
-      "files": 7,
-      "bytes": 15670,
-      "sha256": "920745efbb9393f7bee45cc17382b30dc778ee2c5b8dbaaa89d90e9b7e19fc52"
+      "files": 9,
+      "bytes": 36312,
+      "sha256": "c8dd6b34f72f6e5098ef87cde6410422ef45feec597c46bf638833c829d34553"
     },
     {
       "name": "kf-markdown-to-docx",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "license": "MIT",
       "redistributable": true,
       "description": "Convert Markdown to high-quality DOCX with Pandoc templates, Word template integration, Mermaid diagrams, tables, and inline Word comments (`{{批注: ...}}`), or export to PDF via KaTeX + headless browser. Use when the user needs to export Markdown to Word or PDF—especially papers, standards, and technical documentation with formulas, flowcharts, tables, or formal delivery requirements.",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 17,
-      "bytes": 289698,
-      "sha256": "dd54570c2ea0b28c0b9f767947a65985fc0ed43217c75e37a4ce22ac47fba402"
+      "bytes": 290158,
+      "sha256": "24b2843f9d34359cab9d351478545c820d8c8e74586e3ce4c90dfb64b1ce959c"
     },
     {
       "name": "kf-pdf-reader",
@@ -66,15 +66,15 @@
     },
     {
       "name": "kf-research-router",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "license": "MIT",
       "redistributable": true,
       "description": "按场景与深度做调研、查新与事实核查：AnySearch 检索（含 academic/ip/legal 等纵向域）→ 精读原文 → 三角验证 → 冲突处理 → 成稿；产出带证据账本（sources/evidence/claims.jsonl）与引用报告的结论。用于“调研/深度调研/研究/文献综述/查新/事实核查/对比分析/舆情”或显式调用；检测到 paper-search、浏览器抓取、ARS 等后端会自动升级路径。Triggers: deep research, research, literature review, patent search, fact-check。1–2 次搜索可答的简单事实查询不走本流水线。",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 9,
-      "bytes": 47957,
-      "sha256": "32b3dc4d8191bb4191e80d17f2033d23142c48da437221bd1953181e585fecee"
+      "bytes": 48629,
+      "sha256": "0665e4aaa25897324622b8166dc396331fc11efe325e293a369e320572911e49"
     },
     {
       "name": "ponytail",
@@ -94,15 +94,15 @@
     },
     {
       "name": "token-budget",
-      "version": "0.4.3",
+      "version": "0.5.0",
       "license": "MIT",
       "redistributable": true,
-      "description": "Token 预算与节省策略：判断类型、峰谷和读取策略，提供 plan/brief/squeeze/verify/stat；统计时生成当前工作空间 dashboard；依赖 dsh-cost，可免克隆安装。可脱离 all-in-fde 独立使用（选 fde-budget 预设）。",
+      "description": "Token 预算与上下文治理策略。判断类型、峰谷与读取策略，提供 plan/brief/squeeze/verify/stat；按需做上下文审计、规则大扫除、技能文字瘦身与盲法消融（scripts/context-audit.mjs）；用户说“统计 / 看计费 / 看板”或提到 token-budget、省 token、预算、成本、节省、上下文审计时加载；统计时生成当前工作空间的 dashboard。",
       "entry": "SKILL.md",
       "upstream": null,
-      "files": 40,
-      "bytes": 229935,
-      "sha256": "d279c8429329ed4f9d419a4cc5dfb2b920407fcdec80c79b4e7916c3cebfd725"
+      "files": 43,
+      "bytes": 252560,
+      "sha256": "431d0f0f73f1e8fe28da71f923eca135570204a7cd102d8175206c260e8afb3d"
     }
   ]
 }

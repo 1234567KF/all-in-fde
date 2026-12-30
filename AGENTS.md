@@ -59,7 +59,7 @@ curl -fsSL https://bun.sh/install | bash          # macOS / Linux
 2. 一句话说需求，例如「做个合同管理，能录入、经理审批、批完通知我」。
 3. 技能会先收活、填采集表、等人审定，然后到「起架」——用 `.dsh/starter/liquid-glass-starter` 生成项目，不 clone、不联网。
 
-人问「这流程怎么走 / 我要做什么 / 什么时候轮到我」，指 [docs/all-in-fde-使用流程.md](docs/all-in-fde-使用流程.md)，不要凭印象复述；那份文档第 10 节是全程表，第 11 节是六道门里哪几关要人签字。
+人问「这流程怎么走 / 我要做什么 / 什么时候轮到我」，指 [docs/all-in-fde-使用流程.md](docs/all-in-fde-使用流程.md)，不要凭印象复述；那份文档适用 all-in-fde v0.15.0，第 14 节是全程表，第 15 节是七道门里哪几关要人签字，第 10 节是独立验收 harness（冻结基线、旁路测试、旧项目补装）。
 
 想在**别的工作区**用这套脚手架：在那个目录开 FDE 主控会话，说「用脚手架起这个项目」。技能按顺序找脚手架坐标：
 
@@ -70,35 +70,29 @@ curl -fsSL https://bun.sh/install | bash          # macOS / Linux
 ## 改动边界
 
 - `.dsh/starter/` 是**模板底座**，不要改。要定制请在生成出来的项目里改。
-- `.dsh/skills/all-in-fde/` 是技能本体，可以改；改完跑 `node scripts/check-skills.mjs`。
+- `.dsh/skills/all-in-fde/` 是技能本体，可以改；规则先代码化：能机械强制的进脚本/类型/lint/测试，并带正反例与回归；只加长说明不收。改完跑 `node scripts/check-skills.mjs`、`node scripts/check-context-budget.mjs` 与对应技能回归。
 - 中间产物写工作区根目录的 `.fde-tmp/`，由 `scripts/ensure-tmp.mjs` 建好并写进 `.git/info/exclude`，不进版本库。
 
-## 省流与计费（token-budget / dsh-cost）——所有任务通用
+## 工作方式与上下文纪律
 
-本工作区自带计费技能。**不限于 all-in-fde**：任何实质性任务（编码、调研、写文档、分析），AI 都按下面的时机自动执行省流动作，不需要人敲命令。闲聊和单句问答除外。
+**六条已确认的工作原则**：
 
-| 时机 | AI 动作 |
-| --- | --- |
-| 任何实质性任务开工 | 跑 `node .dsh/skills/token-budget/scripts/plan.mjs --task "<用户原话>" --json`，按返回的 `effort`/`readStrategy` 执行；高峰时段把 `suggestDefer` 提示给用户一次，不代做决定 |
-| 派子代理（subagent/fork/workflow 节点） | 先 `brief.mjs --goal ... --max-return 1500` 生成简报，用简报当 prompt，不发裸指令 |
-| 要贴进对话的命令日志超 ~200 行 | 先 `squeeze.mjs <log> --level medium --out <log>.squeezed.log`，引用压缩版；**源代码与文档正文永不压缩** |
-| all-in-fde 收尾 / 用户说"统计""看板""计费" | 跑 `stat.mjs`，present 生成的 dashboard.html |
-| 新会话只说"统计" | token-budget 直接出看板，不走 all-in-fde |
-| all-in-fde 票面有 `#task=` 标签 | Worker prompt 首行带上，供 verify 关联成本 |
+1. 先对齐后执行：复述目标/问题/已知约束，列歧义/矛盾；只问能改变结果的问题（每轮 3–5 个带推荐答案）。
+2. 以结果验收：给目标、约束、验收证据，不写死实现步骤；硬门禁、契约、权限、安全、合规与不可逆边界固定。
+3. 实证才算完成：命令输出、测试结果、截图/录屏、文件哈希、来源链接或证据账本；不接受口头保证。
+4. 规则先代码化：能机械强制的进脚本/类型/lint/测试；新增规则必须带检查与正反例；判断性内容才留短文本。
+5. 上下文预算与按需加载：常驻少而高信号；任务细节放技能/reference；同一规则只留一个权威出处。
+6. 用实测决定文字存留：只对非安全、非操作、非合规文字做 A/B/C 盲法消融与预注册门槛；机械修复跳过完整评估。“往大了提”只指同范围提高质量与验收强度。
 
-红线：质量优先于省钱；脚本缺失或报错时注明一句然后继续，不因省流工具卡住正题。
+**底线**：验收硬门禁、证据等级与事实账本、契约封版、能力矩阵、权限/安全/合规、不可逆操作与授权边界不参与放权或删减。
 
-**跨工作区生效**：在别的工作区开 FDE 主控 / 逐单 / 验收会话时，这些纪律同样适用于该会话的整个生命周期（含后续普通问答）——all-in-fde SKILL.md 已内嵌同样的触发规则。想在别的工作区的**任意**会话（非 all-in-fde）获得此纪律，建会话时选预设「FDE 预算」，或把本节复制到那个工作区的 AGENTS.md。
+**省流与计费**（`token-budget` / `dsh-cost`，不限于 all-in-fde）：
 
-**首次使用需启动 watch**（增量同步会话日志，让看板实时）：
-
-```bash
-node tools/dsh-cost/bin/dsh-cost.mjs watch
-```
-
-watch 跑在后台，不阻塞。重启机器后需重新启动。状态检查：`node tools/dsh-cost/bin/dsh-cost.mjs status`。
-
-**定价表维护**：`tools/dsh-cost/pricing.json` 是源文件，改完跑 `node .dsh/skills/token-budget/scripts/sync-vendor.mjs` 同步到 vendor。标 `_needVerify: true` 的单价是占位估算值，需从各平台控制台核实后覆盖。
+- 任何实质性任务开工：跑 `node .dsh/skills/token-budget/scripts/plan.mjs --task "<用户原话>" --json`，按返回的 `effort`/`readStrategy` 执行；高峰时把 `suggestDefer` 提示用户一次。
+- 派子代理：先 `node .dsh/skills/token-budget/scripts/brief.mjs --goal ... --max-return 1500` 生成简报；日志超 ~200 行先 `node .dsh/skills/token-budget/scripts/squeeze.mjs ...`；质量优先于省钱。
+- all-in-fde 收尾 / 用户说“统计”“看板”：跑 `node .dsh/skills/token-budget/scripts/stat.mjs`，present 生成的 dashboard。
+- 首次安装时的 watch 与定价表维护见根 `README.md`「给人看：你需要做什么」；`token-budget` 未装时跳过并注明，不阻塞。
+- 改框架/技能/规则：先读 `token-budget/references/context-audit.md`，再跑 `node scripts/check-context-budget.mjs` 与 `node scripts/check-skills.mjs`；只加长文字、无执行载体与回归的规则不收。
 
 ## 文档定稿时跑去味扫描（ai-flavor-guard）
 

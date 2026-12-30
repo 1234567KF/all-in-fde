@@ -135,6 +135,8 @@ confidence: high | medium | low
 | 8 | **index.md 同步** | 检查 wiki/meta/index.md 是否包含所有 wiki 页面 |
 | 9 | **格式合规** | 检查所有页面是否有 YAML frontmatter 和 `来源:` 标注 |
 
+机械项可运行 `node <技能目录>/scripts/lint_kb.mjs --root <项目根或 kb 目录>`；冲突裁决、来源可信度与知识正确性仍需人工复核。
+
 ---
 
 ## 日常操作

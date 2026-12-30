@@ -3,7 +3,7 @@ name: kf-research-router
 description: >-
   按场景与深度做调研、查新与事实核查：AnySearch 检索（含 academic/ip/legal 等纵向域）→ 精读原文 → 三角验证 → 冲突处理 → 成稿；产出带证据账本（sources/evidence/claims.jsonl）与引用报告的结论。用于“调研/深度调研/研究/文献综述/查新/事实核查/对比分析/舆情”或显式调用；检测到 paper-search、浏览器抓取、ARS 等后端会自动升级路径。Triggers: deep research, research, literature review, patent search, fact-check。1–2 次搜索可答的简单事实查询不走本流水线。
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
 ---
 
 # kf-research-router
@@ -53,6 +53,7 @@ metadata:
 SCOPE → PLAN → RETRIEVE → TRIANGULATE → SYNTHESIZE → CRITIQUE（deep+）→ PACKAGE。
 
 - 每档的轮次、查询数、来源数、停止条件见 protocol.md §1–2。
+- **SCOPE 先对齐**：用 1–3 行复述研究问题/目标、已知约束、歧义或矛盾；同时列 5–10 个领域术语（用户原词、来源术语、同义词）。术语拿不准时先查一手来源或问内行，不用外行词猜问题；含糊且会改变结论时按 §2 最多问 2 问。
 - RETRIEVE 用 `batch_search` 并行；关键来源必须 `extract` 全文精读，不只读搜索摘要。
 - **关键来源是 PDF 时**（搜索结果直接给 PDF 链接、论文全文、报告/标准、本地资料中的 `.pdf`）：`extract` 抓不全或结果是 PDF 时，下载到本地并自动用 `kf-pdf-reader` 解析；按 `markdown.md` 读正文与表格，重要图表看 `images/`，引用写页码。不必等用户说「请用 PDF 技能」。
 - deep/exhaustive 用 subagent 按子问题分片：先用 token-budget 的 brief.mjs 生成简报，子代理返回 ≤1500 token，详情写文件；并发 ≤4。

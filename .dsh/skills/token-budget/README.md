@@ -31,6 +31,8 @@ node skills/token-budget/scripts/verify.mjs --task doc-review-01 --base A --cand
 | `scripts/brief.mjs` | 生成子代理简报 | 返回上限默认 1500 token |
 | `scripts/squeeze.mjs` | 日志/JSON 可逆压缩 | 拒绝 `.js/.py/.md/.docx` 等；原文落盘 |
 | `scripts/verify.mjs` | 复用 `tools/dsh-cost` 做 A/B | 需要先 `sync` 账本 |
+| `scripts/context-audit.mjs` | 上下文盘点与预算检查（常驻/description/SKILL/references/docs） | 只测量；`--check` 违例退出 1；不决定删留 |
+| `scripts/context-audit.test.mjs` | 上下文审计脚本测试 | `node --test`，无网络 |
 | `scripts/install.mjs` | 装/卸 DSH 目录联接 | 不删除技能目录 |
 | `scripts/selftest.mjs` | 自检 | 无网络、无真实会话 |
 
@@ -45,6 +47,7 @@ skills/token-budget/
   LICENSE
   references/
     policy.md
+    context-audit.md
     playbook-doc.md
     playbook-code.md
     playbook-ppt.md
@@ -58,6 +61,8 @@ skills/token-budget/
     doctor.mjs
     package.mjs
     sync-vendor.mjs
+    context-audit.mjs
+    context-audit.test.mjs
     selftest.mjs
     lib/common.mjs
     lib/dsh-cost.mjs

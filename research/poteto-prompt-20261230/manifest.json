@@ -1,0 +1,29 @@
+{
+ "topic": "三支 B 站“土豆姐”视频调研及对现有框架技能的修改方案",
+ "tier": "standard",
+ "created": "2026-12-30T02:34:27Z",
+ "scenario": "通用议题 + 既有框架技能评审",
+ "routes": [
+  "B站 API 元数据/评论",
+  "本地 faster-whisper 转写",
+  "RapidOCR 帧文字识别",
+  "pstack GitHub 一手文档",
+  "二手文章交叉印证"
+ ],
+ "backends": {
+  "bilibili_api": "available",
+  "faster-whisper": "local small via ModelScope",
+  "rapidocr": "local",
+  "github_raw": "available",
+  "AnySearch": "unavailable during run (TLS)",
+  "web_search": "available"
+ },
+ "assumptions": [
+  "视频观点不等于模型/平台技术结论",
+  "二创视频的转写/OCR 可能有错字；关键原句以画面提示词与一手文档交叉核对",
+  "修改方案为工程推断，待用户确认后再实施"
+ ],
+ "rounds": 2,
+ "stop_reason": "三支视频内容与 pstack /no-prose、eval 原文已交叉；进一步查证对本次方案边际收益低；未独立复核业绩数字",
+ "request": "调研这三支 B 站视频的要义，形成对现有框架技能的修改方案；核心要义先与用户确认，暂不修改技能文件"
+}

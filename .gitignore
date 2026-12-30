@@ -13,8 +13,6 @@
 !/.dsh/skills/
 !/.dsh/bundles/
 !/.dsh/starter/
-# 运行时另行安装、不属于本仓库的技能，按名字排除
-/.dsh/skills/graphify/
 # 技能目录里只放技能本体：压缩包、备份、导出件一律不入库
 /.dsh/skills/*.rar
 /.dsh/skills/*.zip

@@ -14,14 +14,14 @@
     └── meta/
 ```
 
-技能目录内只有 `SKILL.md`、`AGENTS.md`、`README.md`；数据和技能分离，避免多份副本漂移。
+技能目录内是 `SKILL.md`、`AGENTS.md`、`README.md` 与 `scripts/lint_kb.mjs`（9 项 lint 的机械检查）；数据和技能分离，避免多份副本漂移。
 
 ## 使用方法
 
 1. 把待摄入的原始文档放进 `kb/raw/`（按主题建子目录也可以）
 2. 对 Agent 说 **"摄入"** — 自动读 `kb/raw/` → 生成 `kb/wiki/` 页面 → 更新索引
 3. 提问时自动路由到 `kb/wiki/` 查询
-4. 定期说 **"做 lint 检查"** 维护一致性
+4. 定期说 **"做 lint 检查"** 维护一致性；机械项由 `node scripts/lint_kb.mjs --root <项目或kb目录>` 检查，冲突/过期/低置信度交人工复核
 
 ## 技术来源
 

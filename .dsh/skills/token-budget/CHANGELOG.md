@@ -1,5 +1,17 @@
 # 变更记录
 
+## [0.5.0] - 2026-12-30
+
+### Added
+
+- 并入上下文审计与规则存留能力（用户确认方案）：新增 `references/context-audit.md`，写明六条工作原则、盘点分类、代码化、A/B/C 盲法消融、预注册门槛与边界——硬门禁、安全、合规、权限、不可逆与操作护栏不参与删减或放权。
+- 新增 `scripts/context-audit.mjs`：盘点常驻根指令、技能 description、SKILL.md、按需 references 与 docs；默认预算 description ≤400、SKILL.md ≤10,000、根指令 ≤6,000 字符；`--check` 违例退出 1，支持 `--json` / `--out`；只测量，不决定删留。
+- 新增 `scripts/context-audit.test.mjs`：覆盖折叠 description 解析、预算/违规、CLI 退出码。
+
+### Changed
+
+- `SKILL.md`：动作表增 `audit`，新增「上下文审计 / 规则大扫除（按需）」章节与触发；description 增上下文审计/盲法消融触发；README 同步脚本表与目录。
+
 ## [0.4.3] - 2026-11-23
 
 ### Fixed

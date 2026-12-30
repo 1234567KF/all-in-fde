@@ -7,7 +7,7 @@ description: >-
   papers, standards, and technical documentation with formulas, flowcharts, tables, or formal
   delivery requirements.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # kf-markdown-to-docx — Markdown 转 DOCX / PDF
@@ -79,5 +79,6 @@ python scripts/md2pdf.py input.md -o output.pdf --preset standard
 - 表格单元格套用模板“表格文本”样式且边框完整；图片居中、无缩进、宽度不超页面可用宽度；列表缩进归零；分割线不残留；代码块无灰底。
 - DOCX 已移除 `documentProtection`；`Body Text` / `正文文本` 等正文样式归一化为 `Normal` / `正文`；章节编号与 Markdown 源一致；交叉引用可追溯（映射描述用“映射”非“统一”）。
 - 批注：`{{批注: 内容}}` 已转为 Word 原生批注，正文无标记；需要时用 `DOCX_COMMENT_AUTHOR` 指定作者。
+- 实证：保留转换/导出命令的退出码与输出日志；实际打开成品核对版式（或保存渲染截图）；交付说明附这些检查结果，不只写“已完成”。
 
 转换脚本与模板的完整说明见 [references/setup.md](references/setup.md) 与 [references/troubleshooting.md](references/troubleshooting.md)。
