@@ -43,9 +43,9 @@
 ## 当前状态
 
 - 远端：<https://github.com/1234567KF/all-in-fde>，分支 `main`，入口版本 `all-in-fde v0.15.0`（各技能版本见 [SKILLS.md](SKILLS.md)）
-- 8 个技能、1 个预设包（4 个模式）、1 个脚手架底座
+- 9 个技能、1 个预设包（4 个模式）、1 个脚手架底座
 - 许可证见 [NOTICE.md](NOTICE.md)，公开分发无阻塞项
-- PPT 类与视频类技能已移出分发，见 [SKILLS.md](SKILLS.md)
+- 大型 PPT 类与视频类技能已移出分发；用户自研的 `pptx-crimson-formal` 已随技能库分发，见 [SKILLS.md](SKILLS.md)
 
 ## 安装
 
@@ -59,7 +59,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 
 ```text
 <项目路径>\.dsh\
-├── skills\      8 个技能（含脚本与 vendor 依赖）
+├── skills\      9 个技能（含脚本与 vendor 依赖）
 ├── bundles\     fde-presets 子代理预设（主控/逐单/验收/预算）
 └── starter\     liquid-glass-starter 脚手架底座
 ```
@@ -80,6 +80,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 | `kf-pdf-reader` | 1.0.1 | MIT | 本地自研（PDF 图文解析，本地 MinerU 4.x；解析不等于读懂，图片需视觉模型或人核对） |
 | `kf-markdown-to-docx` | 1.0.3 | MIT | 本地自研（Markdown→Word/PDF，含 Word 批注） |
 | `kf-kb-envoy` | 1.2.0 | MIT | 本地自研（知识库：raw→wiki 沉淀、9 项 lint，机械项由脚本检查） |
+| `pptx-crimson-formal` | 1.3.0 | MIT | 用户自研（六套 token 驱动 PPTX 风格：Crimson Formal / Liquid Glass / Tech Blue / Swiss Minimal / Warm Coral / Luminous Clean Tech） |
 | `token-budget` | 0.5.0 | MIT | 自研（预算层 + 上下文审计/规则存留） |
 | `ponytail` | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
 

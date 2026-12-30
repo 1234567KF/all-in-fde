@@ -6,13 +6,17 @@
 
 | 技能 | 版本 | 许可证 | 上游 | 能否公开分发 |
 | --- | --- | --- | --- | --- |
-| `all-in-fde` | 0.2.1 | MIT | 自研 | 可以 |
-| `token-budget` | 0.2.0 | MIT | 自研 | 可以 |
-| `ai-flavor-guard` | 0.1.1 | MIT | 自研 | 可以，保留 `LICENSE` 与版权声明 |
+| `all-in-fde` | 0.15.0 | MIT | 自研 | 可以 |
+| `ai-flavor-guard` | 0.5.3 | MIT | 本地自研 | 可以，保留 `LICENSE` 与版权声明 |
+| `kf-research-router` | 1.0.5 | MIT | 本地自研 | 可以，保留 `LICENSE` 与版权声明 |
+| `kf-pdf-reader` | 1.0.1 | MIT | 本地自研 | 可以，保留 `LICENSE` 与版权声明 |
+| `kf-markdown-to-docx` | 1.0.3 | MIT | 本地自研 | 可以，保留 `LICENSE` 与版权声明 |
+| `kf-kb-envoy` | 1.2.0 | MIT | 本地自研 | 可以，保留 `LICENSE` 与版权声明 |
+| `pptx-crimson-formal` | 1.3.0 | MIT | 用户自研（原 all-in-md 技能库，已迁入） | 可以，保留 `LICENSE` 与版权声明 |
+| `token-budget` | 0.5.0 | MIT | 自研 | 可以，保留 `LICENSE` 与版权声明 |
 | `ponytail` | 5.3.3 | MIT | https://github.com/DietrichGebert/ponytail | 可以，保留 `LICENSE` 与版权声明 |
-| `rea-video` | 0.1.0 | Apache-2.0 | https://github.com/JuneYaooo/rea-video | 已于 2026-12-07 移出分发；需要时按上游重装并保留 `LICENSE` 与版权声明 |
 
-5 个随包技能全部有明确许可证，公开分发没有阻塞项。
+9 个随包技能全部有明确许可证，公开分发没有阻塞项。
 
 ## 已移出分发的技能
 
