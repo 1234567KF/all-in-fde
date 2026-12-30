@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "totalSkills": 8,
   "totalFiles": 179,
-  "totalBytes": 1623429,
+  "totalBytes": 1618228,
   "skills": [
     {
       "name": "ai-flavor-guard",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "license": "MIT",
       "redistributable": true,
       "description": "按文体与语境控制中文 AI 味，并检查交付物与多输出面。生成/改写正式文档、对外文案、网页或对话时加载；用户说“太像 AI / 太官方 / 太模板 / 豆包体 / 去 AI 味 / 别用黑话”或要编写禁用词、文案审查清单也触发。先按档写，交付前跑 scan_flavor.py（md/txt）或 scan_surface.py（docx/HTML/字幕）；含黑话、对举排比、豆包体口癖（AF-17）与交付完整性检查，保留术语、数字和代码。",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 44,
-      "bytes": 529338,
-      "sha256": "8c22356753a0e070aa6a341861dd7d51ca0839fb97a2e0cea10b316424a4656f"
+      "bytes": 524137,
+      "sha256": "bf50b91f1eb1b96fcfe759c22ddcec007cd0fbda8b5a1b4185762647149cb0c4"
     },
     {
       "name": "all-in-fde",

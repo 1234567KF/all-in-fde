@@ -75,7 +75,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 | 技能 | 版本 | 许可证 | 上游 |
 | --- | --- | --- | --- |
 | `all-in-fde` | 0.15.0 | MIT | 自研（入口技能；对齐卡 / 结果约束工单 / P0 独立验收 harness 基线） |
-| `ai-flavor-guard` | 0.5.2 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查 E0–E5 / DG-01…DG-10） |
+| `ai-flavor-guard` | 0.5.3 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查 E0–E5 / DG-01…DG-10） |
 | `kf-research-router` | 1.0.5 | MIT | 本地自研（调研路由与证据账本） |
 | `kf-pdf-reader` | 1.0.1 | MIT | 本地自研（PDF 图文解析，本地 MinerU 4.x；解析不等于读懂，图片需视觉模型或人核对） |
 | `kf-markdown-to-docx` | 1.0.3 | MIT | 本地自研（Markdown→Word/PDF，含 Word 批注） |
