@@ -1,0 +1,30 @@
+{
+  "name": "all-in-fde",
+  "description": {
+    "zh": "把一段需求推进到可验收的小型 IT 系统：主控拆票派发，逐单实现自测，独立验收复核。",
+    "en": "Turn a requirement into an acceptance-ready small IT system: lead splits and dispatches tickets, workers implement, QA verifies independently."
+  },
+  "leader": {
+    "agent": "fde-lead",
+    "name": {
+      "zh": "FDE 主控",
+      "en": "FDE Lead"
+    }
+  },
+  "members": [
+    {
+      "agent": "fde-worker",
+      "name": {
+        "zh": "FDE 逐单",
+        "en": "FDE Worker"
+      }
+    },
+    {
+      "agent": "fde-qa",
+      "name": {
+        "zh": "FDE 验收",
+        "en": "FDE QA"
+      }
+    }
+  ]
+}
