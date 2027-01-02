@@ -263,7 +263,7 @@ function main() {
   console.log('下一步：');
   if (host === 'qoder-cn') {
     console.log('  1. 新开 QoderCN 会话，确认全局技能列表中已出现 9 个技能。');
-    console.log('  2. 可选：按 INSTALL.md 的 QoderCN 章节注册 FDE 角色（智能团队 / 自定义 Agent）。');
+    console.log('  2. 可选：运行 node scripts/qoder-cn-agents.mjs 安装三个 FDE 自定义 Agent。');
   } else {
     console.log('  1. 用 plugin_manager 注册预设包（见 INSTALL.md 第 4 步）。');
     console.log('  2. 新开会话，选择「FDE 主控」。');

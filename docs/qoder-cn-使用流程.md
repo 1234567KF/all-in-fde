@@ -11,9 +11,13 @@ node scripts/install.mjs --host qoder-cn     # 安装依赖与自检，并建全
 node scripts/qoder-cn-link.mjs               # 只建/刷新链接（幂等）
 node scripts/qoder-cn-link.mjs --check       # 只读核验 9 个技能链接
 node scripts/qoder-cn-link.mjs --remove      # 卸载链接（不碰真实目录）
+
+node scripts/qoder-cn-agents.mjs             # 可选：安装三个 FDE 自定义 Agent（幂等）
+node scripts/qoder-cn-agents.mjs --check     # 只读核验三个 Agent 定义
+node scripts/qoder-cn-agents.mjs --remove    # 只删脚本生成的 Agent 文件
 ```
 
-链接位置：`%QODER_HOME%\skills`（默认 `~/.qoder-cn/skills`），可用 `--home DIR` 指定。Windows 使用 junction，macOS/Linux 使用 symlink。
+链接位置：`%QODER_HOME%\skills`（默认 `~/.qoder-cn/skills`），可用 `--home DIR` 指定。Windows 使用 junction，macOS/Linux 使用 symlink。角色 Agent 写到 `%QODER_HOME%\agents`（默认 `~/.qoder-cn/agents`），QoderCN 约 1 分钟内自动发现。
 
 ## 2. 宿主判定
 
@@ -39,7 +43,7 @@ FDE_HOST=dsh node .dsh/skills/token-budget/scripts/stat.mjs
 
 DSH 用 `.dsh/bundles/fde-presets` 预设包实现四个角色；QoderCN 没有预设包机制，等价物见 [qoder/README.md](../qoder/README.md)。
 
-实测 QoderCN 0.6.14 的智能团队（Team）只加载随应用内置的 `forge-team` 插件，本地插件的 `team.json` 不会被识别；团队创建也只能在「Settings > Agent Teams」界面由人完成。因此改走自定义 Agent：用 `manage_app_agent` 的 `create` 动作生成三个草稿卡（`role` 正文取自 `qoder/fde-team/roles/*.md`），人在界面保存后生效；需要组队时再由人在 Agent Teams 界面把三者组成团队。
+实测 QoderCN 0.6.14 的智能团队（Team）只加载随应用内置的 `forge-team` 插件，本地插件的 `team.json` 不会被识别；团队创建也只能在「Settings > Agent Teams」界面由人完成。因此改走自定义 Agent：QoderCN 约每 60 秒扫描 `<配置根>/agents/*.md`，运行 `node scripts/qoder-cn-agents.mjs` 直接落盘三个角色定义（正文取自 `qoder/fde-team/roles/*.md`），约 1 分钟后「设置 > Agent」里即为启用且就绪状态。落盘后 `usageScopes` 默认 `main` + `subagent`，要让三者进团队需补 `collaboration` 范围（界面或 `manage_app_agent` `update`），再由人在 Agent Teams 界面组队。也可用 `manage_app_agent` `create` 生成草稿卡后在界面保存。
 
 没装角色时 all-in-fde 按 SKILL.md 的退回规则同屏执行，并必须补做「隔离复核」（不同模型或不同会话的只读复核），流程不阻塞。
 
@@ -57,6 +61,7 @@ node <全局技能目录>/token-budget/scripts/plan.mjs --task "测试" --json
 
 ```bash
 node scripts/qoder-cn-link.mjs --remove
+node scripts/qoder-cn-agents.mjs --remove
 ```
 
 删除仓库目录即可；`~/.qoder-cn/dsh-cost` 与按本文注册的自定义 Agent/团队如不再需要可在界面移除。不要删除 QoderCN 自带的 `all-in-patent` 等真实目录。
