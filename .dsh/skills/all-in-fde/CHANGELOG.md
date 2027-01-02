@@ -1,5 +1,11 @@
 # 变更记录
 
+## [0.15.2] - 2027-01-02
+
+### Fixed
+
+- `scripts/e7-fresh-copy.mjs`：改用逐项递归复制替代带 `filter` 的 `fs.cpSync`（Node 26 Windows 下会直接崩溃退出 127），保留原有跳过规则（`.git`/`node_modules`/`dist`/`.fde-tmp`/数据库文件等）与符号链接处理。
+
 ## [0.15.1] - 2027-01-02
 
 ### Changed

@@ -1,9 +1,9 @@
 /** 共用工具：路径、参数、峰谷、任务分类。无第三方依赖。 */
 import { existsSync, readFileSync, mkdirSync, writeFileSync, readdirSync, statSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { dshCostHome, dshCostReportsDir, repoRoot, tokenBudgetRoot } from './dsh-cost.mjs';
+import { hostHomes } from './host.mjs';
 
 export { repoRoot };
 export const skillRoot = tokenBudgetRoot;
@@ -117,27 +117,29 @@ export async function peakContext(now = Date.now()) {
   }
 }
 
-/** 读取 DSH 最近的上下文压力（session_projcache），用于自动提醒；读不到返回 null。 */
+/** 读取宿主最近的上下文压力（session_projcache），用于自动提醒；当前宿主优先、另一宿主兜底；读不到返回 null。 */
 export function latestContextTokens() {
-  const dir = join(homedir(), '.dsh', 'storages', 'session_projcache', 'sessions');
-  if (!existsSync(dir)) return null;
-  let files;
-  try {
-    files = readdirSync(dir)
-      .filter((name) => name.endsWith('.json'))
-      .map((name) => ({ name, mtimeMs: statSync(join(dir, name)).mtimeMs }))
-      .sort((a, b) => b.mtimeMs - a.mtimeMs)
-      .slice(0, 5);
-  } catch {
-    return null;
-  }
-  for (const file of files) {
+  for (const root of hostHomes()) {
+    const dir = join(root, 'storages', 'session_projcache', 'sessions');
+    if (!existsSync(dir)) continue;
+    let files;
     try {
-      const data = readJson(join(dir, file.name));
-      const pressure = data.record?.rows?.contextPressure?.val;
-      const tokens = pressure?.pressureTokens ?? pressure?.surfaceTokens;
-      if (Number.isFinite(tokens)) return { tokens, file: file.name };
-    } catch {}
+      files = readdirSync(dir)
+        .filter((name) => name.endsWith('.json'))
+        .map((name) => ({ name, mtimeMs: statSync(join(dir, name)).mtimeMs }))
+        .sort((a, b) => b.mtimeMs - a.mtimeMs)
+        .slice(0, 5);
+    } catch {
+      continue;
+    }
+    for (const file of files) {
+      try {
+        const data = readJson(join(dir, file.name));
+        const pressure = data.record?.rows?.contextPressure?.val;
+        const tokens = pressure?.pressureTokens ?? pressure?.surfaceTokens;
+        if (Number.isFinite(tokens)) return { tokens, file: file.name };
+      } catch {}
+    }
   }
   return null;
 }

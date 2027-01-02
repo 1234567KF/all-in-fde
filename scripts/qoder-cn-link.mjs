@@ -10,7 +10,7 @@
  *   node scripts/qoder-cn-link.mjs --dry-run  只打印将执行的动作
  *
  * 选项：
- *   --host qoder-cn|dsh|both   目标宿主（默认 qoder-cn）；both 同时管理两处
+ *   --host auto|qoder-cn|dsh|both   目标宿主（默认 qoder-cn）；auto 按环境变量判定，both 同时管理两处
  *   --home DIR                 指定 QoderCN 配置根（仅 --host qoder-cn 可用）
  *                              默认 QODER_HOME / QODER_CONFIG_DIR / ~/.qoder-cn
  * 退出码：0 通过；1 失败或存在冲突；2 参数错误。
@@ -28,7 +28,7 @@ import {
 import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { qoderHome } from './lib/host.mjs';
+import { hostName, qoderHome } from './lib/host.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skillsRoot = join(repoRoot, '.dsh', 'skills');
@@ -40,18 +40,19 @@ const valueOf = (name) => {
 };
 
 if (has('--help') || has('-h')) {
-  console.log('用法：node scripts/qoder-cn-link.mjs [--check | --remove] [--dry-run] [--host qoder-cn|dsh|both] [--home DIR]');
+  console.log('用法：node scripts/qoder-cn-link.mjs [--check | --remove] [--dry-run] [--host auto|qoder-cn|dsh|both] [--home DIR]');
   process.exit(0);
 }
 
 const checkOnly = has('--check');
 const remove = has('--remove');
 const dryRun = has('--dry-run');
-const hostArg = valueOf('--host') || 'qoder-cn';
-if (!['qoder-cn', 'dsh', 'both'].includes(hostArg)) {
-  console.error(`--host 只能是 qoder-cn|dsh|both，收到：${hostArg}`);
+const hostRaw = valueOf('--host') || 'qoder-cn';
+if (!['auto', 'qoder-cn', 'dsh', 'both'].includes(hostRaw)) {
+  console.error(`--host 只能是 auto|qoder-cn|dsh|both，收到：${hostRaw}`);
   process.exit(2);
 }
+const hostArg = hostRaw === 'auto' ? hostName() : hostRaw;
 const homeArg = valueOf('--home');
 if (homeArg && hostArg !== 'qoder-cn') {
   console.error('--home 仅配合 --host qoder-cn 使用；DSH 固定为 ~/.dsh/skills');

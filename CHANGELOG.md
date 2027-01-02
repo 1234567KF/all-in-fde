@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `all-in-fde` **0.15.2**：`scripts/e7-fresh-copy.mjs` 改为逐项递归复制，修 Node 26 Windows 下带 `filter` 的 `fs.cpSync` 直接崩溃退出 127；跳过规则与符号链接处理不变。
+- `scripts/install.mjs` 技能数按 `.dsh/skills` 动态统计（不再写死 9）；QoderCN 宿主自动运行 `qoder-cn-link.mjs` 与 `qoder-cn-agents.mjs`（`--check` 只读核验）。`scripts/qoder-cn-link.mjs` 新增 `--host auto`。
+- `scripts/check-public-artifacts.mjs` 敏感词表按当前宿主与另一宿主候选读取（`~/.qoder-cn` / `~/.dsh` 下的 `all-in-fde/sensitive-patterns.json`）。
+- 脱敏仓库内本机绝对路径（`ai-flavor-guard/PROVENANCE.md`、`sunshower-harbor/references/production.md`、`research/poteto-prompt-20261230/report.md`）。
+- `hypit` 在 `META.json` 声明 `contextBudget.skillChars` 覆盖单技能 SKILL.md 预算，修复 `check-context-budget` 因上游英文原版 SKILL.md 超限失败。
+
 ### Added
 
 - `hypit-minimax` **0.2.0**：去掉对 DSH `@local/minimax-image` 插件与 `generate_image` 工具的硬依赖，随技能打包零 npm 依赖的 Node 18.3+ 单文件客户端 `scripts/minimax-image.mjs`，直接调用 MiniMax 图像 API（默认 `MiniMax-H3-Image`）；带本地 mock 回归 `scripts/minimax-image.test.mjs`。`hypit`、`hypit-minimax`、`sunshower-harbor` 已迁入仓库 `.dsh/skills/` 并在全局 DSH 目录建立 Junction，工作区旧副本已移除；仓库现有 12 个随包技能。
@@ -26,6 +34,8 @@
 
 ### Changed
 
+- `INSTALL.md` 重写为唯一 AI 安装入口：先判宿主（QoderCN / DSH）再分支安装，QoderCN 自动链接 12 个技能并写入三个 FDE 自定义 Agent，DSH 注册预设包；技能数、验证期望与目录说明同步为 12 个。README、AGENTS.md、`docs/qoder-cn-使用流程.md` 同步。
+- `token-budget` **0.5.2**：`context-audit.mjs` 支持技能 `META.json` 的 `contextBudget.skillChars` 覆盖单技能预算并带回归；`common.mjs` 会话压力按双宿主候选读取；`package.mjs` 安装说明改为双宿主路径。`scripts/lib/host.mjs` 双宿主判定（`FDE_HOST` 优先，其次 `QODER_HOME` / `QODER_CONFIG_DIR` / `QODER_PRODUCT_ID=qoder-cn`），技能链接默认 QoderCN、可 `--host auto|dsh|both`，并支持 QoderCN 自定义 Agent。
 - **核心工作原则并入框架**（用户确认）：AGENTS.md 写入六条原则与底线；`all-in-fde` **0.15.0** 加入对齐卡（目标/问题/约束/歧义 + 每轮 3–5 条带推荐答案的决策问题）、领域术语核对、结果约束工单（目标/约束/验收证据/交付路径，不写死实现步骤）、brief 与术语表要求；硬门禁、契约、权限、安全、合规、不可逆与证据规则保持固定。
 - 配套技能同步：`kf-research-router` **1.0.5**（SCOPE 复述问题/约束/歧义与 5–10 个领域术语）、`ai-flavor-guard` **0.5.3**（新增规则须带扫描器规则/正反例/回归；SKILL 二次瘦身 7,709→5,222 字符）、`kf-markdown-to-docx` **1.0.3**（交付前保留退出码/日志与实际成品检查）；README、`docs/all-in-fde-使用流程.md`（v0.15.0）、SKILLS.md、skills.json 已对齐。
 - `docs/所有技能实况台账表.md` 更新为 2026-12-30 现状：8 个技能、当前版本/文件数、all-in-fde 真实加载关系、安装观测与维护检查命令；旧 2026-11-18 快照中“all-in-fde 不存在/0 绑定”等过期结论已移除。

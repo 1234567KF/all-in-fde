@@ -12,7 +12,7 @@
  *
  * 退出码：0 就绪；1 安装或自检失败；2 缺前置（Node/Bun/Python）或参数错误。
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
@@ -49,7 +49,15 @@ function printHelp() {
 
 前置：Node.js >= ${MIN_NODE_MAJOR}、Bun、Python >= ${MIN_PYTHON.join('.')}、Git（克隆/更新用）。
 安装器负责仓库内依赖与自检；缺系统工具时，由 AI 按 INSTALL.md 先安装再重跑。
-DSH 预设包注册需要 AI 用 plugin_manager 完成，见 INSTALL.md 第 4 步；QoderCN 宿主安装器会建全局技能链接，角色扩展见 INSTALL.md 的 QoderCN 章节。`);
+DSH 预设包注册需要 AI 用 plugin_manager 完成，见 INSTALL.md 的 DSH 分支；QoderCN 宿主安装器会自动建全局技能链接并安装三个 FDE 自定义 Agent。`);
+}
+
+function skillCount() {
+  const root = join(repoRoot, '.dsh', 'skills');
+  if (!existsSync(root)) return 0;
+  return readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(root, entry.name, 'SKILL.md')))
+    .length;
 }
 
 function runStep(label, cmd, args) {
@@ -194,6 +202,9 @@ function main() {
     'scripts/check-links.mjs',
     'scripts/check-context-budget.mjs',
     'scripts/qoder-cn-link.mjs',
+    'scripts/qoder-cn-agents.mjs',
+    'scripts/lib/host.mjs',
+    'qoder/fde-team/roles/fde-lead.md',
   ];
   const missing = required.filter((file) => !existsSync(join(repoRoot, file)));
   if (missing.length) {
@@ -251,9 +262,14 @@ function main() {
   ]);
   runStep('上下文预算', process.execPath, ['scripts/check-context-budget.mjs']);
 
+  const skills = skillCount();
   if (host === 'qoder-cn') {
     runStep('QoderCN 全局技能链接', process.execPath, [
       'scripts/qoder-cn-link.mjs',
+      ...(checkOnly ? ['--check'] : []),
+    ]);
+    runStep('QoderCN FDE 自定义 Agent', process.execPath, [
+      'scripts/qoder-cn-agents.mjs',
       ...(checkOnly ? ['--check'] : []),
     ]);
   }
@@ -264,16 +280,18 @@ function main() {
   console.log(checkOnly ? '检查通过；未修改任何文件。' : '核心安装完成。');
   console.log('下一步：');
   if (host === 'qoder-cn') {
-    console.log('  1. 新开 QoderCN 会话，确认全局技能列表中已出现 9 个技能。');
-    console.log('  2. 可选：运行 node scripts/qoder-cn-agents.mjs 安装三个 FDE 自定义 Agent。');
+    console.log(`  1. 新开 QoderCN 会话，确认全局技能列表中已出现 ${skills} 个技能。`);
+    console.log('  2. 约 1 分钟后在「设置 > Agent」确认「FDE 主控 / 逐单 / 验收」三个自定义 Agent 已就绪。');
   } else {
-    console.log('  1. 用 plugin_manager 注册预设包（见 INSTALL.md 第 4 步）。');
-    console.log('  2. 新开会话，选择「FDE 主控」。');
+    const bundlePath = join(repoRoot, '.dsh', 'bundles', 'fde-presets');
+    console.log(`  1. 用 plugin_manager 注册预设包（目标：${bundlePath}；见 INSTALL.md 的 DSH 分支）。`);
+    console.log(`  2. 新开会话，确认预设下拉出现「FDE 主控 / FDE 逐单 / FDE 验收 / FDE 预算」，起项目选「FDE 主控」。`);
   }
+  console.log(`  3. 本仓库共 ${skills} 个技能；QoderCN 与 DSH 全局链接可用 node scripts/qoder-cn-link.mjs --host both --check 核验。`);
   const costHome = resolveCostHome();
   const costBin = join(costHome, 'bin', 'dsh-cost.mjs');
   if (existsSync(costBin)) {
-    console.log(`  3. 可选：启动计费同步：node "${costBin}" watch`);
+    console.log(`  4. 可选：启动计费同步：node "${costBin}" watch`);
   }
 }
 

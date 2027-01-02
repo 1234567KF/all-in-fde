@@ -4,7 +4,7 @@
 
 ## 给人看：你需要做什么
 
-1. **安装**（一次性）：把仓库地址或 [INSTALL.md](INSTALL.md) 交给 AI，让它按文档安装依赖、跑自检并注册预设包。
+1. **安装**（一次性）：把仓库地址或 [INSTALL.md](INSTALL.md) 交给 AI，它会先判定这台机器上的宿主（QoderCN 或 DSH），再按对应分支安装依赖、跑自检，并建全局技能链接/角色（QoderCN）或注册预设包（DSH）。
 2. **新开会话**：在预设下拉里选「FDE 主控」。
 3. **可选**：启动 watch、核实定价表里的占位单价；AI 可以代跑命令，真实单价需要你从各平台控制台确认。
 
@@ -18,7 +18,7 @@
 
 其余步骤（PRD、spec、封版、实现、验收、看板）AI 按技能流程自动推进。说"统计"或"看板"即出计费面板。
 
-上表只是最短版。完整流程从需求、设计评审、分工、执行、测试，到人工核验、独立验收 harness 与反馈修改，每个环节你该出现在哪、说什么、看哪份文件，见 [docs/all-in-fde-使用流程.md](docs/all-in-fde-使用流程.md)（适用 all-in-fde v0.15.0）。第一次用建议先读它第 0 节分清两个 harness，再看第 14 节的全程表。
+上表只是最短版。完整流程从需求、设计评审、分工、执行、测试，到人工核验、独立验收 harness 与反馈修改，每个环节你该出现在哪、说什么、看哪份文件，见 [docs/all-in-fde-使用流程.md](docs/all-in-fde-使用流程.md)（适用 all-in-fde v0.15.2）。第一次用建议先读它第 0 节分清两个 harness，再看第 14 节的全程表。
 
 ## 对外材料
 
@@ -42,14 +42,14 @@
 
 ## 当前状态
 
-- 远端：<https://github.com/1234567KF/all-in-fde>，分支 `main`，入口版本 `all-in-fde v0.15.0`（各技能版本见 [SKILLS.md](SKILLS.md)）
-- 9 个技能、1 个预设包（4 个模式）、1 个脚手架底座
+- 远端：<https://github.com/1234567KF/all-in-fde>，分支 `main`，入口版本 `all-in-fde v0.15.2`（各技能版本见 [SKILLS.md](SKILLS.md)）
+- 12 个技能、1 个预设包（4 个模式）、1 个脚手架底座
 - 许可证见 [NOTICE.md](NOTICE.md)，公开分发无阻塞项
 - 大型 PPT 类与视频类技能已移出分发；用户自研的 `pptx-crimson-formal` 已随技能库分发，见 [SKILLS.md](SKILLS.md)
 
 ## 安装
 
-把仓库地址或本文件交给 AI，让它按 [INSTALL.md](INSTALL.md) 执行。AI 会先检查 Node.js、Bun、Python、Git，再克隆仓库、安装依赖、跑自检并注册预设包。
+把仓库地址或本文件交给 AI，让它按 [INSTALL.md](INSTALL.md) 执行。AI 会先判定宿主（QoderCN 或 DSH）、检查 Node.js、Bun、Python、Git，再克隆仓库、安装依赖、跑自检，并按宿主完成全局技能链接与角色（QoderCN）或预设包注册（DSH）。
 
 如果由你手动执行，最短路径是：
 
@@ -63,7 +63,7 @@ node scripts/install.mjs
 
 ```text
 <项目路径>\.dsh\
-├── skills\      9 个技能（含脚本与 vendor 依赖）
+├── skills\      12 个技能（含脚本与 vendor 依赖）
 ├── bundles\     fde-presets 子代理预设（主控/逐单/验收/预算）
 └── starter\     liquid-glass-starter 脚手架底座
 ```
@@ -76,8 +76,8 @@ node scripts/install.mjs
 
 同一份 `.dsh/skills/` 源码，两个宿主都能用：
 
-- **DSH**：工作区直接被发现；预设包按 [INSTALL.md](INSTALL.md) 第 4 节注册。
-- **QoderCN**：运行 `node scripts/qoder-cn-link.mjs`，把仓库技能链接到 QoderCN 全局技能目录（默认 `~/.qoder-cn/skills`，可用 `--home` 指定）；`--check` 核验、`--remove` 卸载。宿主按 `QODER_HOME` / `QODER_CONFIG_DIR` 自动判定，也可用 `--host qoder-cn` 显式指定。角色扩展用 `node scripts/qoder-cn-agents.mjs` 安装三个 FDE 自定义 Agent；操作说明见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)。
+- **DSH**：工作区直接被发现；预设包按 [INSTALL.md](INSTALL.md) 第 4.2 节注册。
+- **QoderCN**：`node scripts/install.mjs --host qoder-cn` 会安装依赖与自检，并自动运行 `qoder-cn-link.mjs`（把 12 个技能链接到 `~/.qoder-cn/skills`，可用 `--home` 指定）与 `qoder-cn-agents.mjs`（写入三个 FDE 自定义 Agent 到 `~/.qoder-cn/agents`）；两个脚本都支持 `--check` / `--remove` / `--dry-run`，链接脚本还有 `--host auto|qoder-cn|dsh|both`。宿主按 `QODER_HOME` / `QODER_CONFIG_DIR` / `QODER_PRODUCT_ID` 自动判定；操作说明见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)。
 
 > **仓库包含完整文档与脚本**，不只是 `.dsh/`：根目录的 `README.md`、`AGENTS.md`、`INSTALL.md`、`scripts/`、`docs/` 都会落到 `<项目路径>` 下。只需要 `.dsh/` 时，装完自行删除其余目录即可（`docs/人人都是FDE-宣贯.pptx` 约 3.3 MB，不需要可单独删）；`skills.json`、`SKILLS.md` 是仓库级索引，删掉不影响技能运行。
 
@@ -85,14 +85,14 @@ node scripts/install.mjs
 
 | 技能 | 版本 | 许可证 | 上游 |
 | --- | --- | --- | --- |
-| `all-in-fde` | 0.15.0 | MIT | 自研（入口技能；对齐卡 / 结果约束工单 / P0 独立验收 harness 基线） |
+| `all-in-fde` | 0.15.2 | MIT | 自研（入口技能；对齐卡 / 结果约束工单 / P0 独立验收 harness 基线） |
 | `ai-flavor-guard` | 0.5.3 | MIT | 本地自研（去 AI 味、文档格式与批注约定、交付物完整性审查 E0–E5 / DG-01…DG-10） |
 | `kf-research-router` | 1.1.0 | MIT | 本地自研（调研路由与证据账本；内置 AnySearch v4.0.0 客户端，Apache-2.0） |
 | `kf-pdf-reader` | 1.0.1 | MIT | 本地自研（PDF 图文解析，本地 MinerU 4.x；解析不等于读懂，图片需视觉模型或人核对） |
 | `kf-markdown-to-docx` | 1.0.3 | MIT | 本地自研（Markdown→Word/PDF，含 Word 批注） |
 | `kf-kb-envoy` | 1.2.0 | MIT | 本地自研（知识库：raw→wiki 沉淀、9 项 lint，机械项由脚本检查） |
 | `pptx-crimson-formal` | 1.4.0 | MIT | 用户自研（七套 token 驱动 PPTX 风格：Crimson Formal / Liquid Glass / Tech Blue / Swiss Minimal / Warm Coral / Luminous Clean Tech / Sunshower Harbor 候选） |
-| `token-budget` | 0.5.0 | MIT | 自研（预算层 + 上下文审计/规则存留） |
+| `token-budget` | 0.5.2 | MIT | 自研（预算层 + 上下文审计/规则存留） |
 | `ponytail` | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
 | `hypit` | 0.3.8 | LicenseRef-Hypit（修改版 Apache-2.0） | [hypit-ai/hypit](https://github.com/hypit-ai/hypit)（commit `11ddf34`；英文正文 + 本机候选风格段） |
 | `hypit-minimax` | 0.2.0 | MIT | 用户自研（Hypit × MiniMax 生图联动，内置独立 Node 客户端，不依赖 DSH 插件） |
@@ -106,7 +106,7 @@ node scripts/install.mjs
 all-in-fde/                              # 仓库根 = .dsh 上级
 ├── .dsh/
 │   ├── skills/                          # 技能本体（运行时唯一一份）
-│   │   ├── all-in-fde/                  # 入口技能 v0.15.0
+│   │   ├── all-in-fde/                  # 入口技能 v0.15.2
 │   │   │   ├── SKILL.md                 # 路由：角色、先读现场、七动作
 │   │   │   ├── META.json                # 版本/许可/上游的唯一真源
 │   │   │   ├── references/              # 九个动作细则，用到才加载

@@ -15,7 +15,7 @@
  *
  * 退出码：0 复制成功且（如 --run）安装与门禁都过；1 有步骤失败。
  */
-import { cpSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readlinkSync, rmSync, statSync, symlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 
@@ -28,8 +28,7 @@ const flag = (name) => args.includes(`--${name}`);
 
 const src = resolve(arg('src', '.'));
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-// 默认放到项目**同级目录**：fs.cpSync 不允许把目录复制进自身子树，
-// 所以副本不能落在 <src>/.fde-tmp 里。
+// 默认放到项目**同级目录**：副本不能落在 <src>/.fde-tmp 里，否则会递归复制自身。
 const out = resolve(arg('out', join(dirname(src), `${basename(src)}-e7-${stamp}`)));
 const pm = arg('pm', 'bun');
 const runIt = flag('run');
@@ -38,7 +37,7 @@ const jsonOnly = flag('json');
 const isInside = (child, parent) => child === parent || child.startsWith(parent + sep);
 if (isInside(out, src)) {
   console.error(
-    `ERROR 副本目录不能放在项目内（${out}）；fs.cpSync 不允许复制到自身子树。\n` +
+    `ERROR 副本目录不能放在项目内（${out}）；副本不能复制到自身子树。\n` +
       `      用默认值（项目同级 ${join(dirname(src), basename(src) + '-e7-<时间>')}）或 --out 指定项目外目录。`
   );
   process.exit(1);
@@ -55,17 +54,34 @@ function shouldSkip(rel) {
   return false;
 }
 
-function copyDir(from, to) {
+function copyDir(from, to, relBase = '') {
   mkdirSync(to, { recursive: true });
-  cpSync(from, to, {
-    recursive: true,
-    dereference: false,
-    filter: (p) => {
-      const rel = p.slice(from.length + 1).split('\\').join('/');
-      if (!rel) return true;
-      return !shouldSkip(rel);
-    },
-  });
+  for (const entry of readdirSync(from, { withFileTypes: true })) {
+    const rel = relBase ? `${relBase}/${entry.name}` : entry.name;
+    if (shouldSkip(rel)) continue;
+    const srcPath = join(from, entry.name);
+    const dstPath = join(to, entry.name);
+    const lst = lstatSync(srcPath);
+    if (lst.isSymbolicLink()) {
+      let target;
+      try {
+        target = readlinkSync(srcPath);
+      } catch {
+        continue;
+      }
+      try {
+        const stat = statSync(srcPath);
+        symlinkSync(target, dstPath, process.platform === 'win32'
+          ? (stat.isDirectory() ? 'junction' : 'file')
+          : (stat.isDirectory() ? 'dir' : 'file'));
+      } catch {
+        // 无法在目标平台重建的链接跳过，不阻断复制
+      }
+      continue;
+    }
+    if (lst.isDirectory()) copyDir(srcPath, dstPath, rel);
+    else if (lst.isFile()) copyFileSync(srcPath, dstPath);
+  }
 }
 
 if (!existsSync(src)) {

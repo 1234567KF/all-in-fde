@@ -1,6 +1,6 @@
 # 三支 B 站“土豆姐”视频调研与框架改造方案（2026-12-30）
 
-> 调研问题：这三支视频的核心要义是什么；对 D:\all-in-fde 当前技能框架（AGENTS.md + `.dsh/skills/`）可以形成什么修改方案。
+> 调研问题：这三支视频的核心要义是什么；对 all-in-fde 当前技能框架（AGENTS.md + `.dsh/skills/`）可以形成什么修改方案。
 > 档位：standard（核心 supported 论断至少 2 个独立来源）。证据账本：`sources.jsonl` / `evidence.jsonl` / `claims.jsonl` / `manifest.json`。
 > 状态：**仅调研与提案；核心要义先等用户确认，未修改任何技能文件。**
 

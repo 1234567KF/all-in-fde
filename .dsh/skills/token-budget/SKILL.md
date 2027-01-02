@@ -2,7 +2,7 @@
 name: token-budget
 description: Token 预算与上下文治理策略。判断类型、峰谷与读取策略，提供 plan/brief/squeeze/verify/stat；按需做上下文审计、规则大扫除、技能文字瘦身与盲法消融（scripts/context-audit.mjs）；用户说“统计 / 看计费 / 看板”或提到 token-budget、省 token、预算、成本、节省、上下文审计时加载；统计时生成当前工作空间的 dashboard。
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 ---
 
 # token-budget

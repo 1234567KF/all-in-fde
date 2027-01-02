@@ -1,5 +1,12 @@
 # 变更记录
 
+## [0.5.2] - 2027-01-02
+
+### Changed
+
+- `scripts/context-audit.mjs` 支持技能在 `META.json` 用 `contextBudget.skillChars` + `reason` 显式覆盖自身 SKILL.md 预算（上游整份迁入技能用），新增回归；`references/context-audit.md` 同步。
+- `scripts/lib/common.mjs` 最近会话上下文压力按 `hostHomes()` 候选读取（QoderCN 与 DSH 双宿主）；`scripts/package.mjs` 安装说明改为双宿主路径。
+
 ## [0.5.1] - 2027-01-02
 
 ### Changed

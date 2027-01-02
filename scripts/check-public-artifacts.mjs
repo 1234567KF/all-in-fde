@@ -15,7 +15,7 @@
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, relative, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { homedir } from 'node:os';
+import { hostHomes } from './lib/host.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -34,23 +34,32 @@ const RULES = [
   // 同时允许前导空格/引号（`" D:\...` 形态在文档里常见）。
   { id: 'PATH-01 本地绝对路径', re: /\b[A-Za-z]:\\(?![\\\-])\S+/g, skipInCode: true },
   { id: 'PATH-02 家目录路径', re: /(?:\/Users\/|\/home\/)[^\s"'`，。；)）]+/g },
-  // 敏感词表从本机文件读取（默认 ~/.dsh/all-in-fde/sensitive-patterns.json），
+  // 敏感词表从本机文件读取（当前宿主配置根优先：~/.qoder-cn 或 ~/.dsh 下的 all-in-fde/sensitive-patterns.json），
   // 探测器自身不含任何内部取值——此前正则以明文写在本文件里，等于自泄密。
   // 读不到文件时跳过这三类规则并 WARN，不阻断其余检查。
 ];
 
 let sensitiveLoaded = false;
-try {
-  const sensPath = process.env.FDE_SENSITIVE_PATTERNS
-    || join(homedir(), '.dsh', 'all-in-fde', 'sensitive-patterns.json');
-  const sens = JSON.parse(readFileSync(sensPath, 'utf8').replace(/^\uFEFF/, ''));
-  for (const r of sens.rules || []) {
-    if (!r.id || !r.pattern) continue;
-    RULES.push({ id: r.id, re: new RegExp(r.pattern, r.flags || 'gi') });
+const sensitiveCandidates = [
+  process.env.FDE_SENSITIVE_PATTERNS,
+  ...hostHomes().map((root) => join(root, 'all-in-fde', 'sensitive-patterns.json')),
+].filter(Boolean);
+for (const sensPath of sensitiveCandidates) {
+  if (!existsSync(sensPath)) continue;
+  try {
+    const sens = JSON.parse(readFileSync(sensPath, 'utf8').replace(/^\uFEFF/, ''));
+    for (const r of sens.rules || []) {
+      if (!r.id || !r.pattern) continue;
+      RULES.push({ id: r.id, re: new RegExp(r.pattern, r.flags || 'gi') });
+    }
+    sensitiveLoaded = true;
+    break;
+  } catch {
+    // 尝试下一个宿主候选路径
   }
-  sensitiveLoaded = true;
-} catch {
-  console.warn('WARN 未加载敏感词表（~/.dsh/all-in-fde/sensitive-patterns.json 不存在或损坏）：命名空间/项目名/技能名三类规则本次跳过');
+}
+if (!sensitiveLoaded) {
+  console.warn('WARN 未加载敏感词表（当前宿主 all-in-fde/sensitive-patterns.json 不存在或损坏）：命名空间/项目名/技能名三类规则本次跳过');
 }
 
 const argv = process.argv.slice(2);

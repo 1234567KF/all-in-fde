@@ -26,7 +26,7 @@ node .dsh/skills/token-budget/scripts/context-audit.mjs --root . --check
 node .dsh/skills/token-budget/scripts/context-audit.mjs --root . --json --out context-audit.json
 ```
 
-- 预算默认：description ≤400 字符；单个 SKILL.md ≤10,000 字符；常驻根指令（AGENTS.md/CLAUDE.md）≤6,000 字符。可用 `--max-desc / --max-skill / --max-agents` 覆盖。
+- 预算默认：description ≤400 字符；单个 SKILL.md ≤10,000 字符；常驻根指令（AGENTS.md/CLAUDE.md）≤6,000 字符。可用 `--max-desc / --max-skill / --max-agents` 覆盖。上游整份迁入的技能可在其 `META.json` 写 `contextBudget.skillChars` + `reason` 显式声明单技能预算，只影响该技能。
 - 输出分类：常驻根指令、技能 description（目录常驻）、SKILL.md 正文、按需 references、README/CHANGELOG/SKILLS/docs。脚本只做测量与预算告警，不决定删留。
 - 预算违例用 `--check` 返回 1；先修预算还是改阈值由用户拍板，不静默放宽。
 - 盘点清单要给每份文档/规则/技能标出字节或字符数，再逐条陈述分类；不要只给文件级结论。

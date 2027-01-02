@@ -11,5 +11,9 @@
     "commit": "11ddf34c5a5f20cc17e82e9277fc879d2c371fd3"
   },
   "importedAt": "2027-01-02",
-  "importedFrom": "工作区 .agents/skills/hypit/（skills-lock.json 记录的 GitHub 安装副本；迁入维护仓库，含本地候选风格段）"
+  "importedFrom": "工作区 .agents/skills/hypit/（skills-lock.json 记录的 GitHub 安装副本；迁入维护仓库，含本地候选风格段）",
+  "contextBudget": {
+    "skillChars": 32000,
+    "reason": "上游 hypit 0.3.8 英文原版 SKILL.md 整份迁入、未拆改；按需加载，常驻仅 description"
+  }
 }

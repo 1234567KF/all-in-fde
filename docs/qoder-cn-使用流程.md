@@ -7,9 +7,9 @@
 前提：已按 [INSTALL.md](../INSTALL.md) 安装 Node.js、Bun、Python、Git，并拿到本仓库（`git clone` 即可，不需要另建副本）。
 
 ```bash
-node scripts/install.mjs --host qoder-cn     # 安装依赖与自检，并建全局技能链接
+node scripts/install.mjs --host qoder-cn     # 安装依赖与自检，并自动建全局技能链接 + 三个 FDE 自定义 Agent
 node scripts/qoder-cn-link.mjs               # 只建/刷新链接（幂等）
-node scripts/qoder-cn-link.mjs --check       # 只读核验 9 个技能链接
+node scripts/qoder-cn-link.mjs --check       # 只读核验 12 个技能链接
 node scripts/qoder-cn-link.mjs --remove      # 卸载链接（不碰真实目录）
 
 node scripts/qoder-cn-link.mjs --host dsh --check    # 只读核验 DSH 全局目录 ~/.dsh/skills
@@ -59,7 +59,7 @@ node <全局技能目录>/all-in-fde/scripts/ensure-tmp.mjs        # 在任意�
 node <全局技能目录>/token-budget/scripts/plan.mjs --task "测试" --json
 ```
 
-期望：两宿主链接检查 18/18 通过（QoderCN 与 DSH 各 9）；`ensure-tmp.mjs` 建好 `.fde-tmp/`；`plan.mjs` 输出 JSON 且退出 0。然后新开对应宿主会话，确认可用技能列表里出现 9 个技能。
+期望：两宿主链接检查 24/24 通过（QoderCN 与 DSH 各 12）；`ensure-tmp.mjs` 建好 `.fde-tmp/`；`plan.mjs` 输出 JSON 且退出 0。然后新开对应宿主会话，确认可用技能列表里出现 12 个技能。
 
 ## 6. 卸载
 

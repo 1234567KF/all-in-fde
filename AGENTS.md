@@ -25,13 +25,13 @@ DSH 只支持一个全局默认预设（当前是「FDE 预算」，方便其他
 
 ### QoderCN 宿主：跳过预设自检
 
-QoderCN 没有 DSH 预设机制，不要要求用户另开「FDE 主控」会话。角色由自定义 Agent 提供（角色正文在 `qoder/fde-team/roles/`，可界面自建团队），说明见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)；检测不到角色就按 all-in-fde 的退回规则同屏执行并补做隔离复核。技能链接用 `node scripts/qoder-cn-link.mjs` 建立。
+QoderCN 没有 DSH 预设机制，不要要求用户另开「FDE 主控」会话。角色由自定义 Agent 提供（角色正文在 `qoder/fde-team/roles/`，可界面自建团队），说明见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)；检测不到角色就按 all-in-fde 的退回规则同屏执行并补做隔离复核。技能链接与三个 FDE 自定义 Agent 由 `node scripts/install.mjs --host qoder-cn` 一并完成（单独跑 `qoder-cn-link.mjs` / `qoder-cn-agents.mjs` 亦可）。
 
 ## 首次进入：先按 INSTALL.md 安装，再谈开发
 
-先读 [INSTALL.md](INSTALL.md)，按第 1–5 节执行：检查 Node.js、Bun、Python、Git → 克隆仓库 → 运行 `node scripts/install.mjs` → 注册预设包 → 运行 `node scripts/install.mjs --check`。
+先读 [INSTALL.md](INSTALL.md)，按第 1–5 节执行：判定宿主（QoderCN 或 DSH）→ 检查 Node.js、Bun、Python、Git → 克隆仓库 → 运行 `node scripts/install.mjs` → 按宿主收尾（QoderCN 自动链接技能与三个 Agent；DSH 注册预设包）→ 运行 `node scripts/install.mjs --check`。
 
-安装器会检查前置工具、在 `.dsh/starter/liquid-glass-starter` 跑 `bun install` 与 `bun run check`、安装 dsh-cost、跑仓库自检。缺工具时按 INSTALL.md 第 1 节安装，再重跑安装器；不要跳过失败项。
+安装器会检查前置工具、在 `.dsh/starter/liquid-glass-starter` 跑 `bun install` 与 `bun run check`、安装 dsh-cost、跑仓库自检。缺工具时按 INSTALL.md 第 2 节安装，再重跑安装器；不要跳过失败项。
 
 `bun run check` 全绿之前，**不要开始起项目**。空模板都绿不了，后面所有绿都不可信。
 
@@ -52,12 +52,12 @@ QoderCN 没有 DSH 预设机制，不要要求用户另开「FDE 主控」会话
 2. 一句话说需求，例如「做个合同管理，能录入、经理审批、批完通知我」。
 3. 技能会先收活、填采集表、等人审定，然后到「起架」——用 `.dsh/starter/liquid-glass-starter` 生成项目，不 clone、不联网。
 
-人问「这流程怎么走 / 我要做什么 / 什么时候轮到我」，指 [docs/all-in-fde-使用流程.md](docs/all-in-fde-使用流程.md)，不要凭印象复述；那份文档适用 all-in-fde v0.15.0，第 14 节是全程表，第 15 节是七道门里哪几关要人签字，第 10 节是独立验收 harness（冻结基线、旁路测试、旧项目补装）。
+人问「这流程怎么走 / 我要做什么 / 什么时候轮到我」，指 [docs/all-in-fde-使用流程.md](docs/all-in-fde-使用流程.md)，不要凭印象复述；那份文档适用 all-in-fde v0.15.2，第 14 节是全程表，第 15 节是七道门里哪几关要人签字，第 10 节是独立验收 harness（冻结基线、旁路测试、旧项目补装）。
 
 想在**别的工作区**用这套脚手架：在那个目录开 FDE 主控会话，说「用脚手架起这个项目」。技能按顺序找脚手架坐标：
 
 1. `<那个工作区>/.fde/starter.json`（项目级，可指向任意本机副本）
-2. `~/.dsh/all-in-fde/starter.json`（本机级）
+2. `~/.dsh/all-in-fde/starter.json` 或 `~/.qoder-cn/all-in-fde/starter.json`（本机级，当前宿主优先）
 3. 本技能自带的 `.dsh/starter/liquid-glass-starter`（开箱即用）
 
 ## 改动边界

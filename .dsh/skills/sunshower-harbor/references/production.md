@@ -41,7 +41,7 @@
 
 ## 4. Hypit × MiniMax 生图
 
-- 仅在需要「非证据性辅助场景图」时生成；默认零张，先问用户是否要生图，并确认额度。优先用 `hypit-minimax` 自带的独立客户端 `node D:\all-in-fde\.dsh\skills\hypit-minimax\scripts\minimax-image.mjs --prompt-file prompt.txt --aspect-ratio 16:9 --area 2K --n 1 --env-file .env`（默认 `MiniMax-H3-Image`，不依赖 DSH 插件）；不要假定模型是 `image-01`。无密钥或余额不足就跳过生图，保留纯代码场景。
+- 仅在需要「非证据性辅助场景图」时生成；默认零张，先问用户是否要生图，并确认额度。优先用 `hypit-minimax` 自带的独立客户端 `node <all-in-fde 仓库>/.dsh/skills/hypit-minimax/scripts/minimax-image.mjs --prompt-file prompt.txt --aspect-ratio 16:9 --area 2K --n 1 --env-file .env`（默认 `MiniMax-H3-Image`，不依赖 DSH 插件）；不要假定模型是 `image-01`。无密钥或余额不足就跳过生图，保留纯代码场景。
 - 生图只做氛围插画/背景/转场，不生成文字、数字、logo、证书、二维码、图表数据。
 - 提示词模板（来自 `sunshower-tokens.json → hypit`）：
 

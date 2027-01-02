@@ -60,12 +60,18 @@ export function walkMarkdown(dir, acc = []) {
   return acc;
 }
 
-function readJsonVersion(file) {
+function readMeta(file) {
   try {
-    return JSON.parse(readFileSync(file, 'utf8')).version || '';
+    return JSON.parse(readFileSync(file, 'utf8'));
   } catch {
-    return '';
+    return {};
   }
+}
+
+/** 技能可在 META.json 用 contextBudget.skillChars 显式声明自己的 SKILL.md 预算（上游整份迁入时使用），默认取全局阈值。 */
+function skillLimitFor(meta, fallback) {
+  const override = Number(meta?.contextBudget?.skillChars);
+  return Number.isFinite(override) && override > 0 ? Math.floor(override) : fallback;
 }
 
 function fileRecord(root, file) {
@@ -124,18 +130,20 @@ export function scanContext({ root = process.cwd(), thresholds = DEFAULT_THRESHO
         const { chars, bytes } = countText(readFileSync(file, 'utf8'));
         return { count: acc.count + 1, chars: acc.chars + chars, bytes: acc.bytes + bytes };
       }, { count: 0, chars: 0, bytes: 0 });
+      const meta = readMeta(join(dir, 'META.json'));
+      const skillLimit = skillLimitFor(meta, limits.skill);
       const descOver = descText.chars > limits.description;
-      const skillOver = skillText.chars > limits.skill;
+      const skillOver = skillText.chars > skillLimit;
       report.skills.push({
         name: entry.name,
-        version: readJsonVersion(join(dir, 'META.json')),
+        version: meta.version || '',
         descriptionChars: descText.chars,
         descriptionBytes: descText.bytes,
         descriptionLimit: limits.description,
         descriptionOk: !descOver,
         skillChars: skillText.chars,
         skillBytes: skillText.bytes,
-        skillLimit: limits.skill,
+        skillLimit,
         skillOk: !skillOver,
         references: { count: references.count, chars: references.chars, bytes: references.bytes },
         otherDocs: other,
@@ -144,7 +152,7 @@ export function scanContext({ root = process.cwd(), thresholds = DEFAULT_THRESHO
         report.violations.push({ path: `.dsh/skills/${entry.name}/SKILL.md`, metric: 'description chars', value: descText.chars, limit: limits.description });
       }
       if (skillOver) {
-        report.violations.push({ path: `.dsh/skills/${entry.name}/SKILL.md`, metric: 'SKILL.md chars', value: skillText.chars, limit: limits.skill });
+        report.violations.push({ path: `.dsh/skills/${entry.name}/SKILL.md`, metric: 'SKILL.md chars', value: skillText.chars, limit: skillLimit });
       }
     }
   }

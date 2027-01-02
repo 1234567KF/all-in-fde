@@ -69,3 +69,22 @@ test('scanContext 盘点技能、description、references 与预算', () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('scanContext 支持 META.json 的 contextBudget.skillChars 覆盖单技能预算', () => {
+  const root = fixture();
+  try {
+    const metaFile = join(root, '.dsh', 'skills', 'demo', 'META.json');
+    writeFileSync(metaFile, JSON.stringify({ name: 'demo', version: '1.0.0', contextBudget: { skillChars: 500, reason: '上游整份迁入' } }));
+    const ok = scanContext({ root, thresholds: { description: 40, skill: 20, agents: 30 } });
+    assert.equal(ok.skills[0].skillLimit, 500);
+    assert.equal(ok.skills[0].skillOk, true);
+    assert.equal(ok.violations.length, 0);
+
+    writeFileSync(metaFile, JSON.stringify({ name: 'demo', version: '1.0.0', contextBudget: { skillChars: 10, reason: '故意收紧' } }));
+    const over = scanContext({ root, thresholds: { description: 40, skill: 300, agents: 30 } });
+    assert.equal(over.skills[0].skillLimit, 10);
+    assert.ok(over.violations.some((v) => v.metric === 'SKILL.md chars' && v.limit === 10));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

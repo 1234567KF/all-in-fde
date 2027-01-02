@@ -22,7 +22,7 @@ node scripts/e7-fresh-copy.mjs --src . --run
 # 输出副本路径、install 退出码、check 退出码；不带 --run 时打印后续命令
 ```
 
-   > 副本刻意不放 `.fde-tmp/`：`fs.cpSync` 不允许把目录复制进自身子树，脚本会拒绝项目内的 `--out`。副本路径写进 E7 证据，归档前可删。
+   > 副本刻意不放 `.fde-tmp/`：副本不能复制进自身子树，脚本会拒绝项目内的 `--out`。副本路径写进 E7 证据，归档前可删。
 
    然后按 README 在副本里起服务 → 冒烟 → 验证回滚。任何一步失败即 E7 红，退路是补 README。
    副本里同时跑一次 `harness-check`（要求退出 0、基线哈希一致）并按 `harness/README.md` 跑核心看门狗；结果附 E7 证据。`harness/` 必须随副本保留（不在 `.fde-tmp/` 里）。

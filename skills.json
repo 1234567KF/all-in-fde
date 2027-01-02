@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "totalSkills": 12,
   "totalFiles": 313,
-  "totalBytes": 4031726,
+  "totalBytes": 4033764,
   "skills": [
     {
       "name": "ai-flavor-guard",
@@ -13,20 +13,20 @@
       "entry": "SKILL.md",
       "upstream": null,
       "files": 44,
-      "bytes": 524137,
-      "sha256": "bf50b91f1eb1b96fcfe759c22ddcec007cd0fbda8b5a1b4185762647149cb0c4"
+      "bytes": 524119,
+      "sha256": "22403f5a42ed32e04d6074c2d33471999edc32762ee2abe2df638c35a6eab9f9"
     },
     {
       "name": "all-in-fde",
-      "version": "0.15.1",
+      "version": "0.15.2",
       "license": "MIT",
       "redistributable": true,
       "description": "把一段需求推进到可验收的小型 IT 系统时使用。触发：用户说「我要做个 XX 系统 / 功能 / 页面」「帮我把这个需求变成能用的东西」「我不会写代码但想要个能管 XX 的工具」「继续上次那个项目」。流程：需求采集表审定 → PRD → 全局契约封版 → 切片分工 → 模块 spec → 逐单实现与自测 → 冷启动验收 → 交付；按需自动调用调研、PDF 解析、Word/PDF 导出、去 AI 味、知识库等配套技能。不用于：纯咨询与文档写作（不交付系统）、已有项目加单个字段、多模块流水线并行的大项目。",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 45,
-      "bytes": 435814,
-      "sha256": "47afe21890d06f3e203367c8d59addfcaa3529bbd1b49a3ff622d3c358d09af9"
+      "bytes": 436779,
+      "sha256": "13ea3edecd63f29363ee5d4d74ffb1c2618d5fd62882f47bafa9577db36454cc"
     },
     {
       "name": "hypit",
@@ -41,8 +41,8 @@
         "commit": "11ddf34c5a5f20cc17e82e9277fc879d2c371fd3"
       },
       "files": 75,
-      "bytes": 641592,
-      "sha256": "fb63958c7422606df500f3054a0fb8bd39c8acbec560582eb391b0ef40489043"
+      "bytes": 641764,
+      "sha256": "a5df863900ea83af7cac739d664ef7f678b41754dce3f493c31c551f10463b2d"
     },
     {
       "name": "hypit-minimax",
@@ -129,8 +129,8 @@
       "entry": "SKILL.md",
       "upstream": null,
       "files": 17,
-      "bytes": 177391,
-      "sha256": "d0390747f984dcde4f60eb9892b8429966394872f35bdb70ec21f20451a13ac7"
+      "bytes": 176275,
+      "sha256": "b664cc78d9856990b149f827ef56702c0f5cf0002f6cc1faed119d21084f4310"
     },
     {
       "name": "sunshower-harbor",
@@ -141,20 +141,20 @@
       "entry": "SKILL.md",
       "upstream": null,
       "files": 22,
-      "bytes": 1444325,
-      "sha256": "2d65cf1b418cc0709cc522cf14932d476a3fd42e6bf04ad8d7e83fc2c3d33c90"
+      "bytes": 1444095,
+      "sha256": "d0dda858e54880b3e4ae3266f7609598b22b0cf55b5c6e382a5a553862fd8f62"
     },
     {
       "name": "token-budget",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "license": "MIT",
       "redistributable": true,
       "description": "Token 预算与上下文治理策略。判断类型、峰谷与读取策略，提供 plan/brief/squeeze/verify/stat；按需做上下文审计、规则大扫除、技能文字瘦身与盲法消融（scripts/context-audit.mjs）；用户说“统计 / 看计费 / 看板”或提到 token-budget、省 token、预算、成本、节省、上下文审计时加载；统计时生成当前工作空间的 dashboard。",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 44,
-      "bytes": 255264,
-      "sha256": "fc05bfa22215d5edd96f8ff04ddefa96f03be92782996f8eb7f162d8c36f072d"
+      "bytes": 257529,
+      "sha256": "d08881191762532447f5e3ad8432534e03595155a81bc13a4e5fd08c2b1dba95"
     }
   ]
 }
