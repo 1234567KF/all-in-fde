@@ -7,7 +7,7 @@
 - 先读完整份文件，再动手；不要只复制其中一条命令。
 - 不要用 `npx giget` 作为主安装方式；用 `git clone` 获取仓库，用 `node scripts/install.mjs` 安装依赖和自检。
 - 不要覆盖用户已有的 `.dsh/`、`.fde/`、`.fde-tmp/` 或业务文件。目标目录非空时，先问用户装到哪里，或是否允许合并。
-- 不要手写 DSH profile 的 `package.json`；预设包只通过 `plugin_manager` 注册。
+- 不要手写 DSH profile 的 `package.json`；DSH 预设包只通过 `plugin_manager` 注册（QoderCN 宿主不需要此步）。
 - 不要声称“已安装”或“已通过”，除非下面的命令真实执行并返回成功。
 - 缺系统工具时，先按第 1 节安装工具，再重跑安装器；不要跳过失败项。
 
@@ -33,8 +33,9 @@ AI 需要完成：
 1. 检查并安装 Node.js、Bun、Python、Git。
 2. 获取 all-in-fde 仓库到目标目录。
 3. 运行 `node scripts/install.mjs`，安装脚手架依赖、dsh-cost，并跑仓库自检。
-4. 用 `plugin_manager` 注册 `@local/dsh-fde-presets`。
+4. 用 `plugin_manager` 注册 `@local/dsh-fde-presets`（仅 DSH 宿主）。
 5. 用 `node scripts/install.mjs --check` 复验，报告结果和仍需用户处理的事项。
+6. QoderCN 宿主：运行 `node scripts/qoder-cn-link.mjs` 把 9 个技能链接到 QoderCN 全局技能目录（见 4.1 节）。
 
 ## 1. 前置工具
 
@@ -100,7 +101,7 @@ cd <目标目录>
 git pull --ff-only
 ```
 
-如果只想把技能装到全局（所有项目可用），在克隆后把 `.dsh/skills/*` 复制或链接到 `~/.dsh/skills/`；预设包仍建议按第 4 节注册。全局安装不是主路径，优先使用工作区安装。
+如果只想把技能装到全局（所有项目可用），在克隆后把 `.dsh/skills/*` 复制或链接到 `~/.dsh/skills/`（QoderCN 宿主用 `node scripts/qoder-cn-link.mjs`，见 4.1 节）；预设包仍建议按第 4 节注册。全局安装不是主路径，优先使用工作区安装。
 
 ## 3. 运行安装器
 
@@ -124,6 +125,7 @@ node scripts/install.mjs
 node scripts/install.mjs --check         # 只检查，不修改文件
 node scripts/install.mjs --force         # 强制重装脚手架依赖
 node scripts/install.mjs --no-dsh-cost   # 跳过全局 dsh-cost 安装
+node scripts/install.mjs --host qoder-cn # 指定宿主（auto|dsh|qoder-cn，默认按 QODER_HOME 自动判定）
 node scripts/install.mjs --help          # 查看帮助
 ```
 
@@ -143,6 +145,29 @@ node scripts/install.mjs --help          # 查看帮助
 
 起项目只选「FDE 主控」；逐单与验收由主控派发，预算预设留给不走 all-in-fde 的普通任务。
 
+## 4.1 QoderCN 宿主（可选）：全局技能链接与 FDE 角色
+
+QoderCN 没有 DSH 的预设包机制，但技能目录同样按「一技能一文件夹、SKILL.md 在根」发现。技能源码只有 `.dsh/skills` 一份，QoderCN 通过链接引用，改仓库即全局同步。
+
+1. 建/刷新全局技能链接（幂等；Windows 用 junction，macOS/Linux 用 symlink）：
+
+```bash
+node scripts/qoder-cn-link.mjs            # 链接到 %QODER_HOME%\skills（默认 ~/.qoder-cn/skills）
+node scripts/qoder-cn-link.mjs --check    # 只读核验，有缺失/冲突退出非 0
+node scripts/qoder-cn-link.mjs --remove   # 只删指向本仓库的链接，不碰真实目录与其他链接
+node scripts/qoder-cn-link.mjs --dry-run  # 只打印将执行的动作
+```
+
+`--home DIR` 可指定 QoderCN 配置根；默认取 `QODER_HOME` / `QODER_CONFIG_DIR`，都没有时用 `~/.qoder-cn`。目标位置已有同名的真实目录（不是链接）时脚本报冲突退出 1，不覆盖。
+
+2. 宿主判定：当前会话环境变量里有 `QODER_HOME` / `QODER_CONFIG_DIR` / `QODER_PRODUCT_ID=qoder-cn` 即为 QoderCN，否则为 DSH；可用 `FDE_HOST=dsh|qoder-cn` 强制覆盖。`node scripts/install.mjs --host qoder-cn` 会顺带执行链接步骤，`--check` 时执行 `qoder-cn-link.mjs --check`。
+
+3. 验证：新开一个 QoderCN 会话（任意工作区），可用技能列表应出现 9 个技能；再在新工作区跑 `node <全局技能目录>/all-in-fde/scripts/ensure-tmp.mjs` 与 `node <全局技能目录>/token-budget/scripts/plan.mjs --task "测试" --json` 均应退出 0。
+
+4. 角色扩展（可选）：DSH 的四个预设（FDE 主控 / 逐单 / 验收 / 预算）在 QoderCN 侧的等价物说明见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)。没装角色时 all-in-fde 按技能内「预设没装就同屏执行 + 隔离复核补偿」规则走，不会卡住。
+
+5. 看板输出：QoderCN 宿主的计费看板写到 `<工作空间>/.fde-tmp/dsh-cost/dashboard.html`（DSH 宿主仍是 `.dsh/dsh-cost/`）；可用 `--out <目录>` 覆盖。dsh-cost 安装到当前宿主的配置根（QoderCN 为 `~/.qoder-cn/dsh-cost`）。
+
 ## 5. 验证
 
 安装器跑完后，再执行一次只读检查：
@@ -158,6 +183,7 @@ node .dsh/skills/token-budget/scripts/doctor.mjs
 node scripts/check-skills.mjs
 node scripts/check-context-budget.mjs
 node scripts/check-links.mjs
+node scripts/qoder-cn-link.mjs --check   # 仅 QoderCN 宿主需要
 ```
 
 `doctor.mjs` 应显示 `bin ✓`、`pricing ✓`。`check-skills.mjs` 应显示 9 个技能、0 个错误、0 个警告。
@@ -213,8 +239,8 @@ node scripts/install.mjs
 
 - 删除目标工作区里的 all-in-fde 仓库目录；不要删用户项目的 `.fde/` 和业务文件。
 - 删除全局 dsh-cost：`~/.dsh/dsh-cost`（如果装过）。
-- 如果装过全局技能链接，删除 `~/.dsh/skills/` 下对应链接；不要删用户自己的技能。
-- 在 DSH 的 Plugins 里移除 `@local/dsh-fde-presets` 预设包（如果不再需要）。
+- 如果装过全局技能链接，删除 `~/.dsh/skills/` 下对应链接；不要删用户自己的技能。QoderCN 宿主用 `node scripts/qoder-cn-link.mjs --remove` 移除（只删指向本仓库的链接）。
+- 在 DSH 的 Plugins 里移除 `@local/dsh-fde-presets` 预设包（如果不再需要）；QoderCN 侧按 `docs/qoder-cn-使用流程.md` 移除注册的角色。
 
 ## 10. 故障排查
 
@@ -227,6 +253,7 @@ node scripts/install.mjs
 | `sync-index --check` 报不一致 | 只有改过技能目录才运行 `node scripts/sync-index.mjs`；安装检查不要求这一步 |
 | `plugin_manager` 不可用 | 让用户在 Plugins > Add plugin 添加 `.dsh/bundles/fde-presets` 本地目录 |
 | `doctor.mjs` 找不到 dsh-cost | 重跑 `node scripts/install.mjs`；或检查 `DSH_COST_HOME` 是否指向错误位置 |
+| `qoder-cn-link` 报冲突 | 目标是真实目录或指向其他位置的链接，脚本不覆盖；先确认该技能是不是用户自己的，需要时手工改名后再链接 |
 | 可选能力显示“未装” | 核心安装已完成；首次用到对应技能时按第 7 节安装 |
 
 ## 11. 给 AI 的完成报告

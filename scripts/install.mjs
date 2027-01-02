@@ -3,20 +3,21 @@
  * all-in-fde 安装器：检查前置、安装脚手架依赖与 dsh-cost、跑仓库自检。
  *
  * 用法：
- *   node scripts/install.mjs                 安装/更新（幂等）
+ *   node scripts/install.mjs                 安装/更新（幂等；宿主自动判定）
  *   node scripts/install.mjs --check         只检查，不修改文件
  *   node scripts/install.mjs --force         强制重装脚手架依赖
  *   node scripts/install.mjs --no-dsh-cost   跳过全局 dsh-cost 安装
+ *   node scripts/install.mjs --host dsh|qoder-cn|auto  指定宿主（默认 auto）
  *   node scripts/install.mjs --help          显示帮助
  *
- * 退出码：0 就绪；1 安装或自检失败；2 缺前置（Node/Bun/Python）。
+ * 退出码：0 就绪；1 安装或自检失败；2 缺前置（Node/Bun/Python）或参数错误。
  */
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globalSkillsDirs, hostHomes } from './lib/host.mjs';
+import { globalSkillsDirs, hostHomes, hostName } from './lib/host.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -24,6 +25,13 @@ const help = argv.includes('--help') || argv.includes('-h');
 const checkOnly = argv.includes('--check');
 const force = argv.includes('--force');
 const noDshCost = argv.includes('--no-dsh-cost');
+const hostIndex = argv.indexOf('--host');
+const hostFlag = hostIndex >= 0 ? argv[hostIndex + 1] || '' : 'auto';
+if (!['auto', 'dsh', 'qoder-cn'].includes(hostFlag)) {
+  console.error(`--host 只能是 auto|dsh|qoder-cn，收到：${hostFlag || '(空)'}`);
+  process.exit(2);
+}
+const host = hostFlag === 'auto' ? hostName() : hostFlag;
 
 const MIN_NODE_MAJOR = 20;
 const MIN_PYTHON = [3, 10];
@@ -32,15 +40,16 @@ function printHelp() {
   console.log(`all-in-fde 安装器
 
 用法：
-  node scripts/install.mjs                 安装/更新（幂等）
+  node scripts/install.mjs                 安装/更新（幂等；宿主自动判定）
   node scripts/install.mjs --check         只检查，不修改文件
   node scripts/install.mjs --force         强制重装脚手架依赖
   node scripts/install.mjs --no-dsh-cost   跳过全局 dsh-cost 安装
+  node scripts/install.mjs --host auto|dsh|qoder-cn  指定宿主（默认 auto）
   node scripts/install.mjs --help          显示帮助
 
 前置：Node.js >= ${MIN_NODE_MAJOR}、Bun、Python >= ${MIN_PYTHON.join('.')}、Git（克隆/更新用）。
 安装器负责仓库内依赖与自检；缺系统工具时，由 AI 按 INSTALL.md 先安装再重跑。
-预设包注册需要 AI 用 plugin_manager 完成，见 INSTALL.md 第 4 步。`);
+DSH 预设包注册需要 AI 用 plugin_manager 完成，见 INSTALL.md 第 4 步；QoderCN 宿主安装器会建全局技能链接，角色扩展见 INSTALL.md 的 QoderCN 章节。`);
 }
 
 function runStep(label, cmd, args) {
@@ -161,6 +170,7 @@ function main() {
 
   console.log('all-in-fde 安装器');
   console.log(`仓库：${repoRoot}`);
+  console.log(`宿主：${host}${hostFlag === 'auto' ? '（自动判定）' : ''}`);
   console.log(`模式：${checkOnly ? '只检查（不修改）' : '安装/更新'}`);
 
   const nodeMajor = Number(process.versions.node.split('.')[0]);
@@ -181,6 +191,7 @@ function main() {
     'scripts/check-skills.mjs',
     'scripts/check-links.mjs',
     'scripts/check-context-budget.mjs',
+    'scripts/qoder-cn-link.mjs',
   ];
   const missing = required.filter((file) => !existsSync(join(repoRoot, file)));
   if (missing.length) {
@@ -238,13 +249,25 @@ function main() {
   ]);
   runStep('上下文预算', process.execPath, ['scripts/check-context-budget.mjs']);
 
+  if (host === 'qoder-cn') {
+    runStep('QoderCN 全局技能链接', process.execPath, [
+      'scripts/qoder-cn-link.mjs',
+      ...(checkOnly ? ['--check'] : []),
+    ]);
+  }
+
   printOptionalCapabilities(python);
 
   console.log('\n== 完成 ==');
   console.log(checkOnly ? '检查通过；未修改任何文件。' : '核心安装完成。');
   console.log('下一步：');
-  console.log('  1. 用 plugin_manager 注册预设包（见 INSTALL.md 第 4 步）。');
-  console.log('  2. 新开会话，选择「FDE 主控」。');
+  if (host === 'qoder-cn') {
+    console.log('  1. 新开 QoderCN 会话，确认全局技能列表中已出现 9 个技能。');
+    console.log('  2. 可选：按 INSTALL.md 的 QoderCN 章节注册 FDE 角色（智能团队 / 自定义 Agent）。');
+  } else {
+    console.log('  1. 用 plugin_manager 注册预设包（见 INSTALL.md 第 4 步）。');
+    console.log('  2. 新开会话，选择「FDE 主控」。');
+  }
   const costHome = resolveCostHome();
   const costBin = join(costHome, 'bin', 'dsh-cost.mjs');
   if (existsSync(costBin)) {

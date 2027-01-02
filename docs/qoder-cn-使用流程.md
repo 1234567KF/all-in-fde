@@ -1,0 +1,58 @@
+# QoderCN 使用流程（双宿主）
+
+本仓库的技能框架同时支持 DSH 与 QoderCN。技能源码只有 `.dsh/skills/` 一份，QoderCN 通过链接引用，改仓库即全局同步；DSH 侧行为不变。
+
+## 1. 安装
+
+前提：已按 [INSTALL.md](../INSTALL.md) 安装 Node.js、Bun、Python、Git，并拿到本仓库（`git clone` 即可，不需要另建副本）。
+
+```bash
+node scripts/install.mjs --host qoder-cn     # 安装依赖与自检，并建全局技能链接
+node scripts/qoder-cn-link.mjs               # 只建/刷新链接（幂等）
+node scripts/qoder-cn-link.mjs --check       # 只读核验 9 个技能链接
+node scripts/qoder-cn-link.mjs --remove      # 卸载链接（不碰真实目录）
+```
+
+链接位置：`%QODER_HOME%\skills`（默认 `~/.qoder-cn/skills`），可用 `--home DIR` 指定。Windows 使用 junction，macOS/Linux 使用 symlink。
+
+## 2. 宿主判定
+
+当前会话环境变量含 `QODER_HOME` / `QODER_CONFIG_DIR` / `QODER_PRODUCT_ID=qoder-cn` 时为 QoderCN，否则为 DSH。需要时用 `FDE_HOST=dsh|qoder-cn` 强制覆盖，例如：
+
+```bash
+FDE_HOST=dsh node .dsh/skills/token-budget/scripts/stat.mjs
+```
+
+## 3. 各环节与 DSH 的差异
+
+| 环节 | DSH | QoderCN |
+| --- | --- | --- |
+| 技能发现 | 工作区 `.dsh/skills` + 全局 `~/.dsh/skills` | 全局 `~/.qoder-cn/skills`（脚本建链接） |
+| 角色派发 | 预设 `fde-lead/fde-worker/fde-qa`，`subagent` 工具 | 智能团队 / 自定义 Agent（见第 4 节）；没装则按技能内退回规则同屏执行 |
+| 展示卡片/HTML | `present` | `present_visualization`（写入会话可视化目录后展示）；大文件给文件路径让用户打开 |
+| 计费看板输出 | `<工作空间>/.dsh/dsh-cost/dashboard.html` | `<工作空间>/.fde-tmp/dsh-cost/dashboard.html`（`--out` 可改） |
+| dsh-cost 安装位置 | `~/.dsh/dsh-cost` | `~/.qoder-cn/dsh-cost` |
+| 本机脚手架坐标 | `~/.dsh/all-in-fde/starter.json` | `~/.qoder-cn/all-in-fde/starter.json`（两处都会查，当前宿主优先） |
+| 会话账本 | `~/.dsh/sessions/**/*.jsonl.zstd` | `~/.qoder-cn/projects/<项目>/<会话>.jsonl`（看板暂不含 QoderCN 会话费用） |
+
+## 4. 角色扩展（FDE 主控 / 逐单 / 验收）
+
+DSH 用 `.dsh/bundles/fde-presets` 预设包实现四个角色；QoderCN 没有预设包机制，等价物见 [qoder/README.md](../qoder/README.md)。没装角色时 all-in-fde 按 SKILL.md 的退回规则同屏执行，并必须补做「隔离复核」（不同模型或不同会话的只读复核），流程不阻塞。
+
+## 5. 验证
+
+```bash
+node scripts/qoder-cn-link.mjs --check
+node <全局技能目录>/all-in-fde/scripts/ensure-tmp.mjs        # 在任意工作区根运行
+node <全局技能目录>/token-budget/scripts/plan.mjs --task "测试" --json
+```
+
+期望：链接检查 9/9 通过；`ensure-tmp.mjs` 建好 `.fde-tmp/`；`plan.mjs` 输出 JSON 且退出 0。然后新开 QoderCN 会话，确认可用技能列表里出现 9 个技能。
+
+## 6. 卸载
+
+```bash
+node scripts/qoder-cn-link.mjs --remove
+```
+
+删除仓库目录即可；`~/.qoder-cn/dsh-cost` 与按本文注册的 Agent/团队如不再需要可手工移除。不要删除 QoderCN 自带的 `all-in-patent` 等真实目录。

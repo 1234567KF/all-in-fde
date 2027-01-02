@@ -72,6 +72,13 @@ node scripts/install.mjs
 
 > **技能与预设的安装方式不同**：`skills/` 下的技能会被 DSH 自动发现；`bundles/fde-presets` 预设包**需要注册进 profile 才生效**，这一步由 AI 在首次进入时自动做（`plugin_manager install_bundle`，见 [INSTALL.md](INSTALL.md) 第 4 节）。装好后新开会话，预设下拉里就有「FDE 主控 / 逐单 / 验收 / 预算」。起项目选「FDE 主控」即可。
 
+### 双宿主：DSH 与 QoderCN
+
+同一份 `.dsh/skills/` 源码，两个宿主都能用：
+
+- **DSH**：工作区直接被发现；预设包按 [INSTALL.md](INSTALL.md) 第 4 节注册。
+- **QoderCN**：运行 `node scripts/qoder-cn-link.mjs`，把 9 个技能链接到 QoderCN 全局技能目录（默认 `~/.qoder-cn/skills`，可用 `--home` 指定）；`--check` 核验、`--remove` 卸载。宿主按 `QODER_HOME` / `QODER_CONFIG_DIR` 自动判定，也可用 `--host qoder-cn` 显式指定。角色扩展与操作说明见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)。
+
 > **仓库包含完整文档与脚本**，不只是 `.dsh/`：根目录的 `README.md`、`AGENTS.md`、`INSTALL.md`、`scripts/`、`docs/` 都会落到 `<项目路径>` 下。只需要 `.dsh/` 时，装完自行删除其余目录即可（`docs/人人都是FDE-宣贯.pptx` 约 3.3 MB，不需要可单独删）；`skills.json`、`SKILLS.md` 是仓库级索引，删掉不影响技能运行。
 
 ## 技能清单
