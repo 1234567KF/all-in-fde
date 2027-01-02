@@ -19,32 +19,17 @@ DSH 只支持一个全局默认预设（当前是「FDE 预算」，方便其他
 
 用户问为什么不能自动切：DSH 预设是会话创建时决定的插件组合，会话内不能换；工作区级默认预设 DSH 暂不支持，只能靠这条自检。
 
-## 首次进入：先完成安装，再谈开发
+## 首次进入：先按 INSTALL.md 安装，再谈开发
 
-判断依据：`.dsh/starter/liquid-glass-starter/node_modules` 不存在，说明还没装。
+先读 [INSTALL.md](INSTALL.md)，按第 1–5 节执行：检查 Node.js、Bun、Python、Git → 克隆仓库 → 运行 `node scripts/install.mjs` → 注册预设包 → 运行 `node scripts/install.mjs --check`。
 
-**一键**：
-
-```bash
-node scripts/bootstrap.mjs
-```
-
-它会：检查 bun → 在 `.dsh/starter/liquid-glass-starter` 跑 `bun install` → 跑 `bun run check`。
-
-**如果没有 bun**，先装一个（不要跳过）：
-
-```powershell
-powershell -c "irm bun.sh/install.ps1 | iex"      # Windows
-curl -fsSL https://bun.sh/install | bash          # macOS / Linux
-```
-
-装完新开一个终端，再跑 `node scripts/bootstrap.mjs`。
+安装器会检查前置工具、在 `.dsh/starter/liquid-glass-starter` 跑 `bun install` 与 `bun run check`、安装 dsh-cost、跑仓库自检。缺工具时按 INSTALL.md 第 1 节安装，再重跑安装器；不要跳过失败项。
 
 `bun run check` 全绿之前，**不要开始起项目**。空模板都绿不了，后面所有绿都不可信。
 
 ### 安装预设包（让 FDE 主控 / 逐单 / 验收 / 预算 四个模式可用）
 
-技能（`.dsh/skills/`）giget 下来会被自动发现，但**预设包（`.dsh/bundles/fde-presets`）不会自动激活**——它要注册进当前 profile 才出现在预设下拉里。giget 只把文件放到工作区，注册这一步由 AI 在首次进入时做：
+技能（`.dsh/skills/`）会被 DSH 自动发现，但**预设包（`.dsh/bundles/fde-presets`）不会自动激活**——它要注册进当前 profile 才出现在预设下拉里。注册这一步由 AI 在首次进入时做：
 
 1. 先用 `plugin_manager` `action: list_bundles` 查 `@local/dsh-fde-presets` 是否已 `installed: true`。已装就跳过。
 2. 未装则 `plugin_manager` `action: install_bundle`，`target` 设为**本工作区**的 `.dsh/bundles/fde-presets` 绝对路径（不要用别人的机器路径）。它会自行完成 profile 注册，不要手写 profile 的 `package.json`。

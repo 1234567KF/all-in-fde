@@ -18,7 +18,7 @@
 
 ## 已移出分发
 
-体积大（合计约 170 MB，其中 `dashi-ppt` 的 `node_modules` 约 62 MB），会让 `giget` 下载不稳定，已从 `.dsh/skills/` 移出。
+体积大（合计约 170 MB，其中 `dashi-ppt` 的 `node_modules` 约 62 MB），会让下载不稳定，已从 `.dsh/skills/` 移出。
 
 | 技能 | 版本 | 许可证 | 上游 | 本机状态 |
 | --- | --- | --- | --- | --- |

@@ -4,9 +4,9 @@
 
 ## 给人看：你需要做什么
 
-1. **安装**（一次性）：`npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"`
-2. **启动 watch**（一次性，后台跑）：`node tools/dsh-cost/bin/dsh-cost.mjs watch`
-3. **核实定价表里的占位单价**（一次性）：打开 `tools/dsh-cost/pricing.json`，搜 `_needVerify`，从各平台控制台填真实值，然后 `node .dsh/skills/token-budget/scripts/sync-vendor.mjs`
+1. **安装**（一次性）：把仓库地址或 [INSTALL.md](INSTALL.md) 交给 AI，让它按文档安装依赖、跑自检并注册预设包。
+2. **新开会话**：在预设下拉里选「FDE 主控」。
+3. **可选**：启动 watch、核实定价表里的占位单价；AI 可以代跑命令，真实单价需要你从各平台控制台确认。
 
 之后所有命令由 AI 自动执行。你只需要在以下三个时刻做决定：
 
@@ -29,9 +29,9 @@
 
 ## 给 AI 看：首次进入怎么做
 
-读 [AGENTS.md](AGENTS.md)。它会告诉你：
+先读 [INSTALL.md](INSTALL.md) 完成安装，再读 [AGENTS.md](AGENTS.md)。它们会告诉你：
 
-- 怎么判断是否已安装、怎么一键 bootstrap
+- 怎么检查前置工具、运行 `node scripts/install.mjs`、跑自检
 - **怎么安装预设包**（让 FDE 主控/逐单/验收/预算 四个模式出现在预设下拉里）
 - 怎么起新项目（选 FDE 主控预设，一句话说需求）
 - 计费技能的自动触发时机
@@ -49,10 +49,14 @@
 
 ## 安装
 
-一条命令，装到目标项目根目录：
+把仓库地址或本文件交给 AI，让它按 [INSTALL.md](INSTALL.md) 执行。AI 会先检查 Node.js、Bun、Python、Git，再克隆仓库、安装依赖、跑自检并注册预设包。
 
-```powershell
-npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
+如果由你手动执行，最短路径是：
+
+```bash
+git clone https://github.com/1234567KF/all-in-fde.git <项目路径>
+cd <项目路径>
+node scripts/install.mjs
 ```
 
 技能实际在 `.dsh/` 下：
@@ -64,11 +68,11 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 └── starter\     liquid-glass-starter 脚手架底座
 ```
 
-不用 clone、不用打包、不用二次复制。全局安装与卸载见 [INSTALL.md](INSTALL.md)。
+安装器负责依赖、自检和 dsh-cost；技能本体只有 `.dsh/skills/` 一份，不生成第二份源码。全局安装、更新与卸载见 [INSTALL.md](INSTALL.md)。
 
-> **技能与预设的安装方式不同**：`skills/` 下的技能 giget 下来即被 DSH 自动发现；`bundles/fde-presets` 预设包**需要注册进 profile 才生效**，这一步由 AI 在首次进入时自动做（`plugin_manager install_bundle`，见 [AGENTS.md](AGENTS.md)「安装预设包」）。装好后新开会话，预设下拉里就有「FDE 主控 / 逐单 / 验收 / 预算」。起项目选「FDE 主控」即可。
+> **技能与预设的安装方式不同**：`skills/` 下的技能会被 DSH 自动发现；`bundles/fde-presets` 预设包**需要注册进 profile 才生效**，这一步由 AI 在首次进入时自动做（`plugin_manager install_bundle`，见 [INSTALL.md](INSTALL.md) 第 4 节）。装好后新开会话，预设下拉里就有「FDE 主控 / 逐单 / 验收 / 预算」。起项目选「FDE 主控」即可。
 
-> **giget 会下载仓库全部跟踪文件**，不只是 `.dsh/`：根目录的 `README.md`、`AGENTS.md`、`scripts/`、`docs/`（16 份设计与规范文档 + 宣贯 PPT 及其可复现生成脚本）都会落到 `<项目路径>` 下。仓库没有配 giget 过滤规则。只需要 `.dsh/` 时，装完自行删除其余目录即可（`docs/人人都是FDE-宣贯.pptx` 约 3.3 MB，不需要可单独删）；`skills.json`、`SKILLS.md` 是仓库级索引，删掉不影响技能运行。
+> **仓库包含完整文档与脚本**，不只是 `.dsh/`：根目录的 `README.md`、`AGENTS.md`、`INSTALL.md`、`scripts/`、`docs/` 都会落到 `<项目路径>` 下。只需要 `.dsh/` 时，装完自行删除其余目录即可（`docs/人人都是FDE-宣贯.pptx` 约 3.3 MB，不需要可单独删）；`skills.json`、`SKILLS.md` 是仓库级索引，删掉不影响技能运行。
 
 ## 技能清单
 
@@ -89,7 +93,7 @@ npx giget@latest gh:1234567KF/all-in-fde "<项目路径>"
 ## 目录结构
 
 ```text
-all-in-fde/                              # 仓库根 = .dsh 上级，giget 下载即用
+all-in-fde/                              # 仓库根 = .dsh 上级
 ├── .dsh/
 │   ├── skills/                          # 技能本体（运行时唯一一份）
 │   │   ├── all-in-fde/                  # 入口技能 v0.15.0
@@ -118,9 +122,10 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 │   ├── bundles/fde-presets/             # fde-lead / fde-worker / fde-qa / fde-budget
 │   └── starter/liquid-glass-starter/    # 本地脚手架底座
 ├── AGENTS.md                            # AI 工作区说明（必读）
+├── INSTALL.md                           # AI 安装手册（先读它）
 ├── README.md                            # 本文件
 ├── SKILLS.md / skills.json              # 仓库级索引（装完可删）
-├── scripts/                             # 仓库级校验（装完可删）
+├── scripts/                             # 安装器与仓库级校验（装完可删）
 ├── tools/                               # 本地工具如 dsh-cost（gitignored，不下载）
 └── docs/                                # 规范与方案文档（装完可删）
 
@@ -149,7 +154,7 @@ all-in-fde/                              # 仓库根 = .dsh 上级，giget 下�
 仓库里只有 `.dsh/skills/` 一份技能，没有源码副本或 dist 产物：
 
 - 改技能就是改运行时，不存在"改了一边忘了另一边"
-- 下载即部署，不需要同步脚本或安装器
+- 安装器只装依赖、跑自检，不复制或生成第二份技能
 - 依赖跟着技能走：`token-budget` 自带 `vendor/dsh-cost`，下载完直接能跑
 
 ## 搜索、调研、知识库与严谨文档：all-in-fde 的配套能力
@@ -213,14 +218,16 @@ python .dsh\skills\ai-flavor-guard\tests\run_delivery_regression.py
 
 以下命令面向**修改本仓库的开发者**，不是给用户用的。AI 在改完技能后自动执行校验，不需要人敲。
 
-需要 Node.js ≥ 18 和 git。
+需要 Node.js ≥ 20、Bun、Python ≥ 3.10 和 git。
 
 ```powershell
 # 校验
+node scripts/install.mjs --check         # 安装与自检（只读）
 node scripts/check-skills.mjs            # 元数据与索引一致性
 node scripts/sync-index.mjs              # 重新生成 skills.json
 node scripts/check-links.mjs             # Markdown 相对链接
 node scripts/check-public-artifacts.mjs  # 对外产物无内网地址/本机路径
+node scripts/check-context-budget.mjs    # 上下文预算
 
 # 计费
 node tools/dsh-cost/bin/dsh-cost.mjs watch    # 启动增量同步（后台）
@@ -237,7 +244,7 @@ node scripts/clean-tmp.mjs --all         # 全部清空
 1. 在 `.dsh/skills/` 下按 [docs/skill-spec.md](docs/skill-spec.md) 建目录
 2. 放 `SKILL.md`、`META.json`、`PROVENANCE.md`、`CHANGELOG.md`
 3. 改版本号、许可证、上游
-4. 跑校验四件套 + `sync-index.mjs`
+4. 跑校验四件套 + `sync-index.mjs` + `check-context-budget.mjs`
 5. 提交，格式见 [CONTRIBUTING.md](CONTRIBUTING.md)
 
 技能目录必须自包含：外部依赖放进技能子目录（如 `vendor/`），不引用仓库外路径。

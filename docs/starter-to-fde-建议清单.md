@@ -108,7 +108,7 @@ starter 有 `docs/known-issues-flat-templates.md`（好苗头），但没有沉�
 目标结构（建议直接放进 README，注释按下面口径写）：
 
 ```text
-all-in-fde/                          # 仓库根 = .dsh 的上级目录，giget 下载即用
+all-in-fde/                          # 仓库根 = .dsh 的上级目录
 ├── .dsh/
 │   ├── skills/                      # 技能本体，一个技能一个目录（运行时唯一一份）
 │   │   ├── all-in-fde/              # 入口技能（Router）

@@ -72,13 +72,13 @@
 
 ### 2.1 装依赖与脚手架
 
-在工作区根目录跑一次：
+把仓库地址或根目录的 [INSTALL.md](../INSTALL.md) 交给 AI，由它按文档检查 Node.js、Bun、Python、Git，克隆仓库并运行安装器。在工作区根目录手动执行时是：
 
 ```bash
-node scripts/bootstrap.mjs
+node scripts/install.mjs
 ```
 
-它检查 bun、在 `.dsh/starter/liquid-glass-starter` 装依赖、跑空模板的 `check`。空模板不绿不要起项目。没有 bun 先装 bun。
+安装器会检查前置工具、在 `.dsh/starter/liquid-glass-starter` 装依赖、跑空模板的 `check`、安装 dsh-cost 并跑仓库自检。空模板不绿不要起项目。缺工具时按 INSTALL.md 第 1 节安装，再重跑安装器。
 
 ### 2.2 注册预设包
 
@@ -102,10 +102,10 @@ DSH 只支持一个全局默认预设（当前这台机器是 FDE 预算）。**
 ### 2.4 计费同步（可选，但交付前要用）
 
 ```bash
-node tools/dsh-cost/bin/dsh-cost.mjs watch
+node ~/.dsh/dsh-cost/bin/dsh-cost.mjs watch
 ```
 
-后台同步会话日志，重启机器要重来。交付时主控会跑 `stat.mjs` 出计费看板。
+后台同步会话日志，重启机器要重来。仓库里有本地 `tools/dsh-cost` 时，也可以运行 `node tools/dsh-cost/bin/dsh-cost.mjs watch`。交付时主控会跑 `stat.mjs` 出计费看板。
 
 ### 2.5 配套技能
 

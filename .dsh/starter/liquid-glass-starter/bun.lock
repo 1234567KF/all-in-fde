@@ -7,6 +7,7 @@
       "devDependencies": {
         "@eslint/js": "^10.0.1",
         "@playwright/test": "^1.65.2",
+        "@types/node": "^26.6.6",
         "concurrently": "^10.0.6",
         "eslint": "^10.14.0",
         "eslint-plugin-jsx-a11y": "^6.10.2",
