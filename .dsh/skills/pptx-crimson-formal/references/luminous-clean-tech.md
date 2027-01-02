@@ -8,6 +8,14 @@
 
 这是 `luminous-clean-tech` 设计系统的 PPTX 纯矢量适配，不是原视频的逐像素重排。字体、卡片和徽章重新校准为 16:9 演示尺寸，不使用位图、外部网络素材、二维码装饰或付费生图。PptxGenJS 导出静态页面；如原流程需要配音、字幕或视频动效，仍按相应视频或演示流程另行制作。
 
+## 配套旁白：科技科普默认音色
+
+仅当这份演示需要实际制作旁白时适用，静态 PPTX 不自动嵌入音频。简体中文科技科普在用户未指定其他音色、语言、性别或角色时，默认用 `zh-CN-YunyangNeural`（云扬），通过 `edge-tts` 从 `rate=+3%`、`pitch=+0Hz`、`volume=+0%` 起步。这是成熟稳健、新闻播报式清晰吐字的成年男声；不是角色腔，不克隆真人。其他语种、方言、用户指定声音及非科普体裁另行按实际要求选择。
+
+本机装有 `luminous-clean-tech` 技能时，机器配置在其 `assets/voice-default.json`（DSH 在 `~/.dsh/skills/luminous-clean-tech`，QoderCN 在 `~/.qoder-cn/skills/luminous-clean-tech`），选型依据、适用例外、合成代码、逐场景时间戳与混音规则见其 `references/voice-audio.md`；未装该技能时按上段参数直接调用 `edge-tts` 并记录实际值。生成时保留每段原始 MP3 和实际参数记录；需要嵌音或导出视频时，再由所用制作工具把音频与页面时间线合成并验收。本风格包的生图、PPTX 渲染与视觉校验不因配音而调用网络或付费模型。
+
+**匹配依据与边界：**参考音轨在 CAM++ 与 ERes2Net 两个中文说话人模型上与云扬的余弦相似度分别为 0.8747、0.8661，均大幅领先其余五个受控普通话声音；八个时间窗共 16/16 次最近匹配亦为云扬，并复现了独立跨文本历史录音的高度相似性。因此它是高度吻合、可直接调用的默认音色，不等同于取得原片的供应商、账号、模型或生成参数证明；`+3%` 是制作起点，不是从混合音轨测出的唯一原值。
+
 ## Design Tokens
 
 唯一可执行真源是 `../assets/luminous-pptx.cjs` 导出的 `THEME`。下表供选型与检查，使用时直接加载模块，不要再复制一套十六进制常量到生成脚本。
@@ -67,9 +75,10 @@ node build_deck.cjs
 const path = require("path");
 const os = require("os");
 const PptxGenJS = require("pptxgenjs");
-const { createLuminous, THEME } = require(path.join(
-  os.homedir(), ".dsh", "skills", "pptx-crimson-formal", "assets", "luminous-pptx.cjs"
-));
+// 技能根目录：工作区 .dsh/skills/pptx-crimson-formal，或全局 ~/.dsh/skills（DSH）/ ~/.qoder-cn/skills（QoderCN）
+const SKILL_DIR = process.env.PPTX_SKILL_DIR
+  || path.join(os.homedir(), ".qoder-cn", "skills", "pptx-crimson-formal");
+const { createLuminous, THEME } = require(path.join(SKILL_DIR, "assets", "luminous-pptx.cjs"));
 
 const L = createLuminous(PptxGenJS);
 const total = 8;

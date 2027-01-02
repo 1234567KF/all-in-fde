@@ -336,7 +336,7 @@ function thankYou(pres, headline = "谢谢", sub = "THANK YOU") {
 - [ ] 数字用 `mono` + `charSpacing: -2`，不要用正文字体排大数字
 - [ ] 圆角统一：卡片 0.08、胶囊 0.5、方框 0.04
 - [ ] 未混入 Style A 的红色元素
-- [ ] `present` 前用 `office_render` 渲染一页，确认深色在目标显示环境不发灰
+- [ ] 交付前渲染一页（`office_render` 或本机 PowerPoint/LibreOffice），确认深色在目标显示环境不发灰
 
 ## 字体与投影（交付前必读）
 

@@ -3,11 +3,35 @@
 // Complete eight-slide Style F example. Copy this file into a project that has
 // pptxgenjs@4.0.1 installed, then run: node luminous-demo.cjs [output.pptx]
 // The reusable theme ships with the installed pptx-crimson-formal skill.
+const fs = require("fs");
 const path = require("path");
 const os = require("os");
 const PptxGenJS = require("pptxgenjs");
-const themePath = path.join(os.homedir(), ".dsh", "skills", "pptx-crimson-formal", "assets", "luminous-pptx.cjs");
-const { createLuminous, THEME } = require(themePath);
+
+function resolveThemePath() {
+  const candidates = [
+    process.env.PPTX_SKILL_DIR && path.join(process.env.PPTX_SKILL_DIR, "assets", "luminous-pptx.cjs"),
+    path.join(__dirname, "..", "assets", "luminous-pptx.cjs"),
+    path.join(os.homedir(), ".qoder-cn", "skills", "pptx-crimson-formal", "assets", "luminous-pptx.cjs"),
+    path.join(os.homedir(), ".dsh", "skills", "pptx-crimson-formal", "assets", "luminous-pptx.cjs"),
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  throw new Error("找不到 luminous-pptx.cjs；请设置 PPTX_SKILL_DIR 指向 pptx-crimson-formal 技能目录");
+}
+
+const { createLuminous, THEME } = require(resolveThemePath());
+
+function pptxgenjsVersion() {
+  let dir = path.dirname(require.resolve("pptxgenjs"));
+  for (let i = 0; i < 4; i += 1) {
+    const pkg = path.join(dir, "package.json");
+    if (fs.existsSync(pkg)) return JSON.parse(fs.readFileSync(pkg, "utf8")).version;
+    dir = path.dirname(dir);
+  }
+  return "unknown";
+}
 
 async function main() {
   const L = createLuminous(PptxGenJS);
@@ -99,7 +123,7 @@ async function main() {
 
   const out = process.argv[2] || path.join(__dirname, "luminous-clean-tech-demo.pptx");
   await L.writeFile(out);
-  console.log(JSON.stringify({ out, slides: total, canvas: THEME.slide, pptxgenjs: require("./package.json").dependencies.pptxgenjs }, null, 2));
+  console.log(JSON.stringify({ out, slides: total, canvas: THEME.slide, pptxgenjs: pptxgenjsVersion() }, null, 2));
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
