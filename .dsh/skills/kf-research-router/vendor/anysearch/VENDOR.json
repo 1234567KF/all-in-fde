@@ -1,0 +1,22 @@
+{
+  "name": "anysearch-skill",
+  "version": "4.0.0",
+  "source": "https://cdn.anysearch.com/anysearch-skill/anysearch-skill-4.0.0.zip",
+  "releasePage": "https://www.anysearch.com/docs/skill-install",
+  "archiveSha256": "9ab4dc2130aaf33dd33152066f9daf7dadc44b6099237296e84367e8add035d5",
+  "cli": "scripts/anysearch_cli.js",
+  "cliSha256": "8c6a066953dc2bd186b9df64226667c28a4e6a62014565be693584b212429cad",
+  "license": "Apache-2.0",
+  "vendored": [
+    "LICENSE",
+    "NOTICE",
+    "SHA256SUMS.txt",
+    "VENDOR.json",
+    "README.md",
+    "scripts/anysearch_cli.js",
+    "scripts/shared/constants.json",
+    "scripts/shared/doc_spec.md"
+  ],
+  "excluded": ["SKILL.md（上游作参考，不嵌套为本仓库技能）", "scripts/anysearch_cli.py", "scripts/anysearch_cli.ps1", "scripts/anysearch_cli.sh", "requirements.txt", ".env.example"],
+  "modifications": "原样复制 Node CLI 与共享数据；入口 scripts/as.mjs 负责密钥文件、版本锁定与禁用 update，不改上游代码。"
+}

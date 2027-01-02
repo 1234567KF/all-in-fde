@@ -13,6 +13,7 @@
 - `kf-kb-envoy` **1.2.0**：9 项 lint 中 6 项可机械判定的检查落成 `scripts/lint_kb.mjs`（死链、孤立页、缺失来源、缺失概念、index 同步、格式；冲突/过期/低置信度仍为人工提醒）；带 `scripts/lint_kb.test.mjs`。
 - `scripts/check-skills.mjs`：frontmatter 严格校验新增「顶层 plain scalar 含英文冒号+空格」拦截，复现 2026-12-30 `kf-research-router` 因 `Triggers: ...` 被 YAML 拒绝加载的事故。
 - **AI 安装分发**：根 `INSTALL.md` 重写为给 AI 执行的安装手册（前置工具、克隆、安装器、预设注册、验证、可选能力、更新/卸载、故障排查）；新增根 `scripts/install.mjs`（检查 Node/Bun/Python/Git，跑 `scripts/bootstrap.mjs`、安装 dsh-cost、跑 doctor/check-skills/check-links/check-context-budget；支持 `--check`、`--force`、`--no-dsh-cost`、`--help`）。README、AGENTS.md、`docs/all-in-fde-使用流程.md` 改为引导 AI 先读 INSTALL.md；`npx giget` 不再作为主分发方式。
+- `kf-research-router` **1.1.0**：AnySearch 客户端 **v4.0.0** 直接内置在技能的 `vendor/anysearch/`（Node 零依赖，Apache-2.0，上游归档与 CLI SHA-256 记入 `VENDOR.json` 并随包保留许可），不再依赖独立 AnySearch 技能、全局安装或 Python requests。入口 `scripts/as.mjs` 负责本地密钥读取（不打印值）并禁用会覆盖技能目录的 `update`。新增 `references/anysearch.md`（17 域 39 个纵向 tag、`--tag/--params/--zone/--language`、batch 每项独立成败、extract 50,000 字符上限、匿名 20 次/天与免费 key 1000 次/天、400/401/402/403/415/422/429/502 处理）；`routing.md`、`backends.md`、`SKILL.md` 同步。`scripts/as.test.mjs` 14 项离线 + 4 项 live 全过（`ANYSEARCH_LIVE=1`），另手工验证 `finance.quote` 参数检索；密钥文件 `.local/anysearch.env` 仅本地、不入库。安装器改为报告内置版本并将内置客户端列为仓库完整性检查项；README、INSTALL、SKILLS、台账同步。
 
 - `docs/all-in-fde-使用流程.md`：给人看的全流程使用说明（需求 → 设计评审 → 分工 → 执行 → 测试 → 人工核验 → 反馈修改）。含三个阶段动作（拍板 / 走查 / 封卡）、用 `.fde/` 文件判断停在哪、六道门里哪几关要人签字、反馈的三条通道（实现 bug / 对齐性回写 / 决策变更）、全程对照表与时间预算。
 - README 与 AGENTS.md 各加一条指向该文档：人问流程怎么走，AI 指过去而不是凭印象复述。

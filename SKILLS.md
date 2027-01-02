@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | [all-in-fde](.dsh/skills/all-in-fde/) | 0.15.0 | MIT | 自研 | 把一段需求推进到可验收的小型 IT 系统；对齐卡（目标/问题/约束/歧义 + 3–5 个带推荐答案的问题）、结果约束工单（目标/约束/验收证据/交付路径，不写死实现步骤）；含 P0 独立验收 harness（含旧项目补装） |
 | [ai-flavor-guard](.dsh/skills/ai-flavor-guard/) | 0.5.3 | MIT | 本地自研 | 控制中文文本的 AI 味：词汇剂量 + 口吻句式；豆包体口癖 AF-17、多输出面扫描（docx/HTML/字幕等）；文档默认格式与批注约定；delivery 档交付物完整性审查；规则维护须带扫描规则/正反例/回归；SKILL 只留路由与关键边界 |
-| [kf-research-router](.dsh/skills/kf-research-router/) | 1.0.5 | MIT | 本地自研 | 调研路由：SCOPE 先复述问题/约束/歧义与领域术语，按场景与深度检索、三角验证、证据账本；遇 PDF 来源转 kf-pdf-reader |
+| [kf-research-router](.dsh/skills/kf-research-router/) | 1.1.0 | MIT | 本地自研 | 调研路由：SCOPE 先复述问题/约束/歧义与领域术语，按场景与深度检索、三角验证、证据账本；内置 AnySearch v4.0.0 客户端（免另装、匿名可用）；遇 PDF 来源转 kf-pdf-reader |
 | [kf-pdf-reader](.dsh/skills/kf-pdf-reader/) | 1.0.1 | MIT | 本地自研 | PDF 图文解析：本地 MinerU 4.x → Markdown + 结构化 JSON + 图片；默认不上传；遇到 PDF 自动解析，不用显式点名 |
 | [kf-kb-envoy](.dsh/skills/kf-kb-envoy/) | 1.2.0 | MIT | 本地自研 | 知识库：raw→wiki 沉淀、查询、9 项 lint；`scripts/lint_kb.mjs` 做机械检查，冲突/过期/低置信度交人工复核 |
 | [kf-markdown-to-docx](.dsh/skills/kf-markdown-to-docx/) | 1.0.3 | MIT | 本地自研 | Markdown 转 DOCX/PDF（Pandoc 模板、公式、Mermaid、Word 批注）；交付前保留退出码/日志与实际成品检查 |

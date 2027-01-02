@@ -17,7 +17,7 @@ import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globalSkillsDirs, hostHomes, hostName } from './lib/host.mjs';
+import { hostHomes, hostName } from './lib/host.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -129,12 +129,12 @@ function findMineru() {
 }
 
 function findAnySearch() {
-  for (const dir of globalSkillsDirs()) {
-    const cli = join(dir, 'anysearch', 'scripts', 'anysearch_cli.js');
-    if (existsSync(cli)) return cli;
-  }
-  const result = spawnSync('anysearch', ['--version'], { encoding: 'utf8' });
-  return result.status === 0 ? 'anysearch' : null;
+  const wrapper = join(repoRoot, '.dsh', 'skills', 'kf-research-router', 'scripts', 'as.mjs');
+  if (!existsSync(wrapper)) return null;
+  const result = spawnSync(process.execPath, [wrapper, '--which'], { encoding: 'utf8' });
+  if (result.status !== 0) return null;
+  const match = String(result.stdout || '').match(/AnySearch client:\s*(v[^\s（(]+)/);
+  return match ? match[1] : 'vendored';
 }
 
 function resolveCostHome() {
@@ -153,7 +153,7 @@ function printOptionalCapabilities(python) {
   const mineru = findMineru();
   console.log(`- PDF 解析（mineru-kit）：${mineru ? `已装（${mineru}）` : '未装（首次用 kf-pdf-reader 时安装）'}`);
   const anysearch = findAnySearch();
-  console.log(`- 调研检索（AnySearch）：${anysearch ? '已装' : '未装（首次用 kf-research-router 时安装）'}`);
+  console.log(`- 调研检索（AnySearch）：${anysearch ? `已内置 ${anysearch}，随 kf-research-router 分发（Node 零依赖，匿名可用）` : '缺失（技能包不完整，重新克隆或复制 .dsh/skills/kf-research-router）'}`);
   const uv = spawnSync('uv', ['--version'], { encoding: 'utf8' });
   console.log(`- uv：${uv.status === 0 ? String(uv.stdout || '').trim() : '未装（可选）'}`);
   const costHome = resolveCostHome();
@@ -187,6 +187,8 @@ function main() {
     'scripts/bootstrap.mjs',
     '.dsh/skills/token-budget/scripts/doctor.mjs',
     '.dsh/skills/token-budget/scripts/install.mjs',
+    '.dsh/skills/kf-research-router/scripts/as.mjs',
+    '.dsh/skills/kf-research-router/vendor/anysearch/scripts/anysearch_cli.js',
     'scripts/sync-index.mjs',
     'scripts/check-skills.mjs',
     'scripts/check-links.mjs',

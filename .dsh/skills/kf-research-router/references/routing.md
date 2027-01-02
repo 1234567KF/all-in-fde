@@ -1,40 +1,44 @@
 # 路由表与场景 playbook
 
-本文件是 kf-research-router 的执行细节。命令中 `<AS>` 代表 AnySearch CLI，本机默认：
+本文件是 kf-research-router 的执行细节。命令中 `<AS>` 代表内置 AnySearch 入口：
 
+```bash
+node <skill_dir>/scripts/as.mjs
+# 在 all-in-fde 仓库根时：node .dsh/skills/kf-research-router/scripts/as.mjs
 ```
-node "$HOME/.qoder-cn/skills/anysearch/scripts/anysearch_cli.js"   # QoderCN 全局技能目录
-node "$HOME/.dsh/skills/anysearch/scripts/anysearch_cli.js"        # DSH 全局技能目录
-```
 
-Python 版（`python <anysearch>/scripts/anysearch_cli.py`）需要 `requests`；本机 Python 3.12.10 缺该库时直接用 Node 版，不要为此修改 anysearch 的 runtime.conf（除非用户同意）。
+客户端 v4.0.0 随本技能在 `vendor/anysearch/` 分发，Node 零依赖；不需要另装 AnySearch 技能，也没有 Python 版依赖。密钥、配额与抽取限制见 [anysearch.md](anysearch.md)。
 
-## 1. AnySearch 命令形状（已验证）
+## 1. AnySearch 命令形状
 
 ```bash
 # 通用搜索
 <AS> search "query" --max_results 5
+<AS> search "query" --zone cn --language zh-CN --max_results 5
 
 # 纵向搜索：必须先 get_sub_domains 拿到 sub_domain 与 required 参数
 <AS> get_sub_domains --domain academic
 <AS> get_sub_domains --domains academic,ip,legal
-<AS> search "query" --domain <domain> --sub_domain <sub_domain> --sdp key=value,key2=value2
+<AS> search "query" --tag academic.paper --params 'sort=cited,year=2024-,open_access=true'
+# 兼容旧写法：--domain academic --sub_domain academic.paper --sdp key=value,key2=value2
 
 # 并行批量（共享参数对所有 query 生效，per-query 字段可覆盖）
 <AS> batch_search --query "A" --query "B" --max_results 5
-<AS> batch_search --queries '[{"query":"A"},{"query":"B","domain":"ip","sub_domain":"ip.patent","sub_domain_params":"type=GlobalPatent,keyword=B"}]'
+<AS> batch_search --queries '[{"query":"A","zone":"cn","language":"zh-CN"},{"query":"B","tag":"ip.patent","params":{"type":"GlobalPatent","keyword":"B"},"zone":"intl","language":"en"}]'
 
 # 全文抽取（输出已是 Markdown，无 format 参数）
 <AS> extract "https://example.com/page"
 ```
 
 规则：
-- **`--sdp` 的值含空格时必须整体加引号**：`--sdp "type=GlobalPatent,keyword=solid state battery,cpc=H01M10/0525"`。不加引号会被拆成多个参数，报 `Unknown flag`。batch_search 的 `--queries` JSON 同理整体加引号。
-- 纵向域查询前必须 `get_sub_domains`（每会话每域一次，结果记入 manifest，不重复调用）。
-- `--sdp` 中 required 参数必须全部出现，无适用值传空串（如 `cn_code=`）。
-- 有效 domain（16 个）：academic, agriculture, business, code, cybersecurity, energy, environment, film, finance, gaming, health, ip, legal, resource, social_media, travel。注意是 `cybersecurity`，不是 `security`。
+- **`--params`（别名 `--sdp` / `--sub_domain_params`）的值含空格时必须整体加引号**：`--params "type=GlobalPatent,keyword=solid state battery,cpc=H01M10/0525"`；复杂参数用 JSON 字符串更稳。batch_search 的 `--queries` JSON 同样整体加引号，或写成文件用 `--queries @queries.json`。
+- 纵向域查询前必须 `get_sub_domains`（每会话每域一次，结果记入 manifest，不重复调用）；一次 `--domains` 最多 5 个域。
+- `--params` 中 required 参数必须全部出现，无适用值传空串（如 `cn_code=`）。优先 `--tag 域.sub_domain`；只写 `--domain` 不带 sub_domain 会报错。
+- `zone` 取 `cn|intl`、`language` 形如 `zh-CN|en`，都是来源偏好不是硬过滤。`batch_search` 的共享开关只灌注 tag/params/max_results；**zone 与 language 要放进每条子查询对象**。每条最多 5 个查询，子查询独立成败，逐个检查 `## Query N` 下是否有 `Search failed`。
+- 有效 domain（17 个）：general, resource, social_media, finance, academic, legal, health, business, ip, code, energy, environment, agriculture, travel, film, gaming, cybersecurity。注意是 `cybersecurity`，不是 `security`；纵向为 16 个域的 37 个 tag，通用有 `general.general` 与 `general.realtime` 2 个，共 39 个。完整 tag 表见 anysearch.md §3。
 - 拿不准通用还是纵向时用混合 batch：1 条通用 + N 条纵向并行。
-- AnySearch 不可用（无 Key 配额耗尽/服务错误/网络失败）：告知用户一次，经同意降级到内置 `web_search`/`web_fetch`，并在 manifest 记录降级。
+- AnySearch 不可用（402 日额耗尽、429 限流、502 服务错误、网络失败）：先按 anysearch.md §4 处理（402 不重试、不换 IP、不自动开 key）；仍不可用时告知用户一次，经同意降级到内置 `web_search`/`web_fetch`，并在 manifest 记录降级。
+- extract 正文最多 50,000 字符，JSON/Markdown 截断可能没有提示；长文、法规全文、论文关键表格要回到原件或 `kf-pdf-reader`，报告写明实际覆盖范围。
 
 ## 2. 纵向域参数规则
 
@@ -42,8 +46,8 @@ Python 版（`python <anysearch>/scripts/anysearch_cli.py`）需要 `requests`�
 参数：`authors`（全名，逗号分隔，名在前）、`doi`（精确查找，优先于其他过滤）、`language`、`min_citations`、`open_access`（true/false）、`publication_type`（journal_article, preprint, book, book_chapter, thesis, dataset, report, review, other）、`sort`（relevance, date_asc, date_desc, cited）、`venue`（官方全称）、`year`（YYYY / YYYY-YYYY / YYYY- / -YYYY）。
 
 ```bash
-<AS> search "transformer attention efficiency" --domain academic --sub_domain academic.paper --sdp sort=cited,year=2023-,open_access=true --max_results 10
-<AS> search "" --domain academic --sub_domain academic.paper --sdp doi=10.1038/s41586-021-03819-2
+<AS> search "transformer attention efficiency" --tag academic.paper --params sort=cited,year=2023-,open_access=true --max_results 10
+<AS> search "" --tag academic.paper --params doi=10.1038/s41586-021-03819-2
 ```
 
 ### academic.citation（标识符与引用网络）
@@ -52,9 +56,9 @@ Python 版（`python <anysearch>/scripts/anysearch_cli.py`）需要 `requests`�
 `filter`/`sort` 仅用于 citations/references（如 `creation:>2020`、`creation:desc`）。引用超 10 万条返回 TOO_MANY_CITATIONS，改用 count 或加 filter。
 
 ```bash
-<AS> search "" --domain academic --sub_domain academic.citation --sdp op=metadata,id=10.1038/s41586-021-03819-2
-<AS> search "" --domain academic --sub_domain academic.citation --sdp op=citations,id=10.1038/s41586-021-03819-2,filter=creation:>2022,sort=creation:desc
-<AS> search "" --domain academic --sub_domain academic.citation --sdp op=citation-count,id=10.1038/s41586-021-03819-2
+<AS> search "" --tag academic.citation --params op=metadata,id=10.1038/s41586-021-03819-2
+<AS> search "" --tag academic.citation --params 'op=citations,id=10.1038/s41586-021-03819-2,filter=creation:>2022,sort=creation:desc'
+<AS> search "" --tag academic.citation --params op=citation-count,id=10.1038/s41586-021-03819-2
 ```
 
 ### ip.patent（专利著录项）
@@ -62,8 +66,8 @@ Python 版（`python <anysearch>/scripts/anysearch_cli.py`）需要 `requests`�
 **互斥规则：applicant、date_start、ipc、cpc 四者每次调用只能带一个**（彼此不可组合），keyword 可与其中之一同用。多条件检索拆成多次调用，再按公开号合并去重。
 
 ```bash
-<AS> search "solid state battery sulfide electrolyte" --domain ip --sub_domain ip.patent --sdp "type=GlobalPatent,keyword=solid state battery,cpc=H01M10/0525"
-<AS> search "Toyota solid state battery" --domain ip --sub_domain ip.patent --sdp "type=GlobalPatent,applicant=Toyota"
+<AS> search "solid state battery sulfide electrolyte" --tag ip.patent --params "type=GlobalPatent,keyword=solid state battery,cpc=H01M10/0525"
+<AS> search "Toyota solid state battery" --tag ip.patent --params "type=GlobalPatent,applicant=Toyota"
 ```
 
 返回的是著录项级信息（标题/申请人/分类/日期），不等于权利要求全文。查新与侵权比对必须取全文：
@@ -80,12 +84,12 @@ Python 版（`python <anysearch>/scripts/anysearch_cli.py`）需要 `requests`�
 - **陷阱：jurisdiction 传了数据源不认识的值会静默回退 US**；不传则默认 US。拿到结果先核对法域是否真的是目标法域，不符就换官方源（政府公报、法院网站、全国人大/司法部官网）直接抽取。
 
 ```bash
-<AS> search "个人信息保护 行政处罚" --domain legal --sub_domain legal.enforcement --sdp jurisdiction=CN
-<AS> search "数据出境 安全评估" --domain legal --sub_domain legal.legislation --sdp jurisdiction=CN,document_type=regulation,language=zh
+<AS> search "个人信息保护 行政处罚" --tag legal.enforcement --params jurisdiction=CN
+<AS> search "数据出境 安全评估" --tag legal.legislation --params jurisdiction=CN,document_type=regulation,language=zh
 ```
 
 ### 其他域（finance / code / health / social_media / cybersecurity 等）
-一律先 `get_sub_domains --domain <域>`，按返回的 sub_domain 与 required 参数构造 `--sdp`。金融行情类注意 `type=stock,symbol=...,cn_code=` 这类 required 空串规则。
+一律先 `get_sub_domains --domain <域>`，按返回的 sub_domain 与 required 参数构造 `--params`。金融行情类用 `--tag finance.quote --params type=stock,market=US,symbol=AAPL` 这类写法，注意 `type`、`market`、`symbol` 等 required 不能省；参数定义很长时只读当前 sub_domain 段，不整段灌进上下文。
 
 ## 3. 场景 playbook
 

@@ -3,23 +3,23 @@ name: kf-research-router
 description: >-
   按场景与深度做调研、查新与事实核查：AnySearch 检索（含 academic/ip/legal 等纵向域）→ 精读原文 → 三角验证 → 冲突处理 → 成稿；产出带证据账本（sources/evidence/claims.jsonl）与引用报告的结论。用于“调研/深度调研/研究/文献综述/查新/事实核查/对比分析/舆情”或显式调用；检测到 paper-search、浏览器抓取、ARS 等后端会自动升级路径。Triggers: deep research, research, literature review, patent search, fact-check。1–2 次搜索可答的简单事实查询不走本流水线。
 metadata:
-  version: "1.0.6"
+  version: "1.1.0"
 ---
 
 # kf-research-router
 
-调研路由器：一个入口，按场景选路径，按深度定预算，用证据账本和冲突协议保证严谨。本技能自带完整流水线，只装它和 AnySearch 就能跑；检测到更强的已装后端时升级路径，缺失的后端不阻塞。
+调研路由器：一个入口，按场景选路径，按深度定预算，用证据账本和冲突协议保证严谨。本技能自带完整流水线与 AnySearch v4 客户端（`scripts/as.mjs` + `vendor/anysearch/`），只装本技能就能检索；检测到更强的已装后端时升级路径，缺失的后端不阻塞。
 
 ## 0. 边界与触发
 
 - 触发：用户说 调研/研究/深挖/综述/专利检索/查新/事实核查/对比/舆情，或显式调用本技能。
 - 不走流水线：1–2 次搜索能答的事实查询、代码调试、写作润色。直接回答或转对应技能。
 - 用户消息以 `[quick]` 开头：跳过询问，按 quick 档执行。
-- 调用 AnySearch 时遵守 anysearch 技能规则：纵向域先 `get_sub_domains`；required 参数必须全传（无值传空串）；AnySearch 不可用时告知用户，经同意再降级到内置 `web_search`/`web_fetch`。
+- 调用内置 AnySearch 时遵守 [references/anysearch.md](references/anysearch.md)：纵向域先 `get_sub_domains`；required 参数全传（无值传空串）；匿名可用、不需要付费 key；`update` 已禁用，客户端随仓库升级。服务不可用（402/429/502/网络失败）时告知用户，经同意再降级到内置 `web_search`/`web_fetch`。
 
 ## 1. 环境自检（每会话一次）
 
-按 [references/backends.md](references/backends.md) §1 探测并记录可用后端：AnySearch CLI（优先 Node）、paper-search CLI/MCP、浏览器 MCP、已装调研技能（ARS/199-bio/ECC/last30days 等）。结果写入本次运行的 manifest.json。缺失后端按路由表降级，不反复探测。
+每会话先跑 `node <skill_dir>/scripts/as.mjs --which` 验内置 AnySearch（显示版本与密钥状态，不显示密钥），再按 [references/backends.md](references/backends.md) §1 探测并记录可用后端：paper-search CLI/MCP、浏览器 MCP、已装调研技能（ARS/199-bio/ECC/last30days 等）。结果写入本次运行的 manifest.json。缺失后端按路由表降级，不反复探测。
 
 ## 2. 按需询问（最多 2 问，能推断就不问）
 
@@ -54,7 +54,7 @@ SCOPE → PLAN → RETRIEVE → TRIANGULATE → SYNTHESIZE → CRITIQUE（deep+�
 
 - 每档的轮次、查询数、来源数、停止条件见 protocol.md §1–2。
 - **SCOPE 先对齐**：用 1–3 行复述研究问题/目标、已知约束、歧义或矛盾；同时列 5–10 个领域术语（用户原词、来源术语、同义词）。术语拿不准时先查一手来源或问内行，不用外行词猜问题；含糊且会改变结论时按 §2 最多问 2 问。
-- RETRIEVE 用 `batch_search` 并行；关键来源必须 `extract` 全文精读，不只读搜索摘要。
+- RETRIEVE 用 `scripts/as.mjs batch_search` 并行（最多 5 条，`--tag/--params` 按 `get_sub_domains` 的结果传，`zone/language` 写进每条子查询）；关键来源必须 `extract` 精读，不只读搜索摘要。extract 正文上限 50,000 字符，JSON/Markdown 可能无提示截断，超长原文要下载原件或走 `kf-pdf-reader`。
 - **关键来源是 PDF 时**（搜索结果直接给 PDF 链接、论文全文、报告/标准、本地资料中的 `.pdf`）：`extract` 抓不全或结果是 PDF 时，下载到本地并自动用 `kf-pdf-reader` 解析；按 `markdown.md` 读正文与表格，重要图表看 `images/`，引用写页码。不必等用户说「请用 PDF 技能」。
 - deep/exhaustive 用子代理（DSH `subagent` / QoderCN `Agent`）按子问题分片：先用 token-budget 的 brief.mjs 生成简报，子代理返回 ≤1500 token，详情写文件；并发 ≤4。
 - 每轮结束计算边际增益：新增独立来源为 0 且无新证据 → 停；到硬上限 → 停并在报告标注覆盖缺口。
@@ -91,7 +91,9 @@ SCOPE → PLAN → RETRIEVE → TRIANGULATE → SYNTHESIZE → CRITIQUE（deep+�
 
 ## 参考资源
 
+- [references/anysearch.md](references/anysearch.md)：内置 AnySearch v4 的命令、tag/params/zone/language、批量与抽取上限、配额/失败处理、安全与密钥纪律。
 - [references/routing.md](references/routing.md)：场景路由表、AnySearch 纵向域参数规则、各场景 playbook、降级路径。
 - [references/protocol.md](references/protocol.md)：档位预算、停止条件、来源可信度、冲突协议、质量检查、报告模板。
 - [references/backends.md](references/backends.md)：后端探测命令、CLI 命令形状、抽取升级梯、可选安装清单。
 - `scripts/ledger.py`：证据账本 init / add-source / add-evidence / add-claim / verify / status（Python 3 标准库，无第三方依赖）。
+- `scripts/as.mjs`：AnySearch 入口（密钥文件 → 环境变量、`--which`、入口拦截 `update`）；`scripts/as.test.mjs`：离线/真实检索回归（`ANYSEARCH_LIVE=1` 跑 live）；`vendor/anysearch/`：锁定 v4.0.0 的 Node CLI 与许可声明。

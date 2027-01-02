@@ -117,7 +117,7 @@ node scripts/install.mjs
 2. 运行 `node scripts/bootstrap.mjs`：在 `.dsh/starter/liquid-glass-starter` 执行 `bun install`，再跑 `bun run check`（typecheck、lint、迁移检查、架构检查、测试）。
 3. 运行 `.dsh/skills/token-budget/scripts/install.mjs`，把 dsh-cost 装到 `~/.dsh/dsh-cost`（可用 `--no-dsh-cost` 跳过）。
 4. 运行 `token-budget/scripts/doctor.mjs`、`scripts/check-skills.mjs`、`scripts/check-links.mjs`、`scripts/check-context-budget.mjs`。
-5. 打印可选能力状态（Word/PDF 导出、PDF 解析、AnySearch、uv、pptxgenjs 等）。
+5. 打印依赖状态：内置 AnySearch v4 版本（随 `kf-research-router` 分发，不需要另装）与可选能力（Word/PDF 导出、PDF 解析、uv、pptxgenjs 等）。
 
 常用参数：
 
@@ -222,7 +222,6 @@ node .dsh/skills/token-budget/scripts/sync-vendor.mjs
 | --- | --- | --- |
 | Word/PDF 导出（`kf-markdown-to-docx`） | 建 venv 后安装 `python-docx pypandoc-binary requests openpyxl markdown pymdown-extensions` | 详见 `.dsh/skills/kf-markdown-to-docx/references/setup.md`；默认解释器在 `~/.qoder/skills/kf-markdown-to-docx/.venv`，也可用 `ALL_IN_MD_OFFICE_VENV` 指定 |
 | PDF 解析（`kf-pdf-reader`） | `uv tool install --python 3.12 "mineru>=4.0,<5"` | 需要 Python 3.11–3.14；Windows 默认装到 `%USERPROFILE%\.local\bin\mineru-kit.exe`，不在 PATH 时设 `MINERU_KIT`；首次解析会下载模型 |
-| 调研检索（`kf-research-router`） | 安装 AnySearch 技能/CLI | 未装时技能会提示，经用户同意可降级到内置 `web_search`/`web_fetch` |
 | PPTX 生成（`pptx-crimson-formal`） | 在项目里 `bun add pptxgenjs` | 按项目安装，不随核心安装自动装 |
 | 其他技能 | 按对应 `SKILL.md` 的前置说明 | 缺依赖时先读技能文档，不要猜命令 |
 

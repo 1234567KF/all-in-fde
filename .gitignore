@@ -97,6 +97,7 @@ desktop.ini
 .env
 .env.*
 !.env.example
+/.local/
 *.pem
 *.key
 

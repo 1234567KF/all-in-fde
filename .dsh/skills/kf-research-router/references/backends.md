@@ -3,12 +3,10 @@
 ## 1. 环境自检（每会话一次，结果记入 manifest）
 
 ```powershell
-# AnySearch CLI（优先 Node；Python 需 requests）；全局技能目录按宿主取 QoderCN 或 DSH
-Test-Path (Join-Path $HOME ".qoder-cn\skills\anysearch\scripts\anysearch_cli.js")
-Test-Path (Join-Path $HOME ".dsh\skills\anysearch\scripts\anysearch_cli.js")
+# 内置 AnySearch（随 kf-research-router/vendor/anysearch，Node 零依赖，无需另装）
+node "<skill_dir>/scripts/as.mjs" --which
 node --version
 python --version
-python -c "import requests"   # 失败则用 Node 版
 
 # 可选 CLI
 Get-Command paper-search -ErrorAction SilentlyContinue   # paper-search-mcp
@@ -28,11 +26,12 @@ Get-ChildItem (Join-Path $HOME ".qoder-cn\skills"), (Join-Path $HOME ".dsh\skill
 
 ## 2. AnySearch 命令形状
 
-见 routing.md §1–2（search / batch_search / extract / get_sub_domains、纵向域参数与互斥规则）。要点重复一次以免误用：
-- 纵向域先 get_sub_domains；required 参数全传，无值传空串。
-- extract 无 format 参数，输出已是 Markdown。
-- 本机 Node 版已验证可用；Python 版缺 requests 会报 ModuleNotFoundError，直接用 Node 版。
-- 查询含个人信息/商业秘密时先问用户，再决定是否发往第三方 API。
+见 [anysearch.md](anysearch.md) 与 routing.md §1–2（search / batch_search / extract / get_sub_domains、tag/params/zone/language、上限与错误处理）。要点：
+- 入口 `node <skill_dir>/scripts/as.mjs`；`--which` 看客户端版本与密钥状态，匿名可用、不需要付费 key，`update` 被禁用。
+- 纵向域先 `get_sub_domains`；required 参数全传，无值传空串；优先 `--tag` + `--params`。最多 5 条并发；`zone/language` 在 batch 中放进每条子查询。
+- extract 无 format 参数，输出已是 Markdown；正文最多 50,000 字符，JSON/Markdown 可能无提示截断。论文、报告、法规等原文下载后交给 `kf-pdf-reader`，不要把截断内容当全文。
+- 匿名 20 次/天、免费 key 1,000 次/天（官方文档口径）；402 不重试、不换 IP、不自动开户；429 看服务端等待指令；400/401/403/415 修正后再请求。
+- 查询含个人信息/商业秘密时先问用户，再决定是否发往第三方 API；不把 key 写进命令、日志或报告。
 
 ## 3. 抽取升级梯（登录墙 / JS / 反爬）
 
@@ -49,6 +48,8 @@ Get-ChildItem (Join-Path $HOME ".qoder-cn\skills"), (Join-Path $HOME ".dsh\skill
    - Sci-Hub 等侵权渠道：不主动使用、不推荐；用户明确要求时说明法律与账号风险，由用户自行决定，本技能不代为执行绕过。
 
 ## 4. 可选后端安装（setup 路由，逐项征得同意）
+
+AnySearch 已随本技能内置，不在此表，也不需要另外安装任何 AnySearch 技能。以下只在用户明确想升级调研能力时按需安装：
 
 | 后端 | 作用 | 安装 | 许可/风险 |
 |---|---|---|---|
