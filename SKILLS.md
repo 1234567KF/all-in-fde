@@ -2,7 +2,7 @@
 
 一个技能一个目录，位于 `.dsh/skills/`。版本号以各目录的 `META.json` 为准，根目录的 `skills.json` 是脚本生成的机器可读副本。
 
-## 随仓库分发（9 个）
+## 随仓库分发（12 个）
 
 | 技能 | 版本 | 许可证 | 上游 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -12,9 +12,12 @@
 | [kf-pdf-reader](.dsh/skills/kf-pdf-reader/) | 1.0.1 | MIT | 本地自研 | PDF 图文解析：本地 MinerU 4.x → Markdown + 结构化 JSON + 图片；默认不上传；遇到 PDF 自动解析，不用显式点名 |
 | [kf-kb-envoy](.dsh/skills/kf-kb-envoy/) | 1.2.0 | MIT | 本地自研 | 知识库：raw→wiki 沉淀、查询、9 项 lint；`scripts/lint_kb.mjs` 做机械检查，冲突/过期/低置信度交人工复核 |
 | [kf-markdown-to-docx](.dsh/skills/kf-markdown-to-docx/) | 1.0.3 | MIT | 本地自研 | Markdown 转 DOCX/PDF（Pandoc 模板、公式、Mermaid、Word 批注）；交付前保留退出码/日志与实际成品检查 |
-| [pptx-crimson-formal](.dsh/skills/pptx-crimson-formal/) | 1.3.0 | MIT | 自研（用户原创，从 all-in-md 迁入） | PptxGenJS 六套 token 驱动 PPTX 风格：Crimson Formal / Liquid Glass / Tech Blue / Swiss Minimal / Warm Coral / Luminous Clean Tech；常驻 SKILL 保留选型与共用规则，按所选风格读对应参考与共享资源 |
+| [pptx-crimson-formal](.dsh/skills/pptx-crimson-formal/) | 1.4.0 | MIT | 自研（用户原创，从 all-in-md 迁入） | PptxGenJS 七套 token 驱动 PPTX 风格：Crimson Formal / Liquid Glass / Tech Blue / Swiss Minimal / Warm Coral / Luminous Clean Tech / Sunshower Harbor（候选 G）；常驻 SKILL 保留选型与共用规则，按所选风格读对应参考与共享资源 |
 | [token-budget](.dsh/skills/token-budget/) | 0.5.0 | MIT | 自研 | Token 预算：plan / brief / squeeze / verify / stat + 上下文审计（context-audit：预算盘点、代码化、盲法消融、规则存留） |
 | [ponytail](.dsh/skills/ponytail/) | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | 写代码时的最小完整改动，先复用再新写 |
+| [hypit](.dsh/skills/hypit/) | 0.3.8 | LicenseRef-Hypit（修改版 Apache-2.0） | [hypit-ai/hypit](https://github.com/hypit-ai/hypit)（commit `11ddf34`） | Hypit 视频导演与制作技能：生成媒体、组件编排、SVML/SVS/SVRun 与运行时配置；含「晴雨渔港」候选风格段，默认澄光 |
+| [hypit-minimax](.dsh/skills/hypit-minimax/) | 0.2.0 | MIT | 用户自研（内置独立客户端） | Hypit × MiniMax 生图联动：随技能打包零 npm 依赖的 Node 18.3+ 客户端，直接调用 MiniMax 图像 API（默认 `MiniMax-H3-Image`），不要求 DSH 生图插件；只做非证据性辅助场景图，默认零张、先授权；含「晴雨渔港」候选风格与回退边界 |
+| [sunshower-harbor](.dsh/skills/sunshower-harbor/) | 0.1.0 | MIT | 本机原创（参考 loaff123/SunshowerHarbor） | 晴雨渔港 · 太阳雨微缩手作绘本风（候选风格）：217 个 `--sh-*` token、语义 CSS、原创 Canvas 渔港明信片、96 秒天气循环、样本页与自检脚本 |
 
 ## 已移出分发
 

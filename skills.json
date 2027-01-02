@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "totalSkills": 9,
-  "totalFiles": 209,
-  "totalBytes": 1891799,
+  "totalSkills": 12,
+  "totalFiles": 313,
+  "totalBytes": 4031726,
   "skills": [
     {
       "name": "ai-flavor-guard",
@@ -27,6 +27,34 @@
       "files": 45,
       "bytes": 435814,
       "sha256": "47afe21890d06f3e203367c8d59addfcaa3529bbd1b49a3ff622d3c358d09af9"
+    },
+    {
+      "name": "hypit",
+      "version": "0.3.8",
+      "license": "LicenseRef-Hypit",
+      "redistributable": true,
+      "description": "Direct and produce videos with Hypit, primarily through generated media and authored components while incorporating briefs, references or supplied material; includes SVML/SVS/SVRun authoring and Runtime or credential setup. Also includes the DSH-local candidate style Sunshower Harbor (晴雨渔港/太阳雨/红白灯塔); Luminous remains the default.",
+      "entry": "SKILL.md",
+      "upstream": {
+        "url": "https://github.com/hypit-ai/hypit",
+        "version": "0.3.8",
+        "commit": "11ddf34c5a5f20cc17e82e9277fc879d2c371fd3"
+      },
+      "files": 75,
+      "bytes": 641592,
+      "sha256": "fb63958c7422606df500f3054a0fb8bd39c8acbec560582eb391b0ef40489043"
+    },
+    {
+      "name": "hypit-minimax",
+      "version": "0.2.0",
+      "license": "MIT",
+      "redistributable": true,
+      "description": "独立的 Hypit × MiniMax 生图辅助工作流（v0.2.0）：内置零 npm 依赖的 Node 18.3+ 客户端，直接调用 MiniMax 图像 API（默认 MiniMax-H3-Image），不依赖 DSH 插件或 generate_image 工具。用于 /hypit-minimax、为 Hypit 视频按需生成非证据性辅助场景图。需自备 MINIMAX_API_KEY；默认零张、先获授权；无密钥或余额不足回退纯代码。候选风格：晴雨渔港 Sunshower Harbor（点名或契合时，默认澄光）。",
+      "entry": "SKILL.md",
+      "upstream": null,
+      "files": 7,
+      "bytes": 54010,
+      "sha256": "20c057a651ad2278fd506c42b837233ec9ca03b24fa3276a6dfb012773d8f90a"
     },
     {
       "name": "kf-kb-envoy",
@@ -103,6 +131,18 @@
       "files": 17,
       "bytes": 177391,
       "sha256": "d0390747f984dcde4f60eb9892b8429966394872f35bdb70ec21f20451a13ac7"
+    },
+    {
+      "name": "sunshower-harbor",
+      "version": "0.1.0",
+      "license": "MIT",
+      "redistributable": true,
+      "description": "晴雨渔港 · 太阳雨微缩手作绘本风（候选风格，v0.1.0）。从 SunshowerHarbor 提取的 217 个设计 token、原创 Canvas 渔港插画、96 秒天气循环与 PptxGenJS 模块。用于用户点名「晴雨渔港 / Sunshower Harbor / 太阳雨渔港 / 红白灯塔 / 绣球花渔港 / 微缩手作绘本风」，或为 Hypit 视频、/hypit-minimax、PPTX、网页选择明亮青绿 + 朱红 + 奶油纸感的治愈风格时。默认不替换澄光。",
+      "entry": "SKILL.md",
+      "upstream": null,
+      "files": 22,
+      "bytes": 1444325,
+      "sha256": "2d65cf1b418cc0709cc522cf14932d476a3fd42e6bf04ad8d7e83fc2c3d33c90"
     },
     {
       "name": "token-budget",

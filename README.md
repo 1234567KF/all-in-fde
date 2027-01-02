@@ -77,7 +77,7 @@ node scripts/install.mjs
 同一份 `.dsh/skills/` 源码，两个宿主都能用：
 
 - **DSH**：工作区直接被发现；预设包按 [INSTALL.md](INSTALL.md) 第 4 节注册。
-- **QoderCN**：运行 `node scripts/qoder-cn-link.mjs`，把 9 个技能链接到 QoderCN 全局技能目录（默认 `~/.qoder-cn/skills`，可用 `--home` 指定）；`--check` 核验、`--remove` 卸载。宿主按 `QODER_HOME` / `QODER_CONFIG_DIR` 自动判定，也可用 `--host qoder-cn` 显式指定。角色扩展用 `node scripts/qoder-cn-agents.mjs` 安装三个 FDE 自定义 Agent；操作说明见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)。
+- **QoderCN**：运行 `node scripts/qoder-cn-link.mjs`，把仓库技能链接到 QoderCN 全局技能目录（默认 `~/.qoder-cn/skills`，可用 `--home` 指定）；`--check` 核验、`--remove` 卸载。宿主按 `QODER_HOME` / `QODER_CONFIG_DIR` 自动判定，也可用 `--host qoder-cn` 显式指定。角色扩展用 `node scripts/qoder-cn-agents.mjs` 安装三个 FDE 自定义 Agent；操作说明见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)。
 
 > **仓库包含完整文档与脚本**，不只是 `.dsh/`：根目录的 `README.md`、`AGENTS.md`、`INSTALL.md`、`scripts/`、`docs/` 都会落到 `<项目路径>` 下。只需要 `.dsh/` 时，装完自行删除其余目录即可（`docs/人人都是FDE-宣贯.pptx` 约 3.3 MB，不需要可单独删）；`skills.json`、`SKILLS.md` 是仓库级索引，删掉不影响技能运行。
 
@@ -91,9 +91,12 @@ node scripts/install.mjs
 | `kf-pdf-reader` | 1.0.1 | MIT | 本地自研（PDF 图文解析，本地 MinerU 4.x；解析不等于读懂，图片需视觉模型或人核对） |
 | `kf-markdown-to-docx` | 1.0.3 | MIT | 本地自研（Markdown→Word/PDF，含 Word 批注） |
 | `kf-kb-envoy` | 1.2.0 | MIT | 本地自研（知识库：raw→wiki 沉淀、9 项 lint，机械项由脚本检查） |
-| `pptx-crimson-formal` | 1.3.0 | MIT | 用户自研（六套 token 驱动 PPTX 风格：Crimson Formal / Liquid Glass / Tech Blue / Swiss Minimal / Warm Coral / Luminous Clean Tech） |
+| `pptx-crimson-formal` | 1.4.0 | MIT | 用户自研（七套 token 驱动 PPTX 风格：Crimson Formal / Liquid Glass / Tech Blue / Swiss Minimal / Warm Coral / Luminous Clean Tech / Sunshower Harbor 候选） |
 | `token-budget` | 0.5.0 | MIT | 自研（预算层 + 上下文审计/规则存留） |
 | `ponytail` | 5.3.3 | MIT | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
+| `hypit` | 0.3.8 | LicenseRef-Hypit（修改版 Apache-2.0） | [hypit-ai/hypit](https://github.com/hypit-ai/hypit)（commit `11ddf34`；英文正文 + 本机候选风格段） |
+| `hypit-minimax` | 0.2.0 | MIT | 用户自研（Hypit × MiniMax 生图联动，内置独立 Node 客户端，不依赖 DSH 插件） |
+| `sunshower-harbor` | 0.1.0 | MIT | 本机原创（晴雨渔港候选风格：217 个 token、原创 Canvas 渔港、96 秒天气循环、PptxGenJS 模块） |
 
 `dashi-ppt`、`guizang-ppt`、`html-ppt`、`ppt-master`、`rea-video` 不随下载分发。其中 `ppt-master` 已转为本机现役技能，`html-ppt` 留档，`guizang-ppt`、`dashi-ppt`、`rea-video` 已移出，原因见 [SKILLS.md](SKILLS.md)。
 

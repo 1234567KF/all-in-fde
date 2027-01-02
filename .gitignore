@@ -104,3 +104,6 @@ desktop.ini
 # Python 运行残留
 __pycache__/
 *.pyc
+
+# 本机 Qoder 知识库规划（不入库）
+/.qoder/

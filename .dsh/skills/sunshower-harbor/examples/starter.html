@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>晴雨渔港 · Starter</title>
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/sunshower.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #E9F4F1; }
+  body { font-family: var(--sh-type-font-sans); color: var(--sh-color-text-ink); -webkit-font-smoothing: antialiased; }
+  .page { width: 1280px; height: 720px; padding: 44px 56px 34px; display: flex; flex-direction: column; background: radial-gradient(700px 420px at 92% 0%, rgba(180,241,252,.55), transparent 70%), linear-gradient(135deg, #FDFCF5, #FAF9F1 55%, #F1FAF8); }
+  .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid rgba(23,63,72,.16); font: 600 11px/1 var(--sh-type-font-micro); letter-spacing: .2em; color: var(--sh-color-text-teal); }
+  .top span:last-child { color: var(--sh-color-text-dim); }
+  .main { flex: 1; display: grid; grid-template-columns: 470px 1fr; gap: 44px; align-items: center; }
+  .kicker { display: flex; align-items: center; gap: 12px; font: 600 11px/1 var(--sh-type-font-micro); letter-spacing: .2em; color: var(--sh-color-text-teal); }
+  .kicker::before { content: ""; width: 30px; height: 2px; background: var(--sh-color-accent-sun); }
+  h1 { margin: 16px 0 0; font: 600 68px/1.15 var(--sh-type-font-serif); letter-spacing: .04em; }
+  h1 em { font-style: normal; color: var(--sh-color-accent-sun); }
+  p { margin: 18px 0 0; font-size: 15px; line-height: 1.9; letter-spacing: .03em; color: var(--sh-color-text-dim); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip { padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(25,105,99,.22); background: rgba(255,255,255,.62); font: 600 11px/1 var(--sh-type-font-micro); letter-spacing: .08em; color: var(--sh-color-text-teal); }
+  .frame { padding: 9px; border-radius: 26px; background: #FFFCF3; border: 1px solid rgba(23,63,72,.14); box-shadow: 0 20px 50px rgba(23,63,72,.15); }
+  .frame canvas { display: block; width: 100%; aspect-ratio: 1120 / 760; border-radius: 18px; }
+  .foot { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(23,63,72,.16); font: 600 10px/1 var(--sh-type-font-micro); letter-spacing: .14em; color: var(--sh-color-text-dim); }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top"><span>SUNSHOWER HARBOR / 晴雨渔港</span><span>STARTER · 1280 × 720</span></header>
+  <section class="main">
+    <div>
+      <div class="kicker">候选风格 · 太阳雨微缩手作绘本</div>
+      <h1>把一场太阳雨<br><em>装进渔港</em></h1>
+      <p>从 tokens.css 取颜色、字体与间距；用 sh-assets.js 画一张可冻结时间的原创渔港明信片。把 t 换成 0 看雨幕，换成 24.5 看彩虹，换成 34 看灯塔闪光。</p>
+      <div class="chips"><span class="chip">--sh-color-sea-aqua</span><span class="chip">--sh-color-accent-vermilion</span><span class="chip">--sh-type-font-serif</span></div>
+    </div>
+    <div class="frame"><canvas id="postcard" width="1120" height="760" aria-label="晴雨渔港原创插画"></canvas></div>
+  </section>
+  <footer class="foot"><span>TOKEN SOURCE · assets/sunshower-tokens.json</span><span>ORIGINAL CODE-DRAWN ART · NO UPSTREAM IMAGES</span></footer>
+</main>
+<script src="../assets/sh-assets.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var t = q.has("t") ? parseFloat(q.get("t")) : 24.5;
+  var c = document.getElementById("postcard");
+  function paint() {
+    SHAssets.drawPostcard(c, { t: t, width: c.clientWidth || 1120, height: c.clientHeight || 760, dpr: Math.min(window.devicePixelRatio || 1, 2) });
+  }
+  paint();
+  window.addEventListener("resize", paint);
+})();
+</script>
+</body>
+</html>

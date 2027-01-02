@@ -1,0 +1,11 @@
+{
+  "name": "hypit-minimax",
+  "version": "0.2.0",
+  "entry": "SKILL.md",
+  "description": "独立的 Hypit × MiniMax 生图辅助工作流（v0.2.0）：内置零 npm 依赖的 Node 18.3+ 客户端，直接调用 MiniMax 图像 API（默认 MiniMax-H3-Image），不依赖 DSH 插件或 generate_image 工具。用于 /hypit-minimax、为 Hypit 视频按需生成非证据性辅助场景图。需自备 MINIMAX_API_KEY；默认零张、先获授权；无密钥或余额不足回退纯代码。候选风格：晴雨渔港 Sunshower Harbor（点名或契合时，默认澄光）。",
+  "license": "MIT",
+  "redistributable": true,
+  "upstream": null,
+  "importedAt": "2027-01-02",
+  "importedFrom": "用户自研（由工作区 .agents/skills/hypit-minimax/ 迁入，本目录为唯一维护源码）"
+}

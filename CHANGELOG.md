@@ -8,6 +8,7 @@
 
 ### Added
 
+- `hypit-minimax` **0.2.0**：去掉对 DSH `@local/minimax-image` 插件与 `generate_image` 工具的硬依赖，随技能打包零 npm 依赖的 Node 18.3+ 单文件客户端 `scripts/minimax-image.mjs`，直接调用 MiniMax 图像 API（默认 `MiniMax-H3-Image`）；带本地 mock 回归 `scripts/minimax-image.test.mjs`。`hypit`、`hypit-minimax`、`sunshower-harbor` 已迁入仓库 `.dsh/skills/` 并在全局 DSH 目录建立 Junction，工作区旧副本已移除；仓库现有 12 个随包技能。
 - `pptx-crimson-formal` **1.3.0**：用户原创技能从 all-in-md 技能目录迁入本仓库（源目录未改）。导入 1.3.0 全量 10 个文件（含 Style F Luminous Clean Tech、`assets/luminous-pptx.cjs`、`examples/luminous-demo.cjs`），并补齐 `META.json`、`PROVENANCE.md`、`CHANGELOG.md`、`LICENSE`（MIT）；全局 junction 改指本仓库副本。为符合本仓库 `description ≤400` 预算，仅将 frontmatter `description` 从 1,284 字符压缩到 382 字符，六套风格名与主要触发词保留；正文与其余文件未改。SKILLS.md、README、NOTICE、台账表同步为 9 个随仓库技能。
 - `token-budget` **0.5.0**：并入上下文审计与规则存留能力——`scripts/context-audit.mjs`（常驻根指令/description/SKILL.md/references/docs 盘点，默认预算 description ≤400、SKILL.md ≤10,000、AGENTS/CLAUDE ≤6,000；`--check` 违例退出 1）、`references/context-audit.md`（六条工作原则、逐项分类、代码化、A/B/C 盲法消融、预注册门槛与不可删边界）、`scripts/context-audit.test.mjs`；根入口 `scripts/check-context-budget.mjs`。
 - `kf-kb-envoy` **1.2.0**：9 项 lint 中 6 项可机械判定的检查落成 `scripts/lint_kb.mjs`（死链、孤立页、缺失来源、缺失概念、index 同步、格式；冲突/过期/低置信度仍为人工提醒）；带 `scripts/lint_kb.test.mjs`。

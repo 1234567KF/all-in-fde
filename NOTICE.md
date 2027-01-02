@@ -12,11 +12,14 @@
 | `kf-pdf-reader` | 1.0.1 | MIT | 本地自研 | 可以，保留 `LICENSE` 与版权声明 |
 | `kf-markdown-to-docx` | 1.0.3 | MIT | 本地自研 | 可以，保留 `LICENSE` 与版权声明 |
 | `kf-kb-envoy` | 1.2.0 | MIT | 本地自研 | 可以，保留 `LICENSE` 与版权声明 |
-| `pptx-crimson-formal` | 1.3.0 | MIT | 用户自研（原 all-in-md 技能库，已迁入） | 可以，保留 `LICENSE` 与版权声明 |
+| `pptx-crimson-formal` | 1.4.0 | MIT | 用户自研（原 all-in-md 技能库，已迁入；含候选风格 G） | 可以，保留 `LICENSE` 与版权声明 |
 | `token-budget` | 0.5.0 | MIT | 自研 | 可以，保留 `LICENSE` 与版权声明 |
 | `ponytail` | 5.3.3 | MIT | https://github.com/DietrichGebert/ponytail | 可以，保留 `LICENSE` 与版权声明 |
+| `hypit` | 0.3.8 | LicenseRef-Hypit（修改版 Apache-2.0） | https://github.com/hypit-ai/hypit（commit `11ddf34`） | 可以按相同许可证非商业再分发；商业再分发、多租户托管需 Hypit.AI 书面授权；保留 `LICENSE` 与版权/LOGO 声明 |
+| `hypit-minimax` | 0.2.0 | MIT | 用户自研（内置原创独立客户端，不依赖 DSH 插件） | 可以，保留 `LICENSE` 与版权声明 |
+| `sunshower-harbor` | 0.1.0 | MIT | 本机原创实现（参考 loaff123/SunshowerHarbor，未复制其素材或代码） | 可以，保留 `LICENSE` 与版权声明 |
 
-9 个随包技能全部有明确许可证，公开分发没有阻塞项。
+12 个随包技能全部有明确许可证。除 `hypit` 受上游非商业再分发条款约束外，其余可自由公开分发；全部保留各自许可证与版权声明。
 
 ## 已移出分发的技能
 

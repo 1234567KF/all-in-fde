@@ -1,0 +1,15 @@
+{
+  "name": "hypit",
+  "version": "0.3.8",
+  "entry": "SKILL.md",
+  "description": "Direct and produce videos with Hypit, primarily through generated media and authored components while incorporating briefs, references or supplied material; includes SVML/SVS/SVRun authoring and Runtime or credential setup. Also includes the DSH-local candidate style Sunshower Harbor (晴雨渔港/太阳雨/红白灯塔); Luminous remains the default.",
+  "license": "LicenseRef-Hypit",
+  "redistributable": true,
+  "upstream": {
+    "url": "https://github.com/hypit-ai/hypit",
+    "version": "0.3.8",
+    "commit": "11ddf34c5a5f20cc17e82e9277fc879d2c371fd3"
+  },
+  "importedAt": "2027-01-02",
+  "importedFrom": "工作区 .agents/skills/hypit/（skills-lock.json 记录的 GitHub 安装副本；迁入维护仓库，含本地候选风格段）"
+}

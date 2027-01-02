@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>晴雨渔港 · Sunshower Harbor — 候选风格样本</title>
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/sunshower.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #E9F4F1; }
+  body {
+    font-family: var(--sh-type-font-sans);
+    color: var(--sh-color-text-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .sheet {
+    position: relative;
+    width: 1920px; height: 1080px;
+    padding: 40px 64px 30px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 520px at 88% 4%, rgba(180,241,252,.55), transparent 68%),
+      radial-gradient(760px 480px at 4% 96%, rgba(255,223,141,.30), transparent 70%),
+      linear-gradient(135deg, #FDFCF5 0%, #FAF9F1 46%, #F1FAF8 100%);
+  }
+  .sheet::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(23,63,72,.055) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 55%);
+  }
+  .top, .hero, .foot { position: relative; z-index: 1; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 1px solid rgba(23,63,72,.16); }
+  .brand { display: flex; align-items: center; gap: 12px; font: 600 12px/1 var(--sh-type-font-micro); letter-spacing: .22em; color: var(--sh-color-text-teal); text-transform: uppercase; }
+  .brand .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sh-color-accent-vermilion); box-shadow: 0 0 0 4px rgba(233,57,35,.14); }
+  .brand .sep { color: var(--sh-color-text-link); }
+  .brand .cn { font-family: var(--sh-type-font-serif); font-size: 15px; letter-spacing: .18em; color: var(--sh-color-text-ink); }
+  .top .meta { font: 600 11px/1 var(--sh-type-font-micro); letter-spacing: .19em; color: var(--sh-color-text-dim); }
+  .hero { flex: 1; display: grid; grid-template-columns: 700px 1fr; gap: 56px; align-items: center; padding: 16px 0 10px; }
+  .copy { display: flex; flex-direction: column; align-items: flex-start; }
+  .kicker { display: flex; align-items: center; gap: 14px; font: 600 12px/1 var(--sh-type-font-micro); letter-spacing: .2em; color: var(--sh-color-text-teal); text-transform: uppercase; }
+  .kicker::before { content: ""; width: 34px; height: 2px; background: var(--sh-color-accent-sun); border-radius: 2px; }
+  h1 { margin: 20px 0 0; font: 600 94px/1.12 var(--sh-type-font-serif); letter-spacing: .035em; color: var(--sh-color-text-ink); }
+  h1 em { font-style: normal; color: var(--sh-color-accent-sun); }
+  h1 .seal { display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; margin-left: 20px; vertical-align: 12px; border-radius: 14px; background: var(--sh-color-accent-vermilion); color: #FFF8DB; font: 600 30px/1 var(--sh-type-font-serif); letter-spacing: 0; transform: rotate(-5deg); box-shadow: 0 8px 18px rgba(182,38,32,.24); }
+  .lead { margin: 22px 0 0; max-width: 640px; font-size: 17px; line-height: 1.9; letter-spacing: .035em; color: var(--sh-color-text-dim); }
+  .lead strong { font-weight: 600; color: var(--sh-color-text-ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(25,105,99,.22); background: rgba(255,255,255,.62); font: 600 11px/1 var(--sh-type-font-micro); letter-spacing: .08em; color: var(--sh-color-text-teal); }
+  .chip b { font-weight: 700; color: var(--sh-color-accent-sun); }
+  .chip .sw { width: 8px; height: 8px; border-radius: 50%; background: var(--sh-color-sea-aqua); }
+  .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; width: 100%; margin-top: 24px; }
+  .swatch { display: flex; flex-direction: column; gap: 7px; }
+  .swatch i { display: block; height: 46px; border-radius: 12px; border: 1px solid rgba(11,40,56,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 4px 10px rgba(23,63,72,.08); }
+  .swatch b { font: 600 10.5px/1 var(--sh-type-font-mono); letter-spacing: .02em; color: var(--sh-color-text-ink); }
+  .swatch span { font: 500 10.5px/1 var(--sh-type-font-sans); letter-spacing: .06em; color: var(--sh-color-text-dim); }
+  .type-row { display: flex; align-items: baseline; gap: 22px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(23,63,72,.14); width: 100%; }
+  .type-row .serif { font: 600 23px/1.2 var(--sh-type-font-serif); letter-spacing: .08em; color: var(--sh-color-text-ink); }
+  .type-row .sans { font: 400 13px/1.2 var(--sh-type-font-sans); letter-spacing: .04em; color: var(--sh-color-text-dim); }
+  .type-row .mono { margin-left: auto; font: 600 11px/1 var(--sh-type-font-mono); color: var(--sh-color-text-teal); }
+  .actions { display: flex; gap: 12px; margin-top: 22px; }
+  .btn { appearance: none; cursor: pointer; border-radius: 999px; padding: 12px 22px; font: 600 13px/1 var(--sh-type-font-sans); letter-spacing: .08em; transition: transform .25s var(--sh-motion-ui-ease), box-shadow .25s var(--sh-motion-ui-ease); }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { border: 1px solid var(--sh-color-accent-vermilion-rim); background: var(--sh-color-accent-vermilion); color: #FFF8DB; box-shadow: 0 8px 18px rgba(182,38,32,.22); }
+  .btn-ghost { border: 1px solid rgba(25,105,99,.35); background: rgba(255,255,255,.55); color: var(--sh-color-text-teal); }
+  .visual { display: flex; flex-direction: column; gap: 14px; min-width: 0; width: 100%; max-width: 960px; margin-left: auto; }
+  .postcard { position: relative; margin: 0; padding: 10px; border-radius: 30px; background: #FFFCF3; border: 1px solid rgba(23,63,72,.14); box-shadow: 0 24px 60px rgba(23,63,72,.16), 0 4px 12px rgba(23,63,72,.08); }
+  .postcard canvas { display: block; width: 100%; aspect-ratio: 1120 / 760; border-radius: 21px; }
+  .postcard .tag { position: absolute; top: 26px; left: 26px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 999px; background: rgba(255,252,243,.86); border: 1px solid rgba(23,63,72,.14); font: 600 11px/1 var(--sh-type-font-micro); letter-spacing: .12em; color: var(--sh-color-text-ink); backdrop-filter: blur(8px); }
+  .postcard .tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-color-accent-vermilion); }
+  .postcard .time { position: absolute; right: 26px; bottom: 26px; padding: 8px 13px; border-radius: 999px; background: rgba(11,40,56,.72); color: #F6FFFD; font: 600 11px/1 var(--sh-type-font-mono); letter-spacing: .06em; backdrop-filter: blur(8px); }
+  .moments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .moment { padding: 6px 6px 8px; border-radius: 16px; background: #FFFCF3; border: 1px solid rgba(23,63,72,.12); box-shadow: 0 8px 20px rgba(23,63,72,.08); }
+  .moment canvas { display: block; width: 100%; aspect-ratio: 1120 / 760; border-radius: 11px; }
+  .moment .cap { display: flex; align-items: center; justify-content: space-between; padding: 8px 6px 0; font: 600 10.5px/1 var(--sh-type-font-micro); letter-spacing: .08em; color: var(--sh-color-text-dim); }
+  .moment .cap b { color: var(--sh-color-text-ink); font-weight: 600; }
+  .moment .cap i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: 0; }
+  .foot { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid rgba(23,63,72,.16); font: 600 10.5px/1 var(--sh-type-font-micro); letter-spacing: .14em; color: var(--sh-color-text-dim); }
+  .foot b { color: var(--sh-color-text-teal); font-weight: 600; }
+  .foot .right { letter-spacing: .06em; font-weight: 500; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="top">
+    <div class="brand"><span class="dot"></span> Sunshower Harbor <span class="sep">/</span> <span class="cn">晴雨渔港</span></div>
+    <div class="meta">CANDIDATE STYLE · v0.1.0 · PREFIX --sh-*</div>
+  </header>
+
+  <section class="hero">
+    <div class="copy">
+      <div class="kicker">候选风格 · 太阳雨微缩手作绘本</div>
+      <h1>把一场太阳雨<br><em>装进渔港</em><span class="seal">晴</span></h1>
+      <p class="lead">青绿海水、朱红灯塔、奶油色船身与绣球花。来自 <strong>SunshowerHarbor</strong> 的 96 秒天气循环，被提炼成可复用的颜色、光、字、间距与动效 token——明亮，但不刺眼；湿润，却始终温暖。</p>
+      <div class="chips">
+        <span class="chip"><span class="sw"></span><b>217</b> CSS 变量</span>
+        <span class="chip"><b>96s</b> 天气循环</span>
+        <span class="chip"><b>10</b> 组设计 token</span>
+        <span class="chip"><b>Canvas 2D</b> 原创绘制</span>
+      </div>
+      <div class="swatches">
+        <div class="swatch"><i style="background:#B4F1FC"></i><b>#B4F1FC</b><span>天青</span></div>
+        <div class="swatch"><i style="background:#61CBCA"></i><b>#61CBCA</b><span>浅海</span></div>
+        <div class="swatch"><i style="background:#0F7E9E"></i><b>#0F7E9E</b><span>深海</span></div>
+        <div class="swatch"><i style="background:#E93923"></i><b>#E93923</b><span>朱红</span></div>
+        <div class="swatch"><i style="background:#FFFBDF"></i><b>#FFFBDF</b><span>象牙</span></div>
+        <div class="swatch"><i style="background:#C07449"></i><b>#C07449</b><span>陶土</span></div>
+        <div class="swatch"><i style="background:#34734F"></i><b>#34734F</b><span>叶绿</span></div>
+        <div class="swatch"><i style="background:#5875E4"></i><b>#5875E4</b><span>绣球蓝</span></div>
+      </div>
+      <div class="type-row">
+        <span class="serif">晴雨渔港</span>
+        <span class="sans">Noto Serif SC 600 · Noto Sans SC 400</span>
+        <span class="mono">lens 0.64 rad/s</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="button">提取设计 Token</button>
+        <button class="btn btn-ghost" type="button" id="toggle">播放 96 秒循环</button>
+      </div>
+    </div>
+
+    <div class="visual">
+      <figure class="postcard">
+        <canvas id="postcard" width="1120" height="760" aria-label="晴雨渔港原创插画：太阳雨中的灯塔、渔船与绣球花"></canvas>
+        <span class="tag"><i></i>16:27 · 太阳雨</span>
+        <span class="time" id="clock">t = 24.5s</span>
+      </figure>
+      <div class="moments">
+        <div class="moment"><canvas data-t="0" width="1120" height="760"></canvas><div class="cap"><span><i style="background:#367891"></i><b>00:00</b> 雨幕</span><span>rain 0.70</span></div></div>
+        <div class="moment"><canvas data-t="24.5" width="1120" height="760"></canvas><div class="cap"><span><i style="background:#E8B965"></i><b>24.5s</b> 太阳雨 · 彩虹</span><span>rainbow 1.00</span></div></div>
+        <div class="moment"><canvas data-t="34" width="1120" height="760"></canvas><div class="cap"><span><i style="background:#E93923"></i><b>34.0s</b> 灯塔闪光</span><span>flash 0.95</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span><b>SUNSHOWER HARBOR</b> · 候选风格样本 / SPECIMEN 01</span>
+    <span class="right">Token 源：assets/sunshower-tokens.json · 原创代码绘制，不含上游图像或代码</span>
+  </footer>
+</main>
+
+<script src="../assets/sh-assets.js"></script>
+<script src="../assets/sh-motion.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var frozen = q.has("t") ? parseFloat(q.get("t")) : 24.5;
+  var main = document.getElementById("postcard");
+  var clock = document.getElementById("clock");
+  var toggle = document.getElementById("toggle");
+  var controller = null;
+
+  function paint(canvas, t) {
+    var w = canvas.clientWidth || 1120, h = canvas.clientHeight || 760;
+    SHAssets.drawPostcard(canvas, { t: t, width: w, height: h, dpr: Math.min(window.devicePixelRatio || 1, 2) });
+  }
+  paint(main, frozen);
+  document.querySelectorAll(".moment canvas").forEach(function (c) { paint(c, parseFloat(c.dataset.t)); });
+
+  toggle.addEventListener("click", function () {
+    if (!controller) {
+      controller = SHMotion.mountPostcard(main, { t: frozen, dpr: Math.min(window.devicePixelRatio || 1, 2), width: main.clientWidth, height: main.clientHeight });
+      toggle.textContent = "暂停循环";
+      return;
+    }
+    if (toggle.dataset.playing === "1") {
+      controller.pause(); toggle.dataset.playing = "0"; toggle.textContent = "继续播放";
+    } else {
+      controller.play(); toggle.dataset.playing = "1"; toggle.textContent = "暂停循环";
+    }
+  });
+  window.__SH_SPECIMEN__ = { frozen: frozen, weather: SHAssets.weatherAt(frozen) };
+})();
+</script>
+</body>
+</html>

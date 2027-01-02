@@ -4,6 +4,8 @@
 
 全程在 Windows 上验证过（2026-11-20）。macOS / Linux 的差异会单独标注。
 
+> **适用范围更新（2027-01-02）**：本教程记录的是当时 DSH 图像插件 `minimax-h3-image` 与 MotionHarness 的安装方式，其中 `image-01` 是当时的模型。当前 `/hypit-minimax` v0.2.0 已自带独立的 Node 客户端（默认 `MiniMax-H3-Image`），**不再要求安装这个 DSH 插件**；本文第 3 步仅对仍需 DSH `generate_image` 工具的其他场景作为参考。
+
 ---
 
 ## 第一部分：人操作版

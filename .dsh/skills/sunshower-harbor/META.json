@@ -1,0 +1,11 @@
+{
+  "name": "sunshower-harbor",
+  "version": "0.1.0",
+  "entry": "SKILL.md",
+  "description": "晴雨渔港 · 太阳雨微缩手作绘本风（候选风格，v0.1.0）。从 SunshowerHarbor 提取的 217 个设计 token、原创 Canvas 渔港插画、96 秒天气循环与 PptxGenJS 模块。用于用户点名「晴雨渔港 / Sunshower Harbor / 太阳雨渔港 / 红白灯塔 / 绣球花渔港 / 微缩手作绘本风」，或为 Hypit 视频、/hypit-minimax、PPTX、网页选择明亮青绿 + 朱红 + 奶油纸感的治愈风格时。默认不替换澄光。",
+  "license": "MIT",
+  "redistributable": true,
+  "upstream": null,
+  "importedAt": "2027-01-02",
+  "importedFrom": "本机原创实现，取自交付目录 deliverables/sunshower-harbor/skill/（v0.1.0 候选风格）"
+}
