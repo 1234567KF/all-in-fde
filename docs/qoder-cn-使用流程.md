@@ -12,12 +12,16 @@ node scripts/qoder-cn-link.mjs               # 只建/刷新链接（幂等）
 node scripts/qoder-cn-link.mjs --check       # 只读核验 9 个技能链接
 node scripts/qoder-cn-link.mjs --remove      # 卸载链接（不碰真实目录）
 
+node scripts/qoder-cn-link.mjs --host dsh --check    # 只读核验 DSH 全局目录 ~/.dsh/skills
+node scripts/qoder-cn-link.mjs --host both           # 同时建/刷新 QoderCN 与 DSH 两处全局链接
+node scripts/qoder-cn-link.mjs --host both --check   # 双宿主同时核验
+
 node scripts/qoder-cn-agents.mjs             # 可选：安装三个 FDE 自定义 Agent（幂等）
 node scripts/qoder-cn-agents.mjs --check     # 只读核验三个 Agent 定义
 node scripts/qoder-cn-agents.mjs --remove    # 只删脚本生成的 Agent 文件
 ```
 
-链接位置：`%QODER_HOME%\skills`（默认 `~/.qoder-cn/skills`），可用 `--home DIR` 指定。Windows 使用 junction，macOS/Linux 使用 symlink。角色 Agent 写到 `%QODER_HOME%\agents`（默认 `~/.qoder-cn/agents`），QoderCN 约 1 分钟内自动发现。
+链接位置：`%QODER_HOME%\skills`（默认 `~/.qoder-cn/skills`；`--home DIR` 仅配合 `--host qoder-cn`），DSH 全局目录固定为 `~/.dsh/skills`。Windows 使用 junction，macOS/Linux 使用 symlink。任何一个宿主目录被删改，都会让该宿主看不到全局技能；用 `--host both --check` 一次核验两处，再用 `--host both` 修复。角色 Agent 写到 `%QODER_HOME%\agents`（默认 `~/.qoder-cn/agents`），QoderCN 约 1 分钟内自动发现。
 
 ## 2. 宿主判定
 
@@ -31,7 +35,7 @@ FDE_HOST=dsh node .dsh/skills/token-budget/scripts/stat.mjs
 
 | 环节 | DSH | QoderCN |
 | --- | --- | --- |
-| 技能发现 | 工作区 `.dsh/skills` + 全局 `~/.dsh/skills` | 全局 `~/.qoder-cn/skills`（脚本建链接） |
+| 技能发现 | 工作区 `.dsh/skills` + 全局 `~/.dsh/skills`（`--host dsh` 建/核验链接） | 全局 `~/.qoder-cn/skills`（`--host qoder-cn`，默认） |
 | 角色派发 | 预设 `fde-lead/fde-worker/fde-qa`，`subagent` 工具 | 自定义 Agent（规则见第 4 节）；没装则按技能内退回规则同屏执行 |
 | 展示卡片/HTML | `present` | `present_visualization`（写入会话可视化目录后展示）；大文件给文件路径让用户打开 |
 | 计费看板输出 | `<工作空间>/.dsh/dsh-cost/dashboard.html` | `<工作空间>/.fde-tmp/dsh-cost/dashboard.html`（`--out` 可改） |
@@ -50,12 +54,12 @@ DSH 用 `.dsh/bundles/fde-presets` 预设包实现四个角色；QoderCN 没有�
 ## 5. 验证
 
 ```bash
-node scripts/qoder-cn-link.mjs --check
+node scripts/qoder-cn-link.mjs --host both --check
 node <全局技能目录>/all-in-fde/scripts/ensure-tmp.mjs        # 在任意工作区根运行
 node <全局技能目录>/token-budget/scripts/plan.mjs --task "测试" --json
 ```
 
-期望：链接检查 9/9 通过；`ensure-tmp.mjs` 建好 `.fde-tmp/`；`plan.mjs` 输出 JSON 且退出 0。然后新开 QoderCN 会话，确认可用技能列表里出现 9 个技能。
+期望：两宿主链接检查 18/18 通过（QoderCN 与 DSH 各 9）；`ensure-tmp.mjs` 建好 `.fde-tmp/`；`plan.mjs` 输出 JSON 且退出 0。然后新开对应宿主会话，确认可用技能列表里出现 9 个技能。
 
 ## 6. 卸载
 

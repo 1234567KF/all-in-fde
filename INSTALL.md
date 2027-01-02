@@ -156,9 +156,13 @@ node scripts/qoder-cn-link.mjs            # 链接到 %QODER_HOME%\skills（默�
 node scripts/qoder-cn-link.mjs --check    # 只读核验，有缺失/冲突退出非 0
 node scripts/qoder-cn-link.mjs --remove   # 只删指向本仓库的链接，不碰真实目录与其他链接
 node scripts/qoder-cn-link.mjs --dry-run  # 只打印将执行的动作
+
+node scripts/qoder-cn-link.mjs --host dsh          # DSH 全局目录 ~/.dsh/skills
+node scripts/qoder-cn-link.mjs --host both         # QoderCN 与 DSH 两处一起建/刷新
+node scripts/qoder-cn-link.mjs --host both --check # 双宿主同时核验（各 9/9）
 ```
 
-`--home DIR` 可指定 QoderCN 配置根；默认取 `QODER_HOME` / `QODER_CONFIG_DIR`，都没有时用 `~/.qoder-cn`。目标位置已有同名的真实目录（不是链接）时脚本报冲突退出 1，不覆盖。
+`--host` 取 `qoder-cn`（默认）| `dsh` | `both`。`--home DIR` 可指定 QoderCN 配置根（仅 `--host qoder-cn`），默认取 `QODER_HOME` / `QODER_CONFIG_DIR`，都没有时用 `~/.qoder-cn`；DSH 固定为 `~/.dsh/skills`。目标位置已有同名的真实目录（不是链接）时脚本报冲突退出 1，不覆盖。DSH 侧技能失效（看不到全局技能）时先跑 `node scripts/qoder-cn-link.mjs --host dsh --check` 定位，缺链接就删掉命令里的 `--check` 重跑。
 
 2. 宿主判定：当前会话环境变量里有 `QODER_HOME` / `QODER_CONFIG_DIR` / `QODER_PRODUCT_ID=qoder-cn` 即为 QoderCN，否则为 DSH；可用 `FDE_HOST=dsh|qoder-cn` 强制覆盖。`node scripts/install.mjs --host qoder-cn` 会顺带执行链接步骤，`--check` 时执行 `qoder-cn-link.mjs --check`。
 
@@ -183,7 +187,7 @@ node .dsh/skills/token-budget/scripts/doctor.mjs
 node scripts/check-skills.mjs
 node scripts/check-context-budget.mjs
 node scripts/check-links.mjs
-node scripts/qoder-cn-link.mjs --check   # 仅 QoderCN 宿主需要
+node scripts/qoder-cn-link.mjs --host both --check   # 核验 QoderCN 与 DSH 两处全局技能链接
 ```
 
 `doctor.mjs` 应显示 `bin ✓`、`pricing ✓`。`check-skills.mjs` 应显示 9 个技能、0 个错误、0 个警告。
@@ -253,6 +257,7 @@ node scripts/install.mjs
 | `plugin_manager` 不可用 | 让用户在 Plugins > Add plugin 添加 `.dsh/bundles/fde-presets` 本地目录 |
 | `doctor.mjs` 找不到 dsh-cost | 重跑 `node scripts/install.mjs`；或检查 `DSH_COST_HOME` 是否指向错误位置 |
 | `qoder-cn-link` 报冲突 | 目标是真实目录或指向其他位置的链接，脚本不覆盖；先确认该技能是不是用户自己的，需要时手工改名后再链接 |
+| DSH 里看不到全局技能 | 跑 `node scripts/qoder-cn-link.mjs --host dsh --check`；缺失则跑 `node scripts/qoder-cn-link.mjs --host dsh` 修复 `~/.dsh/skills` 链接，然后新开 DSH 会话 |
 | 可选能力显示“未装” | 核心安装已完成；首次用到对应技能时按第 7 节安装 |
 
 ## 11. 给 AI 的完成报告
