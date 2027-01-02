@@ -2,16 +2,19 @@
 
 DSH 侧用 `.dsh/bundles/fde-presets` 提供四个预设；QoderCN 没有预设包机制，这里给出等价物。技能本体不依赖角色扩展，没装时按 all-in-fde 的退回规则同屏执行并补做隔离复核。
 
+## 实测结论（QoderCN 0.6.14）
+
+- 智能团队（Team）只认随应用内置发布的 `forge-team` 插件：`app.asar` 里的团队加载逻辑只从内置插件读 `team.json` / `team.md` / `forge/roles/`，本地插件的 `team.json` 不会被加载为 Team。
+- 团队创建、成员登记与启停只开放给人在「Settings > Agent Teams」界面操作，Agent 侧的设置工具无法代办。
+- 可行路径是自定义 Agent：`manage_app_agent` 的 create 动作会在会话里生成可编辑草稿卡，由你点「继续配置」并保存后生效，不依赖付费 credit。
+
 ## 目录
 
 ```text
 qoder/
 ├── README.md
-└── fde-team/                      # QoderCN 智能团队插件（优先走这条路）
-    ├── .qoder-plugin/plugin.json  # 插件清单
-    ├── team.json                  # leader=fde-lead；members=fde-worker,fde-qa
-    ├── team.md                    # 团队指令（派发原则 + 省流纪律 + 边界）
-    └── roles/                     # 三个角色的说明（也是自定义 Agent 的 instructions 来源）
+└── fde-team/
+    └── roles/                     # 三个角色的说明，也是自定义 Agent 的 instructions 来源
         ├── fde-lead.md
         ├── fde-worker.md
         └── fde-qa.md
@@ -19,29 +22,23 @@ qoder/
 
 角色分工对齐 DSH 预设：`fde-lead`（主控，只派活不写实现）、`fde-worker`（逐单，一票一代理）、`fde-qa`（验收，只读只跑）。预算角色（对应 `fde-budget`）不单设：QoderCN 下由 token-budget 技能按需加载承担。
 
-## 安装方式（二选一，优先智能团队）
+## 安装方式（二选一）
 
-### 方式 A：智能团队插件（推荐）
+### 方式 A：三个自定义 Agent（推荐）
 
-把 `qoder/fde-team` 作为本地插件加入 QoderCN（Plugins 界面的添加本地插件入口，或本机插件目录机制），启用后在新会话的团队/模式入口选择 **all-in-fde**，由 `fde-lead` 作为 leader 协调 `fde-worker` 与 `fde-qa`。
-
-- 该插件不随应用发布，属于本机插件；若 QoderCN 当前版本只接受随应用发布的团队插件，改用方式 B。
-- 验证：`list_agents` 返回的 `teams` 出现 all-in-fde；或团队入口可选。
-- 卸载：在 Plugins 里停用/移除 `fde-team`。
-
-### 方式 B：自定义 Agent（免费、自定义本体）
-
-在 QoderCN 的 Agent 设置里新建三个自定义 Agent，instructions 直接取 `qoder/fde-team/roles/*.md` 的正文（frontmatter 之后的全部内容）：
+在 QoderCN 里新建三个自定义 Agent，instructions 取 `qoder/fde-team/roles/*.md` 的正文（frontmatter 之后的全部内容）：
 
 | Agent | instructions 来源 | usageScopes 建议 | 工具约束建议 |
 | --- | --- | --- | --- |
-| FDE 主控 | `roles/fde-lead.md` | main + collaboration | 可派发、可读写 |
+| FDE 主控 | `roles/fde-lead.md` | main + subagent + collaboration | 可派发、可读写 |
 | FDE 逐单 | `roles/fde-worker.md` | subagent + collaboration | 可读写、可跑命令 |
 | FDE 验收 | `roles/fde-qa.md` | subagent + collaboration | 只读 + 可跑命令；禁写文件/编辑工具（若界面提供 `disallowedTools`） |
 
-Agent 由你本人在设置表单里保存；说明正文里的脚本路径已写双宿主（`~/.qoder-cn/skills/...` 与 `~/.dsh/skills/...`）。
+也可以让 QoderCN 会话直接生成草稿卡：调用 `manage_app_agent`，`action=create`，`fields.instructions` 填对应角色正文，`skillRefs` 建议主控填 `all-in-fde`、`token-budget`、`kf-research-router`，逐单填 `ponytail`、`token-budget`，验收填 `token-budget`。草稿必须由你在界面上保存才会生效。
 
-### 方式 C：不装角色
+保存后，如需在会话中把三者组成团队：在「Settings > Agent Teams > Create」中把已启用的本地 Agent 加入团队（成员需启用 Collaboration 范围），由 FDE 主控担任 leader。团队同样由你本人保存。
+
+### 方式 B：不装角色
 
 all-in-fde 检测不到角色就同屏执行；实现与复核同源时必须换不同模型或新会话做只读复核，并在复核记录写明「实现与复核未隔离」。
 

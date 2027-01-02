@@ -18,7 +18,7 @@ metadata:
 | QA | `fde-qa` | 独立复核 + 冷启动 + E2E；只读审代码 |
 | 人 | —— | 拍板、走查、封卡 |
 
-派发写法：DSH 用 `subagent` 工具、`agent_preset` 填 `fde-worker`（实现票）或 `fde-qa`（验收票）；QoderCN 用智能团队或自定义 Agent 里的同名角色（`qoder/fde-team/roles/`），都没有按下方同屏规则。一次只派一张票，同一批文件不派两个 Worker；按票的类型定推理档（`off`/`low`/`high`/`max`，见 `references/slice.md` 的「派发时定档」），别一律拉满。
+派发写法：DSH 用 `subagent` 工具、`agent_preset` 填 `fde-worker`（实现票）或 `fde-qa`（验收票）；QoderCN 用自定义 Agent 里的同名角色（`qoder/fde-team/roles/`），没有按下方同屏规则。一次只派一张票，同一批文件不派两个 Worker；按票的类型定推理档（`off`/`low`/`high`/`max`，见 `references/slice.md` 的「派发时定档」），别一律拉满。
 
 **工作方式**：先对齐再执行（对齐卡：目标复述、问题复述、已知约束、歧义/矛盾；关键疑问优先 3–5 条并带推荐假设，只问能改变结果的问题）；工单只交代目标、约束、验收证据与交付路径，不写死实现步骤；完成声明必须附可复核证据；硬门禁、契约、权限、安全、合规与不可逆边界不参与放权或删减。动作细节见 `understand.md`、`slice.md`、`implement.md`、`verify.md`。
 

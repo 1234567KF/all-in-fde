@@ -28,7 +28,7 @@ FDE_HOST=dsh node .dsh/skills/token-budget/scripts/stat.mjs
 | 环节 | DSH | QoderCN |
 | --- | --- | --- |
 | 技能发现 | 工作区 `.dsh/skills` + 全局 `~/.dsh/skills` | 全局 `~/.qoder-cn/skills`（脚本建链接） |
-| 角色派发 | 预设 `fde-lead/fde-worker/fde-qa`，`subagent` 工具 | 智能团队 / 自定义 Agent（见第 4 节）；没装则按技能内退回规则同屏执行 |
+| 角色派发 | 预设 `fde-lead/fde-worker/fde-qa`，`subagent` 工具 | 自定义 Agent（规则见第 4 节）；没装则按技能内退回规则同屏执行 |
 | 展示卡片/HTML | `present` | `present_visualization`（写入会话可视化目录后展示）；大文件给文件路径让用户打开 |
 | 计费看板输出 | `<工作空间>/.dsh/dsh-cost/dashboard.html` | `<工作空间>/.fde-tmp/dsh-cost/dashboard.html`（`--out` 可改） |
 | dsh-cost 安装位置 | `~/.dsh/dsh-cost` | `~/.qoder-cn/dsh-cost` |
@@ -37,7 +37,11 @@ FDE_HOST=dsh node .dsh/skills/token-budget/scripts/stat.mjs
 
 ## 4. 角色扩展（FDE 主控 / 逐单 / 验收）
 
-DSH 用 `.dsh/bundles/fde-presets` 预设包实现四个角色；QoderCN 没有预设包机制，等价物见 [qoder/README.md](../qoder/README.md)。没装角色时 all-in-fde 按 SKILL.md 的退回规则同屏执行，并必须补做「隔离复核」（不同模型或不同会话的只读复核），流程不阻塞。
+DSH 用 `.dsh/bundles/fde-presets` 预设包实现四个角色；QoderCN 没有预设包机制，等价物见 [qoder/README.md](../qoder/README.md)。
+
+实测 QoderCN 0.6.14 的智能团队（Team）只加载随应用内置的 `forge-team` 插件，本地插件的 `team.json` 不会被识别；团队创建也只能在「Settings > Agent Teams」界面由人完成。因此改走自定义 Agent：用 `manage_app_agent` 的 `create` 动作生成三个草稿卡（`role` 正文取自 `qoder/fde-team/roles/*.md`），人在界面保存后生效；需要组队时再由人在 Agent Teams 界面把三者组成团队。
+
+没装角色时 all-in-fde 按 SKILL.md 的退回规则同屏执行，并必须补做「隔离复核」（不同模型或不同会话的只读复核），流程不阻塞。
 
 ## 5. 验证
 
@@ -55,4 +59,4 @@ node <全局技能目录>/token-budget/scripts/plan.mjs --task "测试" --json
 node scripts/qoder-cn-link.mjs --remove
 ```
 
-删除仓库目录即可；`~/.qoder-cn/dsh-cost` 与按本文注册的 Agent/团队如不再需要可手工移除。不要删除 QoderCN 自带的 `all-in-patent` 等真实目录。
+删除仓库目录即可；`~/.qoder-cn/dsh-cost` 与按本文注册的自定义 Agent/团队如不再需要可在界面移除。不要删除 QoderCN 自带的 `all-in-patent` 等真实目录。

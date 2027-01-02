@@ -25,7 +25,7 @@ DSH 只支持一个全局默认预设（当前是「FDE 预算」，方便其他
 
 ### QoderCN 宿主：跳过预设自检
 
-QoderCN 没有 DSH 预设机制，不要要求用户另开「FDE 主控」会话。角色由智能团队（`qoder/fde-team`）或自定义 Agent 提供，说明见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)；检测不到角色就按 all-in-fde 的退回规则同屏执行并补做隔离复核。技能链接用 `node scripts/qoder-cn-link.mjs` 建立。
+QoderCN 没有 DSH 预设机制，不要要求用户另开「FDE 主控」会话。角色由自定义 Agent 提供（角色正文在 `qoder/fde-team/roles/`，可界面自建团队），说明见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)；检测不到角色就按 all-in-fde 的退回规则同屏执行并补做隔离复核。技能链接用 `node scripts/qoder-cn-link.mjs` 建立。
 
 ## 首次进入：先按 INSTALL.md 安装，再谈开发
 

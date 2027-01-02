@@ -164,7 +164,7 @@ node scripts/qoder-cn-link.mjs --dry-run  # 只打印将执行的动作
 
 3. 验证：新开一个 QoderCN 会话（任意工作区），可用技能列表应出现 9 个技能；再在新工作区跑 `node <全局技能目录>/all-in-fde/scripts/ensure-tmp.mjs` 与 `node <全局技能目录>/token-budget/scripts/plan.mjs --task "测试" --json` 均应退出 0。
 
-4. 角色扩展（可选）：DSH 的四个预设（FDE 主控 / 逐单 / 验收 / 预算）在 QoderCN 侧的等价物说明见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)。没装角色时 all-in-fde 按技能内「预设没装就同屏执行 + 隔离复核补偿」规则走，不会卡住。
+4. 角色扩展（可选）：DSH 的四个预设（FDE 主控 / 逐单 / 验收 / 预算）在 QoderCN 侧用自定义 Agent 代替，步骤见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)。没装角色时 all-in-fde 按技能内「预设没装就同屏执行 + 隔离复核补偿」规则走，不会卡住。
 
 5. 看板输出：QoderCN 宿主的计费看板写到 `<工作空间>/.fde-tmp/dsh-cost/dashboard.html`（DSH 宿主仍是 `.dsh/dsh-cost/`）；可用 `--out <目录>` 覆盖。dsh-cost 安装到当前宿主的配置根（QoderCN 为 `~/.qoder-cn/dsh-cost`）。
 

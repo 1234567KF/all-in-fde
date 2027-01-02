@@ -1,6 +1,0 @@
-{
-  "name": "fde-team",
-  "displayName": "FDE Team",
-  "version": "0.1.0",
-  "description": "all-in-fde 智能团队：FDE 主控（leader）、FDE 逐单（worker）、FDE 验收（QA），对应 DSH 预设 fde-lead / fde-worker / fde-qa。"
-}

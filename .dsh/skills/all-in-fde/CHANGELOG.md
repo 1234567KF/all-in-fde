@@ -4,7 +4,7 @@
 
 ### Changed
 
-- 双宿主适配（DSH / QoderCN）：派发段、`present`、`ask_user_question` 写法改宿主中立（QoderCN 用智能团队/自定义 Agent 与 `present_visualization`，没有角色时走既有的同屏执行规则）；新增 `scripts/lib/host.mjs`；`scripts/starter-info.mjs` 本机坐标增加 `~/.qoder-cn/all-in-fde/starter.json` 候选。状态机、门禁与证据规则未变。
+- 双宿主适配（DSH / QoderCN）：派发段、`present`、`ask_user_question` 写法改宿主中立（QoderCN 用自定义 Agent 与 `present_visualization`，没有角色时走既有的同屏执行规则）；新增 `scripts/lib/host.mjs`；`scripts/starter-info.mjs` 本机坐标增加 `~/.qoder-cn/all-in-fde/starter.json` 候选。状态机、门禁与证据规则未变。
 
 ## [0.15.0] - 2026-12-30
 

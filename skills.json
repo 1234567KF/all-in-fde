@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "totalSkills": 9,
   "totalFiles": 195,
-  "totalBytes": 1740686,
+  "totalBytes": 1740655,
   "skills": [
     {
       "name": "ai-flavor-guard",
@@ -25,8 +25,8 @@
       "entry": "SKILL.md",
       "upstream": null,
       "files": 45,
-      "bytes": 435845,
-      "sha256": "9299dc7d6ca938aada3e08eb1dd3a249380bad5b2dd1420092c887184d0521dd"
+      "bytes": 435814,
+      "sha256": "47afe21890d06f3e203367c8d59addfcaa3529bbd1b49a3ff622d3c358d09af9"
     },
     {
       "name": "kf-kb-envoy",
