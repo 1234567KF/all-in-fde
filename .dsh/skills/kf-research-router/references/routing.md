@@ -3,7 +3,8 @@
 本文件是 kf-research-router 的执行细节。命令中 `<AS>` 代表 AnySearch CLI，本机默认：
 
 ```
-node "$HOME/.dsh/skills/anysearch/scripts/anysearch_cli.js"
+node "$HOME/.qoder-cn/skills/anysearch/scripts/anysearch_cli.js"   # QoderCN 全局技能目录
+node "$HOME/.dsh/skills/anysearch/scripts/anysearch_cli.js"        # DSH 全局技能目录
 ```
 
 Python 版（`python <anysearch>/scripts/anysearch_cli.py`）需要 `requests`；本机 Python 3.12.10 缺该库时直接用 Node 版，不要为此修改 anysearch 的 runtime.conf（除非用户同意）。

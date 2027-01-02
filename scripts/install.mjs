@@ -16,6 +16,7 @@ import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { globalSkillsDirs, hostHomes } from './lib/host.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -119,10 +120,21 @@ function findMineru() {
 }
 
 function findAnySearch() {
-  const cli = join(homedir(), '.dsh', 'skills', 'anysearch', 'scripts', 'anysearch_cli.js');
-  if (existsSync(cli)) return cli;
+  for (const dir of globalSkillsDirs()) {
+    const cli = join(dir, 'anysearch', 'scripts', 'anysearch_cli.js');
+    if (existsSync(cli)) return cli;
+  }
   const result = spawnSync('anysearch', ['--version'], { encoding: 'utf8' });
   return result.status === 0 ? 'anysearch' : null;
+}
+
+function resolveCostHome() {
+  if (process.env.DSH_COST_HOME) return process.env.DSH_COST_HOME;
+  for (const root of hostHomes()) {
+    const dir = join(root, 'dsh-cost');
+    if (existsSync(dir)) return dir;
+  }
+  return join(hostHomes()[0], 'dsh-cost');
 }
 
 function printOptionalCapabilities(python) {
@@ -135,7 +147,7 @@ function printOptionalCapabilities(python) {
   console.log(`- 调研检索（AnySearch）：${anysearch ? '已装' : '未装（首次用 kf-research-router 时安装）'}`);
   const uv = spawnSync('uv', ['--version'], { encoding: 'utf8' });
   console.log(`- uv：${uv.status === 0 ? String(uv.stdout || '').trim() : '未装（可选）'}`);
-  const costHome = process.env.DSH_COST_HOME || join(homedir(), '.dsh', 'dsh-cost');
+  const costHome = resolveCostHome();
   const costReady = existsSync(join(costHome, 'bin', 'dsh-cost.mjs'));
   console.log(`- dsh-cost 全局安装：${costReady ? costHome : '未装（核心可用 vendor；跨项目 watch 可运行 token-budget/scripts/install.mjs）'}`);
   console.log('- PPTX 生成（pptxgenjs）：按项目安装（可选）');
@@ -233,7 +245,7 @@ function main() {
   console.log('下一步：');
   console.log('  1. 用 plugin_manager 注册预设包（见 INSTALL.md 第 4 步）。');
   console.log('  2. 新开会话，选择「FDE 主控」。');
-  const costHome = process.env.DSH_COST_HOME || join(homedir(), '.dsh', 'dsh-cost');
+  const costHome = resolveCostHome();
   const costBin = join(costHome, 'bin', 'dsh-cost.mjs');
   if (existsSync(costBin)) {
     console.log(`  3. 可选：启动计费同步：node "${costBin}" watch`);

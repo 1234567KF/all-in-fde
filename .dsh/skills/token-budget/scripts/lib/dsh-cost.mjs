@@ -1,8 +1,8 @@
-/** 解析 dsh-cost 依赖：环境变量 → 用户安装目录 → 技能自带 vendor → 仓库 tools。 */
+/** 解析 dsh-cost 依赖：环境变量 → 宿主用户安装目录（QoderCN / DSH）→ 技能自带 vendor → 仓库 tools。 */
 import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hostHomes } from './host.mjs';
 
 export const tokenBudgetRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -21,7 +21,7 @@ export const repoRoot = findRepoRoot(tokenBudgetRoot);
 
 const candidates = [
   { source: 'env', dir: process.env.DSH_COST_HOME },
-  { source: 'user', dir: join(homedir(), '.dsh', 'dsh-cost') },
+  ...hostHomes().map((root, index) => ({ source: index === 0 ? 'user' : 'user-other', dir: join(root, 'dsh-cost') })),
   { source: 'tools', dir: join(repoRoot, 'tools', 'dsh-cost') },
   { source: 'vendor', dir: join(tokenBudgetRoot, 'vendor', 'dsh-cost') },
 ].filter((item) => item.dir);

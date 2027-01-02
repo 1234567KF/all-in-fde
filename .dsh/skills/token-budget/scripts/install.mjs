@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
  * install — 安装 token-budget 的 dsh-cost 依赖，并把技能挂到 .dsh/skills/token-budget。
+ * 宿主为 QoderCN（QODER_HOME 存在）时，dsh-cost 安装到 ~/.qoder-cn/dsh-cost。
  *
  * 用法：
  *   node scripts/install.mjs [--home DIR] [--dry-run]
  *   node scripts/install.mjs --remove
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, rmdirSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { repoRoot, skillRoot } from './lib/common.mjs';
+import { hostHome } from './lib/host.mjs';
 
 const args = process.argv.slice(2);
 const has = (name) => args.includes(name);
@@ -20,12 +21,12 @@ const valueOf = (name) => {
 
 const remove = has('--remove');
 const dryRun = has('--dry-run');
-const home = resolve(valueOf('--home') || process.env.DSH_COST_HOME || join(homedir(), '.dsh', 'dsh-cost'));
+const home = resolve(valueOf('--home') || process.env.DSH_COST_HOME || join(hostHome(), 'dsh-cost'));
 
-// 技能是否已经躺在某个 .dsh/skills 下（下载即用的常见形态）。是的话它就是运行时，不需要再建联接。
+// 技能是否已经躺在某个 .dsh/skills 或 .qoder-cn/skills 下（下载即用或全局链接的常见形态）。是的话它就是运行时，不需要再建联接。
 const skillParent = dirname(skillRoot);
 const skillGrand = dirname(skillParent);
-const inPlace = basename(skillParent) === 'skills' && basename(skillGrand) === '.dsh';
+const inPlace = basename(skillParent) === 'skills' && ['.dsh', '.qoder-cn'].includes(basename(skillGrand));
 const link = inPlace ? skillRoot : join(repoRoot, '.dsh', 'skills', 'token-budget');
 
 const SOURCE_CANDIDATES = [join(repoRoot, 'tools', 'dsh-cost'), join(skillRoot, 'vendor', 'dsh-cost')];
@@ -86,7 +87,7 @@ function linkSkill() {
     return;
   }
   if (!existsSync(join(repoRoot, '.dsh'))) {
-    console.log('当前不是 DSH 工作区（没有 .dsh），跳过技能联接；把 skills/token-budget 复制到 ~/.dsh/skills 即可。');
+    console.log('当前不是 DSH 工作区（没有 .dsh），跳过技能联接；把 skills/token-budget 复制到宿主全局技能目录（~/.dsh/skills 或 ~/.qoder-cn/skills）即可。');
     return;
   }
   mkdirSync(dirname(link), { recursive: true });
@@ -112,7 +113,7 @@ function main() {
   }
   installDshCost(source);
   linkSkill();
-  console.log('完成。重启 DSH 或等技能目录刷新后即可使用 token-budget。');
+  console.log('完成。重启宿主或等技能目录刷新后即可使用 token-budget。');
 }
 
 if (process.argv[1] && basename(process.argv[1]) === 'install.mjs') {

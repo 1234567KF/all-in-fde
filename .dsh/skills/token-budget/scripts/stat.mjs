@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
  * 当前工作空间的计费看板。
- * 用法：node scripts/stat.mjs [--workspace 名称]
- * 输出：<当前工作空间>/.dsh/dsh-cost/dashboard.html
+ * 用法：node scripts/stat.mjs [--workspace 名称] [--out 目录]
+ * 输出：DSH 宿主 <当前工作空间>/.dsh/dsh-cost/dashboard.html；QoderCN 宿主 <当前工作空间>/.fde-tmp/dsh-cost/dashboard.html
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { dshCostDataDir, dshCostHome, requireDshCost } from './lib/dsh-cost.mjs';
+import { hostName } from './lib/host.mjs';
 
 function readEpoch() {
   if (!dshCostDataDir) return null;
@@ -28,7 +29,9 @@ function main() {
   const workspace = flag >= 0 && args[flag + 1] ? args[flag + 1] : basename(cwd);
   const epoch = readEpoch();
   const scoped = epoch?.mode === 'workspace-from-time' && epoch.workspace === workspace;
-  const outDir = join(cwd, '.dsh', 'dsh-cost');
+  const outFlag = args.indexOf('--out');
+  const outBase = outFlag >= 0 && args[outFlag + 1] ? resolve(args[outFlag + 1]) : join(cwd, hostName() === 'qoder-cn' ? '.fde-tmp' : '.dsh', 'dsh-cost');
+  const outDir = outBase;
   mkdirSync(outDir, { recursive: true });
   const out = join(outDir, 'dashboard.html');
   const cli = join(home, 'bin', 'dsh-cost.mjs');

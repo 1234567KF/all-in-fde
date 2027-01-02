@@ -9,7 +9,7 @@
  *
  * 查找顺序（先命中先用）：
  *   1. <工作区>/.fde/starter.json       项目级，随项目走
- *   2. <DSH_HOME>/all-in-fde/starter.json 本机级，团队默认
+ *   2. <宿主配置根>/all-in-fde/starter.json 本机级（QoderCN 为 ~/.qoder-cn，DSH 为 ~/.dsh；当前宿主优先）
  *   3. 环境变量 FDE_STARTER_JSON         指向任意 JSON 文件
  *
  * 都没有时退出码 3，并打印「必须先问人要坐标」——这是刻意的：没有坐标时
@@ -18,7 +18,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { homedir } from 'node:os';
+import { hostHomes } from './lib/host.mjs';
 
 const argv = process.argv.slice(2);
 const flag = (n) => argv.includes(n);
@@ -37,7 +37,7 @@ function findScaffolder(starterDir) {
 const workspace = process.cwd();
 const candidates = [
   { source: 'workspace', path: join(workspace, '.fde', 'starter.json') },
-  { source: 'machine', path: join(homedir(), '.dsh', 'all-in-fde', 'starter.json') },
+  ...hostHomes().map((root, index) => ({ source: index === 0 ? 'machine' : 'machine-other', path: join(root, 'all-in-fde', 'starter.json') })),
   { source: 'env', path: process.env.FDE_STARTER_JSON || '' },
 ].filter((c) => c.path);
 
@@ -81,7 +81,7 @@ if (!found) {
 if (!found) {
   console.error('未找到脚手架坐标。');
   console.error('必须先问人：用哪个脚手架、仓库地址、分支、生成命令、模块命令、门禁命令。');
-  console.error('拿到后写进 <工作区>/.fde/starter.json（项目级）或 ~/.dsh/all-in-fde/starter.json（本机级）。');
+  console.error('拿到后写进 <工作区>/.fde/starter.json（项目级）或 ~/.dsh/all-in-fde/starter.json、~/.qoder-cn/all-in-fde/starter.json（本机级）。');
   console.error('没有坐标时不许按默认栈自建；确需自建，就在 E3 证据里写 skipped 与原因。');
   process.exit(3);
 }

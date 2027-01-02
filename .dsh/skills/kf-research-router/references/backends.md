@@ -3,7 +3,8 @@
 ## 1. 环境自检（每会话一次，结果记入 manifest）
 
 ```powershell
-# AnySearch CLI（优先 Node；Python 需 requests）
+# AnySearch CLI（优先 Node；Python 需 requests）；全局技能目录按宿主取 QoderCN 或 DSH
+Test-Path (Join-Path $HOME ".qoder-cn\skills\anysearch\scripts\anysearch_cli.js")
 Test-Path (Join-Path $HOME ".dsh\skills\anysearch\scripts\anysearch_cli.js")
 node --version
 python --version
@@ -13,8 +14,8 @@ python -c "import requests"   # 失败则用 Node 版
 Get-Command paper-search -ErrorAction SilentlyContinue   # paper-search-mcp
 Get-Command parallel-cli -ErrorAction SilentlyContinue   # Parallel（付费）
 
-# 已装技能（全局目录）
-Get-ChildItem (Join-Path $HOME ".dsh\skills") -Directory | Select-Object -ExpandProperty Name
+# 已装技能（全局目录：QoderCN 为 .qoder-cn，DSH 为 .dsh）
+Get-ChildItem (Join-Path $HOME ".qoder-cn\skills"), (Join-Path $HOME ".dsh\skills") -Directory -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name -Unique
 # 关注：paper-search / academic-research-skills / deep-research(199-bio) / ECC / last30days / fact-check 类
 
 # 可选 MCP 工具：看当前会话工具列表里有没有
