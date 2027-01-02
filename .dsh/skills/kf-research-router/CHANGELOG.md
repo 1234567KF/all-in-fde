@@ -1,5 +1,11 @@
 # 变更记录
 
+## [1.0.6] - 2027-01-02
+
+### Changed
+
+- 双宿主适配（DSH / QoderCN）：全局技能目录与子代理/发布写法补 QoderCN（`~/.qoder-cn/skills/anysearch/...`、`Agent`、`present_visualization` 或文件路径）；检索与核验流程未变。
+
 ## [1.0.5] - 2026-12-30
 
 ### Changed

@@ -8,7 +8,7 @@
 
 ## 怎么做
 
-1. **计费看板（必做）**：`node <token-budget>/scripts/stat.mjs`，present 生成的 dashboard.html。**没出看板不许交付**——人需要知道这次花了多少。
+1. **计费看板（必做）**：`node <token-budget>/scripts/stat.mjs`，展示生成的 dashboard.html（DSH 用 `present`；QoderCN 用 `present_visualization` 或给文件路径）。**没出看板不许交付**——人需要知道这次花了多少。
 2. **A/B 成本对比（条件触发）**：如果本项目 `.fde/tickets/` 下 ≥3 张票带了 `#task=` 标签，且 `tools/dsh-cost/bench/judgments.json` 的 `judgments` 非空，跑一次 `node <token-budget>/scripts/verify.mjs --task "<票号>"` 看成本趋势。不满足条件时跳过，不报错。
 3. **交付三件套**：README（装与起）、部署说明、回滚说明。打包压缩的临时件放 `.fde-tmp/`，交付物本身放交付目录。只照 README 能起来才算，不靠「我记得」。
    - **harness 交接**（P0，见 [harness.md](harness.md)）：`harness/` 随交付保留，不删；`harness/README.md` 写明人怎么跑（命令、依赖、端口/数据库）、红灯怎么判断（回滚还是修复）、怎么新增 lane；手册里给出 `node <技能>/scripts/harness-check.mjs --harness harness` 与真实测试命令。不要只交一堆测试代码不写怎么跑。
@@ -78,7 +78,7 @@ node scripts/e7-fresh-copy.mjs --src . --run
 - 验收服务已 detached 启动，start/health/stop 可独立执行（复盘⑤ R43）；
 - 覆盖表/串跑报告自校验通过，轮次与范围口径只配一处（复盘⑤ R44）；
 - **独立 harness 已交接并能被人独立运行**（P0）：`harness/` 随交付保留；E7 干净副本里 `harness-check` 退出 0、基线哈希一致；`harness/README.md` 写清真实运行命令、最近一次报告位置与红灯处置（回滚/修复）；旧 lane 未被改动；
-- 计费看板已 present（步骤 1）；
+- 计费看板已交付给用户（步骤 1；DSH `present` / QoderCN `present_visualization` 或文件路径）；
 - 干净目录 README 复跑成功（副本路径可追）；
 - 回滚可复现；
 - 无未登记的 FAIL 或已知问题；

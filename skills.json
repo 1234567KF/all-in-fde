@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "totalSkills": 9,
-  "totalFiles": 193,
-  "totalBytes": 1734843,
+  "totalFiles": 195,
+  "totalBytes": 1740686,
   "skills": [
     {
       "name": "ai-flavor-guard",
@@ -18,15 +18,15 @@
     },
     {
       "name": "all-in-fde",
-      "version": "0.15.0",
+      "version": "0.15.1",
       "license": "MIT",
       "redistributable": true,
       "description": "把一段需求推进到可验收的小型 IT 系统时使用。触发：用户说「我要做个 XX 系统 / 功能 / 页面」「帮我把这个需求变成能用的东西」「我不会写代码但想要个能管 XX 的工具」「继续上次那个项目」。流程：需求采集表审定 → PRD → 全局契约封版 → 切片分工 → 模块 spec → 逐单实现与自测 → 冷启动验收 → 交付；按需自动调用调研、PDF 解析、Word/PDF 导出、去 AI 味、知识库等配套技能。不用于：纯咨询与文档写作（不交付系统）、已有项目加单个字段、多模块流水线并行的大项目。",
       "entry": "SKILL.md",
       "upstream": null,
-      "files": 44,
-      "bytes": 433436,
-      "sha256": "63cbdddebd184854550013756de9a59fdf38eae738c6c45b6d70f78dc8530498"
+      "files": 45,
+      "bytes": 435845,
+      "sha256": "9299dc7d6ca938aada3e08eb1dd3a249380bad5b2dd1420092c887184d0521dd"
     },
     {
       "name": "kf-kb-envoy",
@@ -66,15 +66,15 @@
     },
     {
       "name": "kf-research-router",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "license": "MIT",
       "redistributable": true,
       "description": "按场景与深度做调研、查新与事实核查：AnySearch 检索（含 academic/ip/legal 等纵向域）→ 精读原文 → 三角验证 → 冲突处理 → 成稿；产出带证据账本（sources/evidence/claims.jsonl）与引用报告的结论。用于“调研/深度调研/研究/文献综述/查新/事实核查/对比分析/舆情”或显式调用；检测到 paper-search、浏览器抓取、ARS 等后端会自动升级路径。Triggers: deep research, research, literature review, patent search, fact-check。1–2 次搜索可答的简单事实查询不走本流水线。",
       "entry": "SKILL.md",
       "upstream": null,
       "files": 9,
-      "bytes": 48629,
-      "sha256": "0665e4aaa25897324622b8166dc396331fc11efe325e293a369e320572911e49"
+      "bytes": 49359,
+      "sha256": "3611a63543b3e5110f1e0600e9512fcd89491a56bf7bc6a6474e31c43f4720d9"
     },
     {
       "name": "ponytail",
@@ -106,15 +106,15 @@
     },
     {
       "name": "token-budget",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "license": "MIT",
       "redistributable": true,
       "description": "Token 预算与上下文治理策略。判断类型、峰谷与读取策略，提供 plan/brief/squeeze/verify/stat；按需做上下文审计、规则大扫除、技能文字瘦身与盲法消融（scripts/context-audit.mjs）；用户说“统计 / 看计费 / 看板”或提到 token-budget、省 token、预算、成本、节省、上下文审计时加载；统计时生成当前工作空间的 dashboard。",
       "entry": "SKILL.md",
       "upstream": null,
-      "files": 43,
-      "bytes": 252560,
-      "sha256": "431d0f0f73f1e8fe28da71f923eca135570204a7cd102d8175206c260e8afb3d"
+      "files": 44,
+      "bytes": 255264,
+      "sha256": "fc05bfa22215d5edd96f8ff04ddefa96f03be92782996f8eb7f162d8c36f072d"
     }
   ]
 }

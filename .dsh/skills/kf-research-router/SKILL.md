@@ -3,7 +3,7 @@ name: kf-research-router
 description: >-
   按场景与深度做调研、查新与事实核查：AnySearch 检索（含 academic/ip/legal 等纵向域）→ 精读原文 → 三角验证 → 冲突处理 → 成稿；产出带证据账本（sources/evidence/claims.jsonl）与引用报告的结论。用于“调研/深度调研/研究/文献综述/查新/事实核查/对比分析/舆情”或显式调用；检测到 paper-search、浏览器抓取、ARS 等后端会自动升级路径。Triggers: deep research, research, literature review, patent search, fact-check。1–2 次搜索可答的简单事实查询不走本流水线。
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
 ---
 
 # kf-research-router
@@ -56,7 +56,7 @@ SCOPE → PLAN → RETRIEVE → TRIANGULATE → SYNTHESIZE → CRITIQUE（deep+�
 - **SCOPE 先对齐**：用 1–3 行复述研究问题/目标、已知约束、歧义或矛盾；同时列 5–10 个领域术语（用户原词、来源术语、同义词）。术语拿不准时先查一手来源或问内行，不用外行词猜问题；含糊且会改变结论时按 §2 最多问 2 问。
 - RETRIEVE 用 `batch_search` 并行；关键来源必须 `extract` 全文精读，不只读搜索摘要。
 - **关键来源是 PDF 时**（搜索结果直接给 PDF 链接、论文全文、报告/标准、本地资料中的 `.pdf`）：`extract` 抓不全或结果是 PDF 时，下载到本地并自动用 `kf-pdf-reader` 解析；按 `markdown.md` 读正文与表格，重要图表看 `images/`，引用写页码。不必等用户说「请用 PDF 技能」。
-- deep/exhaustive 用 subagent 按子问题分片：先用 token-budget 的 brief.mjs 生成简报，子代理返回 ≤1500 token，详情写文件；并发 ≤4。
+- deep/exhaustive 用子代理（DSH `subagent` / QoderCN `Agent`）按子问题分片：先用 token-budget 的 brief.mjs 生成简报，子代理返回 ≤1500 token，详情写文件；并发 ≤4。
 - 每轮结束计算边际增益：新增独立来源为 0 且无新证据 → 停；到硬上限 → 停并在报告标注覆盖缺口。
 - 证据先登记再综合：`python <skill_dir>/scripts/ledger.py add-source/add-evidence/add-claim`。报告引用 [S#] 必须能在账本中解析。
 - CRITIQUE：检查单源论断、过度自信、覆盖缺口、矛盾未处理；发现关键缺口回到 RETRIEVE 补查（计入轮次上限）。
@@ -82,7 +82,7 @@ SCOPE → PLAN → RETRIEVE → TRIANGULATE → SYNTHESIZE → CRITIQUE（deep+�
 
 - 输出目录：`<workspace>/research/<主题slug>-<YYYYMMDD>/`，含 report.md、sources.jsonl、evidence.jsonl、claims.jsonl、manifest.json。
 - report.md 结构：结论 → 方法与覆盖 → 分节发现（逐句引用 [S#]）→ 冲突与未决 → 来源清单 → 复跑参数。模板见 protocol.md §6。
-- 对话里只给结论、关键冲突和文件链接，不贴全文；用 present 发布 report.md。
+- 对话里只给结论、关键冲突和文件链接，不贴全文；用 `present`（QoderCN 用 `present_visualization` 或给文件路径）发布 report.md。
 - manifest.json 记录：原始请求、场景、档位、路由、可用后端、假设、轮次与停止原因，供复跑。
 
 ## 8. 可选后端安装（setup 路由）

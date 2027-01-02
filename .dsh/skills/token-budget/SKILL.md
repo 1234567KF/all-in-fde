@@ -2,7 +2,7 @@
 name: token-budget
 description: Token 预算与上下文治理策略。判断类型、峰谷与读取策略，提供 plan/brief/squeeze/verify/stat；按需做上下文审计、规则大扫除、技能文字瘦身与盲法消融（scripts/context-audit.mjs）；用户说“统计 / 看计费 / 看板”或提到 token-budget、省 token、预算、成本、节省、上下文审计时加载；统计时生成当前工作空间的 dashboard。
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # token-budget
@@ -40,9 +40,9 @@ node "<Base directory>/scripts/plan.mjs" --task "<用户原话>" --json
 node "<Base directory>/scripts/stat.mjs"
 ```
 
-它按当前工作目录名生成 `<当前工作空间>/.dsh/dsh-cost/dashboard.html`，然后：
+它按当前工作目录名生成看板：DSH 写到 `<当前工作空间>/.dsh/dsh-cost/dashboard.html`，QoderCN 写到 `<当前工作空间>/.fde-tmp/dsh-cost/dashboard.html`（`--out <目录>` 可改），然后：
 
-- 用 `present` 把这个 HTML 作为交付物展示；
+- 用 `present` 把这个 HTML 作为交付物展示（QoderCN 用 `present_visualization` 或给可打开的文件路径）；
 - 或让用户双击打开，不要只在聊天里贴 Markdown 表格。
 
 范围规则：
@@ -88,10 +88,10 @@ node "<Base directory>/scripts/context-audit.mjs" --root <仓库> --check
 
 本技能不依赖 all-in-fde。两种独立用法：
 
-1. **选预设「FDE 预算」**（`fde-budget`）：persona 内置省流纪律——非平凡任务开工自动跑 plan、派子代理先出 brief、长日志先 squeeze、问计费直接出 stat。普通问答/调研/文档任务都适用。
+1. **DSH 选预设「FDE 预算」**（`fde-budget`）：persona 内置省流纪律——非平凡任务开工自动跑 plan、派子代理先出 brief、长日志先 squeeze、问计费直接出 stat。普通问答/调研/文档任务都适用。
 2. **手动调用**：任何会话里说「统计」「看计费」「看板」，或提到省 token / 预算 / 成本，本技能按上方「统计 / 看板」一节直接执行，不需要流程上下文。
 
-注意：plan/brief/squeeze 是脚本，路径以技能 Base directory 为准；`fde-budget` 预设用 `$HOME/.dsh/skills/token-budget/scripts/...`（全局联接位置，PowerShell/bash 都能展开；不要给 node 传字面 `~`）。全局路径不存在时回退 `<工作区>/.dsh/skills/token-budget` 或加载技能时报告的 Base directory。
+注意：plan/brief/squeeze 是脚本，路径以技能 Base directory 为准；全局联接位置：QoderCN 为 `$HOME/.qoder-cn/skills/token-budget/scripts/...`，DSH 为 `$HOME/.dsh/skills/token-budget/scripts/...`（PowerShell/bash 都能展开；不要给 node 传字面 `~`）。全局路径不存在时回退 `<工作区>/.dsh/skills/token-budget` 或加载技能时报告的 Base directory。
 
 ## 红线
 

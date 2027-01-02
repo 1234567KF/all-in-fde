@@ -2,7 +2,7 @@
 name: all-in-fde
 description: 把一段需求推进到可验收的小型 IT 系统时使用。触发：用户说「我要做个 XX 系统 / 功能 / 页面」「帮我把这个需求变成能用的东西」「我不会写代码但想要个能管 XX 的工具」「继续上次那个项目」。流程：需求采集表审定 → PRD → 全局契约封版 → 切片分工 → 模块 spec → 逐单实现与自测 → 冷启动验收 → 交付；按需自动调用调研、PDF 解析、Word/PDF 导出、去 AI 味、知识库等配套技能。不用于：纯咨询与文档写作（不交付系统）、已有项目加单个字段、多模块流水线并行的大项目。
 metadata:
-  version: "0.15.0"
+  version: "0.15.1"
 ---
 
 # all-in-fde
@@ -11,18 +11,18 @@ metadata:
 
 三种执行者加一个人，各司其职：
 
-| 角色 | 预设 id | 职责 |
+| 角色 | id（DSH 预设 / QoderCN 角色） | 职责 |
 | --- | --- | --- |
 | Router（本入口） | `fde-lead` | 拆分、派发、排期、收口；不写实现 |
 | Worker | `fde-worker` | 一票一代理：实现 + 自测 + 交证据；没有向人提问的工具 |
 | QA | `fde-qa` | 独立复核 + 冷启动 + E2E；只读审代码 |
 | 人 | —— | 拍板、走查、封卡 |
 
-派发写法：用 `subagent` 工具，`agent_preset` 填 `fde-worker`（实现票）或 `fde-qa`（验收票），一次只派一张票，同一批文件不派两个 Worker；同时按票的类型定推理档（`off`/`low`/`high`/`max`，见 `references/slice.md` 的「派发时定档」），别一律拉满。
+派发写法：DSH 用 `subagent` 工具、`agent_preset` 填 `fde-worker`（实现票）或 `fde-qa`（验收票）；QoderCN 用智能团队或自定义 Agent 里的同名角色（`qoder/fde-team/roles/`），都没有按下方同屏规则。一次只派一张票，同一批文件不派两个 Worker；按票的类型定推理档（`off`/`low`/`high`/`max`，见 `references/slice.md` 的「派发时定档」），别一律拉满。
 
 **工作方式**：先对齐再执行（对齐卡：目标复述、问题复述、已知约束、歧义/矛盾；关键疑问优先 3–5 条并带推荐假设，只问能改变结果的问题）；工单只交代目标、约束、验收证据与交付路径，不写死实现步骤；完成声明必须附可复核证据；硬门禁、契约、权限、安全、合规与不可逆边界不参与放权或删减。动作细节见 `understand.md`、`slice.md`、`implement.md`、`verify.md`。
 
-**预设没装时不能卡住**：三个预设是可选增强。检测不到 `fde-worker`，就退回同会话执行——单票项目本来就该同屏做完；检测不到 `fde-qa`，就由人按 `references/verify.md` 逐项走查。退回时在自测报告写一句「预设未装，同屏执行」。
+**角色没装时不能卡住**：DSH 预设与 QoderCN 角色都是可选增强。检测不到 `fde-worker`，就退回同会话执行——单票项目本来就该同屏做完；检测不到 `fde-qa`，就由人按 `references/verify.md` 逐项走查。退回时在自测报告写一句「预设未装，同屏执行」。
 
 **同屏实现的代价要补回来**：实现与复核同源时，「独立复核」会退化成自我确认。此时必须做两件事，否则 E5-9 判无效：
 
@@ -166,7 +166,7 @@ node <技能目录>/scripts/ensure-tmp.mjs
 - **开工 / 任何实质性任务**：执行 `plan --task "<用户原话>"`，按返回的 `effort`/`readStrategy` 走；高峰时把 `suggestDefer` 提示给用户一次，不代做决定。
 - **派子代理（含 Worker/QA）**：先 `brief.mjs --goal ... --max-return 1500` 生成简报当 prompt；票面有 `#task=` 标签的首行带上。
 - **要贴进对话的命令日志超 ~200 行**：先 `squeeze.mjs` 压缩再引用；源代码与文档正文永不压缩。
-- **收尾 / 用户说“统计”**：执行 `token-budget/scripts/stat.mjs`，生成当前工作空间 `.dsh/dsh-cost/dashboard.html`，用 `present` 交给用户。
+- **收尾 / 用户说“统计”**：执行 `token-budget/scripts/stat.mjs`，生成当前工作空间看板（DSH `.dsh/dsh-cost/`，QoderCN `.fde-tmp/dsh-cost/`），用 `present`（QoderCN 用 `present_visualization` 或给文件路径）交给用户。
 - **新会话只说“统计”**：不需要重新走 all-in-fde，`token-budget` 会按当前工作空间直接出看板。
 - `token-budget` 未装时不阻塞流程，继续用现有技能；统计改用可用的 `dsh-cost`。质量优先于省钱，不因省流工具卡住正题。
 

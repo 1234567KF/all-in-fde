@@ -115,4 +115,4 @@ Spec：spec/contract.md#审批   （指向模块 spec 壳；派发前壳已封�
 | `low` / `high` | `full` | 常规实现，ponytail 默认行为刚好 |
 | `max` | `ultra` | 高难票（金额/权限/并发），让 ponytail 反问需求合理性再动手 |
 
-派发时在 subagent prompt 里写明：`加载 ponytail <档位>`。Worker 收到后执行 `/ponytail <档位>` 切换。
+派发时在派发 prompt（DSH `subagent`；QoderCN 团队/自定义 Agent）里写明：`加载 ponytail <档位>`。Worker 收到后执行 `/ponytail <档位>` 切换。

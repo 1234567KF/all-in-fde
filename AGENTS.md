@@ -8,7 +8,11 @@
 | `.dsh/bundles/fde-presets` | 四个子代理预设：FDE 主控 / FDE 逐单 / FDE 验收 / FDE 预算。**起项目只用选「FDE 主控」**——逐单与验收由主控派发，不需要你手动建会话；预算预设留给不走 all-in-fde 的普通任务 |
 | `.dsh/starter/liquid-glass-starter` | 本地脚手架底座（Bun + Hono + Drizzle + React），起项目用 |
 
-## 开工前先确认预设（本工作区必须是 FDE 主控）
+## 开工前先确认宿主与角色
+
+先判宿主：环境变量有 `QODER_HOME` / `QODER_CONFIG_DIR` / `QODER_PRODUCT_ID=qoder-cn` 是 QoderCN，否则是 DSH（可用 `FDE_HOST=dsh|qoder-cn` 覆盖）。
+
+### DSH 宿主：本工作区必须是 FDE 主控
 
 DSH 只支持一个全局默认预设（当前是「FDE 预算」，方便其他工作区的普通任务）。**本工作区的流水线需要 Router 职责，会话必须是「FDE 主控」。**
 
@@ -19,6 +23,10 @@ DSH 只支持一个全局默认预设（当前是「FDE 预算」，方便其他
 
 用户问为什么不能自动切：DSH 预设是会话创建时决定的插件组合，会话内不能换；工作区级默认预设 DSH 暂不支持，只能靠这条自检。
 
+### QoderCN 宿主：跳过预设自检
+
+QoderCN 没有 DSH 预设机制，不要要求用户另开「FDE 主控」会话。角色由智能团队（`qoder/fde-team`）或自定义 Agent 提供，说明见 [docs/qoder-cn-使用流程.md](docs/qoder-cn-使用流程.md)；检测不到角色就按 all-in-fde 的退回规则同屏执行并补做隔离复核。技能链接用 `node scripts/qoder-cn-link.mjs` 建立。
+
 ## 首次进入：先按 INSTALL.md 安装，再谈开发
 
 先读 [INSTALL.md](INSTALL.md)，按第 1–5 节执行：检查 Node.js、Bun、Python、Git → 克隆仓库 → 运行 `node scripts/install.mjs` → 注册预设包 → 运行 `node scripts/install.mjs --check`。
@@ -27,7 +35,7 @@ DSH 只支持一个全局默认预设（当前是「FDE 预算」，方便其他
 
 `bun run check` 全绿之前，**不要开始起项目**。空模板都绿不了，后面所有绿都不可信。
 
-### 安装预设包（让 FDE 主控 / 逐单 / 验收 / 预算 四个模式可用）
+### 安装预设包（仅 DSH 宿主；让 FDE 主控 / 逐单 / 验收 / 预算 四个模式可用。QoderCN 见 INSTALL.md 4.1 节）
 
 技能（`.dsh/skills/`）会被 DSH 自动发现，但**预设包（`.dsh/bundles/fde-presets`）不会自动激活**——它要注册进当前 profile 才出现在预设下拉里。注册这一步由 AI 在首次进入时做：
 

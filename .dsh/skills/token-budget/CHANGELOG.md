@@ -1,5 +1,11 @@
 # 变更记录
 
+## [0.5.1] - 2027-01-02
+
+### Changed
+
+- 双宿主适配（DSH / QoderCN）：新增 `scripts/lib/host.mjs`（按 `FDE_HOST` → `QODER_HOME`/`QODER_CONFIG_DIR` → 默认 DSH 判定）；`stat.mjs` 在 QoderCN 宿主默认输出 `<工作空间>/.fde-tmp/dsh-cost/dashboard.html`（新增 `--out`），DSH 保持 `.dsh/dsh-cost`；`lib/dsh-cost.mjs` 与 `scripts/install.mjs` 按宿主解析 `~/.qoder-cn` 与 `~/.dsh`；`present` 措辞补 QoderCN 的 `present_visualization` 或文件路径。
+
 ## [0.5.0] - 2026-12-30
 
 ### Added
